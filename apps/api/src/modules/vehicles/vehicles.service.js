@@ -5,7 +5,8 @@ import { logActivity } from '../../lib/activityLog.js';
 import { assertBranchAccess } from '../../lib/assertBranchAccess.js';
 import { addVehicleHistory, changeStatus } from '../../lib/changeStatus.js';
 import { findSellRequestById } from '../sell-requests/sellRequests.repository.js';
-import { findVehiclesOfBranch, insertVehicle } from './vehicles.repository.js';
+import { notify } from '../../lib/notify.js';
+import { findSellerOfVehicle, findVehiclesOfBranch, insertVehicle } from './vehicles.repository.js';
 
 // Only an accepted request of the staff member's branch that has not expired may arrive.
 // The expiry is checked here too, even if the hourly expiry job (S8) has not run yet.
@@ -71,4 +72,17 @@ export async function recordArrival(staff, form, now = Date.now()) {
 // wait for an inspection.
 export function listBranchVehicles(user, status) {
   return findVehiclesOfBranch(user.branchId, status);
+}
+
+// Table 3.1: "Vehicle listed" goes to the customer who sold the car (in-app and e-mail).
+// Proposal: sent when the car becomes Ready for sale, at approval or after the repairs (S6).
+export async function notifySellerCarListed(vehicleId) {
+  const seller = await findSellerOfVehicle(vehicleId);
+  if (!seller) return;
+  await notify({
+    user: seller,
+    title: 'Your car is listed',
+    message: `The ${seller.year} ${seller.make} ${seller.model} you sold is now listed for sale.`,
+    isEmailNeeded: true,
+  });
 }

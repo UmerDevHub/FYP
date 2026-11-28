@@ -101,3 +101,7 @@ export async function countPhotos(inspectionId) {
   const [row] = await db('inspectionPhotos').where({ inspectionId }).count('id as total');
   return Number(row.total);
 }
+
+export function insertAcquisition(trx, acquisition) {
+  return trx('acquisitions').insert(acquisition);
+}

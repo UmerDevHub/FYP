@@ -31,3 +31,13 @@ export function findVehiclesOfBranch(branchId, status) {
 export function findVehicleById(vehicleId) {
   return db('vehicles').where({ id: vehicleId, isDeleted: false }).first();
 }
+
+// The customer who sold the car, if it came from a sell request (a walk-in has none).
+export function findSellerOfVehicle(vehicleId) {
+  return db('vehicles')
+    .join('sellRequests', 'sellRequests.id', 'vehicles.sellRequestId')
+    .join('users', 'users.id', 'sellRequests.customerId')
+    .select(['users.id', 'users.email', 'vehicles.make', 'vehicles.model', 'vehicles.year'])
+    .where('vehicles.id', vehicleId)
+    .first();
+}
