@@ -51,6 +51,14 @@ export const INSPECTION_RESULT = {
 };
 export const INSPECTION_RESULTS = Object.values(INSPECTION_RESULT);
 
+// FR-BM-03: how AK Motors gets the car. Purchase needs a purchase price; consignment needs a
+// commission percentage.
+export const ACQUISITION_TYPE = {
+  PURCHASE: 'purchase',
+  CONSIGNMENT: 'consignment',
+};
+export const ACQUISITION_TYPES = Object.values(ACQUISITION_TYPE);
+
 // Assumption: the SRDS does not list fuel or transmission types.
 export const FUEL_TYPES = ['petrol', 'diesel', 'hybrid', 'electric', 'cng'];
 export const TRANSMISSIONS = ['manual', 'automatic'];
