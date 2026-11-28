@@ -41,3 +41,51 @@ export function findSellerOfVehicle(vehicleId) {
     .where('vehicles.id', vehicleId)
     .first();
 }
+
+// FR-SS-03: the car details and the description. The price is never part of these changes.
+export async function updateVehicleDetails(vehicleId, changes) {
+  const [vehicle] = await db('vehicles')
+    .where({ id: vehicleId })
+    .update({ ...changes, updatedAt: db.fn.now() })
+    .returning('*');
+  return vehicle;
+}
+
+export function findVehiclePhotos(vehicleId) {
+  return db('vehiclePhotos')
+    .select(['id', 'filePath', 'isCover'])
+    .where({ vehicleId })
+    .orderBy('sortOrder');
+}
+
+export async function countVehiclePhotos(vehicleId) {
+  const [row] = await db('vehiclePhotos').where({ vehicleId }).count('id as total');
+  return Number(row.total);
+}
+
+export function insertVehiclePhoto(photo) {
+  return db('vehiclePhotos').insert(photo);
+}
+
+// FR-SS-04: a soft delete keeps the row, so the history stays; the car only leaves every list.
+export function softDeleteVehicle(trx, vehicleId, userId) {
+  return trx('vehicles')
+    .where({ id: vehicleId })
+    .update({ isDeleted: true, deletedAt: trx.fn.now(), deletedBy: userId });
+}
+
+// FR-AC-03: every status change with the old and new status, who and when.
+export function findVehicleHistory(vehicleId) {
+  return db('vehicleStatusHistory')
+    .leftJoin('users', 'users.id', 'vehicleStatusHistory.changedBy')
+    .select([
+      'vehicleStatusHistory.id',
+      'vehicleStatusHistory.fromStatus',
+      'vehicleStatusHistory.toStatus',
+      'vehicleStatusHistory.note',
+      'vehicleStatusHistory.createdAt',
+      'users.name as changedByName',
+    ])
+    .where('vehicleStatusHistory.vehicleId', vehicleId)
+    .orderBy('vehicleStatusHistory.id');
+}
