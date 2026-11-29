@@ -93,6 +93,8 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S9: the manager reads the report on the left and decides on the right (slice S5 asked for it); all missing prices show at once; staff no longer see Sell your car in the menu; the demo inspection that was returned has its 24 answers.
 - S9: repeated parts became LoadingText, TextLink and Table in components (each was used three times or more); status words typed in schemas and the submit event now come from constants.
 - S9: measured on 29 November: warm answers 0.1 to 0.4 seconds (NFR-PF-02 met); the first request after a quiet time is slower because of the Supabase connection.
+- S9: security pass on 29 November: 22 routes were tried with no login, customer, staff of two branches, manager and admin; every answer was right. Changed token, text file named .jpg, 6 MB photo, folder tricks and SQL in a filter were all refused. Fixed: uploads now have a rate limit of 100 in 15 minutes per address (Proposal, NFR-SC-06), a failed e-mail no longer stops an action (FR-NT-02), list answers have totalPages (architecture.md).
+- S9: docs/traceability.md has one row per requirement: 69 rows, 19 with an automated test, 46 without.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 

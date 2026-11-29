@@ -47,6 +47,7 @@ Answer shapes and status codes are in docs/architecture.md. Roles: visitor (no l
 | POST /api/inspections/:id/return | Manager | Returns with remarks |
 | POST /api/inspections/:id/reject | Manager | Rejects the vehicle with a reason |
 | GET /api/vehicles/manage | Staff, manager | All vehicles of the branch in any status |
+| GET /api/vehicles/manage/:id | Staff, manager | One car of the branch with its listing photos |
 | PATCH /api/vehicles/:id | Sales staff | Edits description and specification, never the price |
 | POST /api/vehicles/:id/photos | Sales staff | Adds listing photos |
 | DELETE /api/vehicles/:id | Sales staff | Soft delete with a history row |

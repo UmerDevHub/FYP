@@ -98,4 +98,8 @@ export const LIMITS = {
   // NFR-SC-06 asks for a rate limit; 20 requests per 15 minutes per address is the Proposal.
   AUTH_RATE_LIMIT_REQUESTS: 20,
   AUTH_RATE_LIMIT_MINUTES: 15,
+  // NFR-SC-06 also names uploads. 100 photos per 15 minutes per address is the Proposal, because
+  // all staff of a branch may share one address.
+  UPLOAD_RATE_LIMIT_REQUESTS: 100,
+  UPLOAD_RATE_LIMIT_MINUTES: 15,
 };

@@ -13,7 +13,8 @@ import {
 export async function listCars(filters) {
   const total = await countListedCars(filters);
   const cars = await findListedCars(filters);
-  return { data: cars, meta: { page: filters.page, limit: filters.limit, total } };
+  const totalPages = Math.ceil(total / filters.limit);
+  return { data: cars, meta: { page: filters.page, limit: filters.limit, total, totalPages } };
 }
 
 // A car that is not listed, deleted or unknown gives the same answer, so nobody learns which.

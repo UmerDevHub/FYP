@@ -1,32 +1,92 @@
 # Traceability
 
-Use case, requirement, screen, route and code. The column Test says which acceptance case of docs/acceptance.md covers it; an automated test exists only where "(auto)" is written.
+One row for each requirement in docs/srds-35.md. Every file name in this table exists (checked by a script on 29 November 2026).
+Short paths: features/ is apps/web/src/features, web/ is apps/web/src, modules/ is apps/api/src/modules, lib/ is apps/api/src/lib.
+"no test" means no automated test. The acceptance cases (docs/acceptance-results.md) are tried by hand.
 
-| Use case | Requirement | Screen | Route | Server code | Test |
+| Requirement | Use case | Screen | Route | Code | Test |
 |---|---|---|---|---|---|
-| UC-01 Register | FR-AU-01 | Register | POST /api/auth/register | auth.service.js | AT-01, AT-02 (auto) |
-| UC-02 Log in and out | FR-AU-02, FR-AU-03, A-18 | Log in | POST /api/auth/login, /refresh, /logout | auth.service.js | AT-03 to AT-06 (auto) |
-| UC-03 Reset password | FR-AU-04 | Forgot password, Reset password | POST /api/auth/forgot-password, /reset-password | password.service.js | AT-07 (auto) |
-| UC-04 My account | FR-AU-05, FR-NT-01 | My account, Notifications | /api/auth/me, /api/notifications | password.service.js, notifications.service.js | AT-08 (auto) |
-| UC-12 Send a sell request | FR-CU-11 | Sell your car | POST /api/sell-requests | sellRequests.service.js | AT-10, AT-11 |
-| UC-13 Track requests | FR-CU-12 | My requests | GET /api/sell-requests/mine | sellRequests.service.js | AT-38 |
-| UC-23 Review a sell request | FR-BM-01, FR-AU-07 | Sell requests | POST /api/sell-requests/:id/accept, /reject | sellRequests.service.js | AT-12 to AT-14 |
-| UC-14 Record an arrival | FR-SS-01, FR-AC-01, FR-AC-05 | Arrival form | POST /api/vehicles/arrivals | vehicles.service.js | AT-15, AT-16, AT-40 |
-| UC-15 Inspect a car | FR-IN-01 to FR-IN-06 | Inspections, Inspection form | /api/inspections | inspections.service.js, inspectionDraft.service.js | AT-17 to AT-20 |
-| UC-24 Review an inspection | FR-BM-02, FR-IN-08 | Review panel | POST /api/inspections/:id/approve, /return, /reject | inspectionReview.service.js | AT-21, AT-30 |
-| UC-25 Terms and price | FR-BM-03, FR-AC-04 | Review panel | POST /api/inspections/:id/approve | inspectionReview.service.js | AT-22 |
-| UC-18 Manage a listing | FR-SS-03, FR-SS-04 | Cars, Car (staff) | PATCH, DELETE /api/vehicles/:id, POST /photos | vehicleListing.service.js | AT-23, AT-28 |
-| UC-19 Vehicle history | FR-AC-03 | Car (staff) | GET /api/vehicles/:id/history | vehicleListing.service.js | AT-29 |
-| UC-27 Repairs | FR-AC-06, FR-AC-07 | Repairs | /api/vehicles/:id/repairs | repairs.service.js | AT-31 to AT-34 |
-| UC-05 Browse cars | FR-CU-01 to FR-CU-04 | Home, Cars, Car page | GET /api/vehicles, /:id | publicCars.service.js | AT-24 to AT-26 |
-| UC-06, UC-16 Inspection report | FR-CU-05, FR-IN-07 | Car page | GET /api/vehicles/:id/inspection-report | publicCars.service.js | AT-27 |
-| UC-28 Inventory and ageing | FR-BM-06, FR-IV-01, FR-IV-05 | Cars, Inventory | GET /api/vehicles/manage, /stock | stock.service.js | AT-35 to AT-37 |
-| UC-34 Branches | seed data only | Branch lists | GET /api/branches | branches.repository.js | |
-| UC-39 Scheduled jobs | FR-NT-04 | | npm run job:expire, hourly timer | jobs/expireOverdue.js | AT-38, AT-39 |
+| FR-AU-01 | UC-01 | features/auth/RegisterPage.jsx | POST /api/auth/register | modules/auth/auth.service.js | apps/api/tests/auth.register.test.js |
+| FR-AU-02 | UC-02 | features/auth/LoginPage.jsx | POST /api/auth/login | modules/auth/auth.service.js | apps/api/tests/auth.login.test.js |
+| FR-AU-03 | UC-02 | web/app/AuthProvider.jsx | POST /api/auth/refresh, /logout | modules/auth/auth.service.js, lib/tokens.js | apps/api/tests/auth.refresh.test.js |
+| FR-AU-04 | UC-03 | features/auth/ForgotPasswordPage.jsx, features/auth/ResetPasswordPage.jsx | POST /api/auth/forgot-password, /reset-password | modules/auth/password.service.js | apps/api/tests/auth.reset.test.js |
+| FR-AU-05 | UC-04 | features/account/AccountPage.jsx | /api/auth/me, /change-password | modules/auth/password.service.js | apps/api/tests/auth.me.test.js |
+| FR-AU-06 | all | web/app/guards.jsx | every protected route | apps/api/src/middleware/authenticate.js | apps/api/tests/access.test.js |
+| FR-AU-07 | UC-14, UC-23, UC-24 |  | every branch route | lib/assertBranchAccess.js | apps/api/tests/access.test.js (the function only) |
+| FR-AD-07 | UC-33 |  |  | apps/api/db/seeds/01_demo_data.js | no test |
+| FR-CU-11 | UC-12 | features/sell/SellYourCarPage.jsx | POST /api/sell-requests | modules/sell-requests/sellRequests.service.js | no test |
+| FR-CU-12 | UC-13 | features/sell/MyRequestsPage.jsx | GET /api/sell-requests/mine | modules/sell-requests/sellRequests.service.js | no test |
+| FR-BM-01 | UC-23, UC-39 | features/staff/SellRequestsPage.jsx | POST /api/sell-requests/:id/accept, /reject | modules/sell-requests/sellRequests.service.js, apps/api/src/jobs/expireOverdue.js | no test |
+| FR-SS-01 | UC-14 | features/staff/ArrivalPage.jsx | POST /api/vehicles/arrivals | modules/vehicles/vehicles.service.js | no test |
+| FR-SS-08 | UC-14, UC-15 | features/staff/SellRequestsPage.jsx, features/inspections/InspectionsPage.jsx | GET /api/sell-requests, /api/inspections | modules/inspections/inspections.service.js | no test |
+| FR-AC-01 | UC-14 |  |  | apps/api/src/config/transitions.js, lib/changeStatus.js | packages/shared/tests/constants.test.js (the list only) |
+| FR-AC-02 | UC-14, UC-24 |  | every status change | apps/api/src/config/transitions.js, lib/changeStatus.js | no test |
+| FR-AC-03 | UC-19 | features/vehicles/VehicleHistory.jsx | GET /api/vehicles/:id/history | modules/vehicles/vehicleListing.service.js, lib/changeStatus.js | no test |
+| FR-AC-05 | UC-14 | features/staff/ArrivalPage.jsx | POST /api/vehicles/arrivals | apps/api/db/migrations/002_create_sell_requests_and_vehicles.js, apps/api/src/middleware/errorHandler.js | no test |
+| FR-IN-01 | UC-15 | features/inspections/InspectionsPage.jsx | POST /api/inspections | modules/inspections/inspections.service.js | no test |
+| FR-IN-02 | UC-15 | features/inspections/ChecklistSection.jsx | PUT /api/inspections/:id | modules/inspections/inspectionDraft.service.js, apps/api/db/seeds/02_checklist_items.js | no test |
+| FR-IN-03 | UC-15 | features/inspections/NotesSection.jsx | PUT /api/inspections/:id | modules/inspections/inspectionDraft.service.js | no test |
+| FR-IN-04 | UC-15 | features/inspections/NotesSection.jsx | PUT /api/inspections/:id | modules/inspections/inspectionDraft.service.js | no test |
+| FR-IN-05 | UC-15 | features/inspections/PhotosSection.jsx | POST /api/inspections/:id/photos | lib/files.js, apps/api/src/middleware/uploadPhoto.js | no test |
+| FR-IN-06 | UC-15 | features/inspections/InspectionForm.jsx | POST /api/inspections/:id/submit | modules/inspections/inspectionDraft.service.js | no test |
+| FR-IN-07 | UC-06, UC-16 | features/inspections/InspectionReport.jsx | GET /api/vehicles/:id/inspection-report | modules/public-cars/publicCars.service.js | no test |
+| FR-IN-08 | UC-15, UC-24 | features/inspections/InspectionPage.jsx | GET /api/inspections/:id | modules/inspections/inspections.repository.js | no test |
+| FR-BM-02 | UC-24 | features/inspections/ReviewPanel.jsx, features/inspections/DecisionDialog.jsx | POST /api/inspections/:id/approve, /return, /reject | modules/inspections/inspectionReview.service.js | no test |
+| FR-BM-03 | UC-25 | features/inspections/ReviewPanel.jsx | POST /api/inspections/:id/approve | packages/shared/src/vehicleSchemas.js | no test |
+| FR-AC-04 | UC-25 | features/inspections/ReviewPanel.jsx | POST /api/inspections/:id/approve | modules/inspections/inspectionReview.service.js | no test |
+| FR-SS-03 | UC-18 | features/vehicles/VehicleEditForm.jsx | PATCH /api/vehicles/:id, POST /photos | modules/vehicles/vehicleListing.service.js, packages/shared/src/vehicleSchemas.js | no test |
+| FR-SS-04 | UC-18 | features/vehicles/VehiclePage.jsx | DELETE /api/vehicles/:id | modules/vehicles/vehicleListing.service.js | no test |
+| FR-AC-06 | UC-27 | features/vehicles/CompleteRepairs.jsx | POST /api/vehicles/:id/repairs/complete | modules/repairs/repairs.service.js | no test |
+| FR-AC-07 | UC-27 | features/vehicles/RepairForm.jsx | POST /api/vehicles/:id/repairs | modules/repairs/repairs.service.js | no test |
+| FR-CU-01 | UC-05 | features/public/CarsPage.jsx, features/public/HomePage.jsx | GET /api/vehicles | modules/public-cars/publicCars.repository.js | no test |
+| FR-CU-02 | UC-05 | features/public/FilterForm.jsx | GET /api/vehicles | packages/shared/src/publicSchemas.js, modules/public-cars/publicCars.repository.js | no test (make, model, year, price and fuel only) |
+| FR-CU-03 | UC-05 | features/public/CarsPage.jsx, features/public/Pager.jsx | GET /api/vehicles | modules/public-cars/publicCars.repository.js | packages/shared/tests/schemas.test.js (paging only) |
+| FR-CU-04 | UC-05 | features/public/CarPage.jsx | GET /api/vehicles/:id | modules/public-cars/publicCars.repository.js | no test |
+| FR-CU-05 | UC-06 | features/public/CarPage.jsx | GET /api/vehicles/:id/inspection-report | modules/public-cars/publicCars.service.js | no test |
+| FR-BM-06 | UC-28 | features/vehicles/VehiclesPage.jsx | GET /api/vehicles/manage | modules/vehicles/vehicles.service.js | no test |
+| FR-IV-01 | UC-28 | features/vehicles/StockPage.jsx | GET /api/vehicles/stock | modules/vehicles/stock.service.js | no test |
+| FR-IV-05 | UC-28 | features/vehicles/StockPage.jsx | GET /api/vehicles/stock | packages/shared/src/ageing.js, modules/vehicles/stock.service.js | no test |
+| FR-NT-04 | UC-39 | features/sell/MyRequestsPage.jsx | npm run job:expire, hourly | apps/api/src/jobs/expireOverdue.js, apps/api/src/jobs/scheduler.js | no test (only the expiry of sell requests is in the 35%) |
+| FR-NT-01 | UC-04 | features/account/NotificationsPage.jsx | /api/notifications | lib/notify.js, modules/notifications/notifications.service.js | apps/api/tests/notifications.test.js (no unread count, no mark all: not built) |
+| FR-NT-02 | UC-04 |  |  | lib/notify.js, lib/mailer.js | apps/api/tests/notifications.test.js (a failed e-mail: no test; real sending is not built) |
+| NFR-SC-01 |  |  |  | lib/password.js | apps/api/tests/tokens.test.js |
+| NFR-SC-02 |  |  |  | apps/api/src/middleware/authenticate.js, lib/assertBranchAccess.js | apps/api/tests/access.test.js |
+| NFR-SC-04 |  |  |  | modules/auth/auth.service.js, lib/tokens.js | apps/api/tests/auth.refresh.test.js |
+| NFR-SC-05 |  |  |  | apps/api/src/middleware/validate.js, packages/shared/src/schemas.js | apps/api/tests/errors.test.js |
+| NFR-SC-06 |  |  |  | apps/api/src/middleware/rateLimit.js | apps/api/tests/access.test.js (login; not uploads) |
+| NFR-SC-07 |  |  |  | lib/files.js | no test |
+| NFR-SC-08 |  |  |  | modules/public-cars/publicCars.repository.js | no test (checked by hand) |
+| NFR-SC-09 |  |  |  | apps/api/src/config/env.js, .gitignore | apps/api/tests/env.test.js |
+| NFR-SC-10 |  |  |  | lib/activityLog.js, lib/changeStatus.js | no test |
+| NFR-SC-11 |  |  |  | modules/inspections/inspectionReview.service.js | no test (transactions only; backups are not set up) |
+| NFR-RL-01 |  | web/app/pages.jsx |  | apps/api/src/middleware/errorHandler.js | apps/api/tests/errors.test.js |
+| NFR-RL-03 |  |  |  | modules/vehicles/vehicles.service.js | no test |
+| NFR-CR-01 |  |  |  | apps/api/src/config/transitions.js, lib/changeStatus.js | no test |
+| NFR-TS-01 |  |  |  |  | not met (tests stopped in S2, Umer's decision) |
+| NFR-MT-01 |  |  |  | modules/vehicles/vehicles.routes.js | not testable |
+| NFR-MT-02 |  |  |  | apps/api/src/app.js | not testable |
+| NFR-MT-04 |  |  |  | apps/api/db/migrations/001_create_accounts.js | not testable |
+| NFR-MT-05 |  |  |  | packages/shared/src/constants.js | packages/shared/tests/constants.test.js (in code, not yet a settings screen) |
+| NFR-MT-06 |  |  |  | eslint.config.js | npm run lint |
+| NFR-US-02 |  | features/public/CarsPage.jsx |  |  | no test (checked by hand at 360 and 768 px) |
+| NFR-US-03 |  | web/components/ui.jsx |  |  | no test |
+| NFR-US-04 |  | web/index.css |  |  | no test (labels and login keyboard checked by hand) |
+| NFR-PF-01 |  | features/public/HomePage.jsx |  |  | no test (not measured) |
+| NFR-PF-02 |  |  |  | apps/api/src/config/db.js | no test (measured by hand: 0.1 to 0.4 s warm) |
+| NFR-PF-03 |  | web/components/PhotoUpload.jsx |  | web/lib/api.js | no test (not measured) |
+| FR-AC-08 | UC-27 | not built | not built |  | not built (only the total of the repair costs) |
+
+## No automated test
+
+19 of 69 requirements have at least a part tested automatically. These 46 have no automated test:
+
+FR-AD-07, FR-CU-11, FR-CU-12, FR-BM-01, FR-SS-01, FR-SS-08, FR-AC-02, FR-AC-03, FR-AC-05, FR-IN-01, FR-IN-02, FR-IN-03, FR-IN-04, FR-IN-05, FR-IN-06, FR-IN-07, FR-IN-08, FR-BM-02, FR-BM-03, FR-AC-04, FR-SS-03, FR-SS-04, FR-AC-06, FR-AC-07, FR-CU-01, FR-CU-02, FR-CU-04, FR-CU-05, FR-BM-06, FR-IV-01, FR-IV-05, FR-NT-04, NFR-SC-07, NFR-SC-08, NFR-SC-10, NFR-SC-11, NFR-RL-03, NFR-CR-01, NFR-TS-01, NFR-US-02, NFR-US-03, NFR-US-04, NFR-PF-01, NFR-PF-02, NFR-PF-03, FR-AC-08.
 
 ## Not fully built (say so in the viva)
 
 - FR-CU-02: make, model, year, price and fuel. The other filters come later (slice S7).
 - FR-NT-01: no unread count and no "mark all as read" (slice S2 left them out; question for the supervisor).
+- FR-NT-02: e-mails are printed in development; real sending is not built.
 - FR-AC-08: only the total of the repair costs.
-- NFR-TS-01: there are no automated tests after S2 (Umer's decision).
+- NFR-SC-11: no backups are set up.
+- NFR-TS-01: no automated tests after S2 (Umer's decision).
