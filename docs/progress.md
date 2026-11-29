@@ -4,9 +4,10 @@ Claude reads this file at the start of every session and updates it at the end o
 Keep each line short. Newest slice on top inside each section.
 
 ## Now
-- Current slice: S8 done (29 November 2026). Next: S9 Finish.
-- S3 to S6 were checked with lint, build and an API start only. Nobody has tried them in the browser with a logged-in user yet.
-- Before a real server: lib/mailer.js must stop printing reset links (they hold a secret token) and send real e-mail.
+- S0 to S8 are built. S9 is partly done (29 November 2026): small fixes, demo data, README, traceability, demo script.
+- On 29 November 2026 the whole story (request, arrival, inspection, return, approval, repairs, public page, edit, delete, with the refusals) ran once through the local API with the demo accounts: every answer was as expected. Manager pages Cars, Inventory, Repairs, car page and Sell requests were opened in the browser. Other staff and customer pages were not opened.
+- Still to do in S9: the 40 acceptance cases by hand (docs/acceptance-results.md), the fresh clone on both laptops, a printed report, keyboard and 768 px checks, the rehearsal. No automated tests (Umer's decision); the old tests have not been run since S2.
+- Before a real server: lib/mailer.js must send real e-mail (outside development it prints nothing now, so no reset link can arrive).
 - S0 is still open for Habib: S0-13 fresh clone.
 
 ## Done
@@ -87,6 +88,8 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S7: the 404 page is inside the public layout now (proposal from S1-19).
 - S8: a request is expired when now is equal to or later than expires_at (Table 5.6). The timer starts in server.js only; the notification goes out after the save. Ageing ranges are in LIMITS (Proposal).
 - S8: the dev server runs the job at start-up, so the demo request is already expired if the server restarts after demo:reset. To show it by hand: stop the server, demo:reset, job:expire.
+- S9: leaving the inspection form with unsaved answers asks first on reload and on closing the tab; a click on a menu link does not ask (Proposal).
+- S9: the submit message of the inspection lives on the page, not in the form, so it stays visible.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 

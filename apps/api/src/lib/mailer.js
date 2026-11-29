@@ -7,7 +7,8 @@ export const sentEmails = [];
 // instead, so in development you copy the reset link from there.
 export async function sendEmail({ to, subject, text }) {
   sentEmails.push({ to, subject, text });
-  if (env.nodeEnv !== 'test') {
+  // A reset link is a secret, so a production server never prints a message.
+  if (env.nodeEnv === 'development') {
     console.log(`\n[e-mail] To: ${to}\nSubject: ${subject}\n${text}\n`);
   }
 }
