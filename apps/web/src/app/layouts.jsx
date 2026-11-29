@@ -30,8 +30,16 @@ export function PublicLayout() {
   );
 }
 
-// The staff menu grows slice by slice. Only sales staff record arrivals (FR-SS-01).
+const ADMIN_LINKS = [
+  { to: '/staff/users', label: 'Users' },
+  { to: '/staff/branches', label: 'Branches' },
+  { to: '/staff/checklist', label: 'Checklist' },
+  { to: '/staff/activity', label: 'Activity log' },
+];
+
+// Only sales staff record arrivals (FR-SS-01).
 function getStaffLinks(role) {
+  if (role === ROLE.ADMIN) return ADMIN_LINKS;
   const links = [
     { to: '/staff/sell-requests', label: 'Sell requests' },
     { to: '/staff/inspections', label: 'Inspections' },
@@ -60,7 +68,7 @@ export function StaffLayout() {
       <div className="mx-auto flex max-w-page flex-col px-4 lg:flex-row lg:gap-8">
         <nav
           aria-label="Staff menu"
-          className="border-b border-line py-4 lg:shrink-0 lg:border-r lg:border-b-0 lg:pr-8"
+          className="border-b border-line py-4 print:hidden lg:shrink-0 lg:border-r lg:border-b-0 lg:pr-8"
         >
           <ul className="flex flex-wrap gap-x-4 lg:flex-col">
             {getStaffLinks(user?.role).map((link) => (
@@ -72,7 +80,7 @@ export function StaffLayout() {
             ))}
           </ul>
         </nav>
-        <main className="flex-1 py-8">
+        <main className="min-w-[0px] flex-1 py-8">
           <Outlet />
         </main>
       </div>

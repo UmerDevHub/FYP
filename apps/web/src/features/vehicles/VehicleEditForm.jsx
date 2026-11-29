@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { vehicleEditSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
 import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
-import { FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
+import { BODY_OPTIONS, FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
 import { useEditVehicle } from './vehicleHooks.js';
 
 // FR-SS-03: sales staff change the details and the description. There is no price box here.
@@ -22,6 +22,9 @@ export default function VehicleEditForm({ vehicle, onSaved }) {
       fuelType: vehicle.fuelType,
       transmission: vehicle.transmission,
       colour: vehicle.colour,
+      variant: vehicle.variant ?? '',
+      bodyType: vehicle.bodyType ?? '',
+      engineCc: vehicle.engineCc ?? '',
       description: vehicle.description ?? '',
     },
   });
@@ -60,6 +63,23 @@ export default function VehicleEditForm({ vehicle, onSaved }) {
           {...register('transmission')}
         />
         <Field label="Colour" error={errors.colour?.message} {...register('colour')} />
+        <Field
+          label="Variant (optional)"
+          error={errors.variant?.message}
+          {...register('variant')}
+        />
+        <Select
+          label="Body type (optional)"
+          options={BODY_OPTIONS}
+          error={errors.bodyType?.message}
+          {...register('bodyType')}
+        />
+        <Field
+          label="Engine in cc (optional)"
+          inputMode="numeric"
+          error={errors.engineCc?.message}
+          {...register('engineCc')}
+        />
       </div>
       <Textarea
         label="Description"

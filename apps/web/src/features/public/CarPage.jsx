@@ -3,10 +3,16 @@ import TextLink from '../../components/TextLink.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { NotFoundPage } from '../../app/pages.jsx';
 import { PriceTag } from '../../components/vehicle.jsx';
+import { BODY_FILTER_OPTIONS } from '../../lib/carOptions.js';
 import { formatMileage } from '../../lib/format.js';
 import InspectionReport from '../inspections/InspectionReport.jsx';
 import CarGallery from './CarGallery.jsx';
 import { useCar, useCarReport } from './publicHooks.js';
+
+const BODY_LABELS = {};
+for (const option of BODY_FILTER_OPTIONS) {
+  BODY_LABELS[option.value] = option.label;
+}
 
 function Specification({ car }) {
   const rows = [
@@ -16,6 +22,10 @@ function Specification({ car }) {
     ['Transmission', car.transmission],
     ['Colour', car.colour],
   ];
+  // A car that came before these boxes existed does not have them.
+  if (car.variant) rows.push(['Variant', car.variant]);
+  if (car.bodyType) rows.push(['Body type', BODY_LABELS[car.bodyType]]);
+  if (car.engineCc) rows.push(['Engine', `${car.engineCc} cc`]);
   return (
     <dl className="mt-6 divide-y divide-line border-y border-line">
       {rows.map(([label, value]) => (

@@ -15,6 +15,13 @@ export function useMySellRequests() {
   });
 }
 
+export function useMySellRequest(requestId) {
+  return useQuery({
+    queryKey: ['sell-requests', 'mine', requestId],
+    queryFn: () => api(`/sell-requests/${requestId}`).then((answer) => answer.data),
+  });
+}
+
 export function useSendSellRequest() {
   const queryClient = useQueryClient();
   return useMutation({

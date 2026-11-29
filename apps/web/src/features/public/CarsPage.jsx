@@ -1,6 +1,7 @@
 import { CAR_SORT } from '@v360/shared/constants';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
 import { Button, Select } from '../../components/ui.jsx';
@@ -86,13 +87,7 @@ export default function CarsPage() {
           </Button>
         </div>
         <div className={`mt-4 lg:mt-[0px] lg:block ${areFiltersOpen ? '' : 'hidden'}`}>
-          {/* key: the form starts again when the address changes (for example the back button). */}
-          <FilterForm
-            key={searchParams.toString()}
-            filters={filters}
-            onFilter={applyFilters}
-            onClear={clearFilters}
-          />
+          <FilterForm filters={filters} onFilter={applyFilters} onClear={clearFilters} />
         </div>
       </aside>
       <section className="order-3 lg:order-2">
@@ -103,11 +98,7 @@ export default function CarsPage() {
           <Select label="Sort" options={SORT_OPTIONS} value={filters.sort} onChange={applySort} />
         </div>
         {cars.isPending && <LoadingText>Loading the cars.</LoadingText>}
-        {cars.isError && (
-          <p role="alert" className="mt-6 font-semibold text-fail">
-            {cars.error.message}
-          </p>
-        )}
+        {cars.isError && <LoadError message={cars.error.message} onRetry={cars.refetch} />}
         {cars.isSuccess && (
           <CarResults answer={cars.data} onPage={goToPage} onClear={clearFilters} />
         )}

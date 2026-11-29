@@ -18,9 +18,9 @@ vehicle360/
   apps/
     api/              knexfile.js, db/migrations, db/seeds, tests/
       src/            app.js, server.js, config/, lib/, middleware/, jobs/, modules/
-        modules/      auth, sell-requests, vehicles, inspections, repairs, public-cars, notifications, branches
-    web/src/          main.jsx, app/ (router), lib/, components/, features/ (auth, account, sell, staff, inspections, vehicles, public)
-  packages/shared/src constants.js, ageing.js, schemas.js (opens vehicleSchemas.js, publicSchemas.js and schemaParts.js)
+        modules/      auth, sell-requests, vehicles, inspections, repairs, public-cars, notifications, branches, users, checklist, activity
+    web/src/          main.jsx, app/ (router), lib/, components/, features/ (auth, account, sell, staff, inspections, vehicles, public, admin)
+  packages/shared/src constants.js, ageing.js, schemas.js (opens vehicleSchemas.js, publicSchemas.js, adminSchemas.js and schemaParts.js)
 ```
 
 ## Where does this code go?

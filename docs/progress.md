@@ -4,6 +4,8 @@ Claude reads this file at the start of every session and updates it at the end o
 Keep each line short. Newest slice on top inside each section.
 
 ## Now
+- S10 done (29 November 2026, branch merged to main): the gaps against the real SRDS v1.3, price change and admin. See docs/slices/S10.md. Counted without login: 39 of 97 functional requirements are complete (40.2 percent) and 5 are partly built.
+- The real SRDS v1.3 was compared with the code for the first time (playbook C-03). docs/srds-35.md is only a summary: it leaves out FR-NT-05 and 16 NFRs. The ERD and class diagrams are pictures and were not compared.
 - S0 to S8 are built. S9 is partly done (29 November 2026): small fixes, demo data, README, traceability, demo script.
 - On 29 November 2026 the whole story (request, arrival, inspection, return, approval, repairs, public page, edit, delete, with the refusals) ran once through the local API with the demo accounts: every answer was as expected. Every main staff and customer page was opened in the browser (staff at 768 px, customer at 360 px, no sideways scroll, every input has a label); one car was approved through the screen; a report was printed to PDF and is clean; login works with the keyboard only.
 - Still to do in S9: the 40 acceptance cases by hand (docs/acceptance-results.md), the fresh clone with a database on Habib's laptop (on Umer's laptop a fresh clone installs, lints and builds; demo:reset and npm test were not run in it), the keyboard on the other forms, the rehearsal. No automated tests (Umer's decision); the old tests (S1, S2 and shared) were run on 29 November 2026: 127 of 127 pass.
@@ -11,6 +13,7 @@ Keep each line short. Newest slice on top inside each section.
 - S0 is still open for Habib: S0-13 fresh clone.
 
 ## Done
+- S10 done: migration 008 (variant, body type, engine, branch phone, price_changes), all filters, unread count and mark all, request timeline, photo remove and cover, staff report, full history, price change, users, branches, checklist, activity log; retry buttons; demo people for every branch. Every new route was tried with the demo roles and the admin, manager and customer screens were opened. No automated tests for it (Umer's decision).
 - S8 done: migration 007, ageing groups in packages/shared, stock list of all branches, isRequestExpired used by the arrival check and the job, expiry job (hourly, at start-up, npm run job:expire), Inventory page, expired message on My requests, rest of the demo data. Running the job twice gave 1, then 0. No automated tests (Umer's decision).
 - S7 done: migration 006 (index), public list with filters, sorting and paging, public car and report (explicit columns), 16 demo cars with drawn pictures; home page, car list, car page with gallery and report, print style. Public pages were opened in the browser at 1280 and 360 px; the three public answers were searched for private words and held none. Not tried: the printed page. No automated tests (Umer's decision).
 - S6 done: migration 005, repair items with the total from the database, mark work complete (asks when no item is saved); screens Repairs page and the Repairs action on the Cars list. No tests (Umer's decision).
@@ -57,7 +60,6 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - FR-AC-08 (full acquisition cost): is the total of the repair costs enough for the 35%? Ask the supervisor.
 - Fuel and transmission types (the SRDS lists none; S1 uses an Assumption).
 - NFR-MT-01: is a separate controller file wanted, or is the 3 to 5 line handler in the routes file enough?
-- FR-NT-01 says "show the unread count" and "mark one or all as read", but slice S2 says no counter and the API has only "mark one". Umer chose to follow the slice for now; ask the supervisor.
 - A-18 limit: after five wrong passwords only a real account gets the "locked" message, so someone trying five times can learn that an e-mail has an account. The lock is what the SRDS asks for; ask the supervisor if this is acceptable.
 - S2-02 question 3: two browser tabs that refresh at the same moment send the same cookie; the second looks like a reused token and ends the login. Decide in S2-11 (screens) how to stop it.
 - S1-18: .claude/settings.json now also denies Read and Edit of apps/api/.env (Umer approved).
@@ -95,6 +97,8 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S9: measured on 29 November: warm answers 0.1 to 0.4 seconds (NFR-PF-02 met); the first request after a quiet time is slower because of the Supabase connection.
 - S9: security pass on 29 November: 22 routes were tried with no login, customer, staff of two branches, manager and admin; every answer was right. Changed token, text file named .jpg, 6 MB photo, folder tricks and SQL in a filter were all refused. Fixed: uploads now have a rate limit of 100 in 15 minutes per address (Proposal, NFR-SC-06), a failed e-mail no longer stops an action (FR-NT-02), list answers have totalPages (architecture.md).
 - S9: docs/traceability.md has one row per requirement: 69 rows, 19 with an automated test, 46 without.
+- S10: the branches module has a service now (it has rules), so its exception of S1 is over.
+- S10: RowForm is one form for users, branches and checks, because the three forms only differ in their fields.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 
@@ -104,7 +108,6 @@ One line per rule, with the date and the mistake that caused it.
 
 ## Exceptions to the patterns
 Every exception must be written here so that it stays an exception.
-- S1: the branches module has no service file: it only lists active branches, with no business rule (apps/api/CLAUDE.md allows this).
 - S1: the UI kit is three files, not one: ui.jsx (buttons, fields, badge, card), feedback.jsx (Dialog, EmptyState, Toast) and vehicle.jsx (PriceTag, PlateBadge), so each stays under 250 lines (Umer chose this in S1-12).
 - S2: the auth module has two service files: auth.service.js (register, login, refresh, logout) and password.service.js (forgot, reset, change password), so each stays under 200 lines.
 

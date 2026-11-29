@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import Table from '../../components/Table.jsx';
 import TextLink from '../../components/TextLink.jsx';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState, Toast } from '../../components/feedback.jsx';
@@ -88,9 +89,7 @@ export default function VehiclesPage() {
       </div>
       {vehicles.isPending && <LoadingText>Loading the cars.</LoadingText>}
       {vehicles.isError && (
-        <p role="alert" className="mt-6 font-semibold text-fail">
-          We could not load the cars. Reload the page to try again.
-        </p>
+        <LoadError message="We could not load the cars." onRetry={vehicles.refetch} />
       )}
       {vehicles.isSuccess && vehicles.data.length === 0 && <EmptyState message={emptyMessage} />}
       {vehicles.isSuccess && vehicles.data.length > 0 && <VehicleTable vehicles={vehicles.data} />}

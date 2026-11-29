@@ -5,7 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import LoadingText from '../../components/LoadingText.jsx';
 import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
-import { FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
+import { BODY_OPTIONS, FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
 import { showServerFieldErrors } from '../auth/authHooks.js';
 import { useRecordArrival, useSellRequest } from './staffHooks.js';
 
@@ -66,6 +66,23 @@ function ArrivalForm({ sellRequestId, startValues }) {
           {...register('transmission')}
         />
         <Field label="Colour" error={errors.colour?.message} {...register('colour')} />
+        <Field
+          label="Variant (optional)"
+          error={errors.variant?.message}
+          {...register('variant')}
+        />
+        <Select
+          label="Body type (optional)"
+          options={BODY_OPTIONS}
+          error={errors.bodyType?.message}
+          {...register('bodyType')}
+        />
+        <Field
+          label="Engine in cc (optional)"
+          inputMode="numeric"
+          error={errors.engineCc?.message}
+          {...register('engineCc')}
+        />
         <Field
           label="Chassis number"
           error={errors.chassisNo?.message}

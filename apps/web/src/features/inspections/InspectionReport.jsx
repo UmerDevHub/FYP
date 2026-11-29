@@ -57,6 +57,7 @@ export default function InspectionReport({ report }) {
       <p className="mt-3 text-muted">
         Inspected on {formatDate(report.inspectedAt)} at {formatMileage(report.mileageKm)}.{' '}
         {documentsText}
+        {report.inspectorName && ` Inspector: ${report.inspectorName}.`}
       </p>
       <div className="mt-6 border-l-4 border-plate bg-plate-tint p-4">
         <h3 className="text-card font-bold">Damage and repaint</h3>

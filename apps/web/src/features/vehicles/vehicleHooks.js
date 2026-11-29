@@ -47,6 +47,24 @@ export function useEditVehicle(vehicleId) {
   return useVehicleChange((form) => api(`/vehicles/${vehicleId}`, { method: 'PATCH', body: form }));
 }
 
+export function useChangePrice(vehicleId) {
+  return useVehicleChange((form) =>
+    api(`/vehicles/${vehicleId}/price`, { method: 'POST', body: form }),
+  );
+}
+
+export function useRemovePhoto(vehicleId) {
+  return useVehicleChange((photoId) =>
+    api(`/vehicles/${vehicleId}/photos/${photoId}`, { method: 'DELETE' }),
+  );
+}
+
+export function useChooseCover(vehicleId) {
+  return useVehicleChange((photoId) =>
+    api(`/vehicles/${vehicleId}/photos/${photoId}/cover`, { method: 'PATCH' }),
+  );
+}
+
 export function useUploadListingPhoto(vehicleId) {
   return useVehicleChange(({ file, onProgress }) => {
     const formData = new FormData();

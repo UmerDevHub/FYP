@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import TextLink from '../../components/TextLink.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { Button, Field } from '../../components/ui.jsx';
-import { getStartPage, showServerFieldErrors, useRegister } from './authHooks.js';
+import { showServerFieldErrors, useRegister } from './authHooks.js';
 
 // FR-AU-01: a visitor registers as a customer with name, e-mail, phone and password.
 export default function RegisterPage() {
@@ -23,7 +23,8 @@ export default function RegisterPage() {
     registerAccount.mutate(form, {
       onSuccess: (answer) => {
         startSession(answer.data);
-        navigate(getStartPage(answer.data.user.role), { replace: true });
+        // UC-01: a new customer sees the cars first.
+        navigate('/cars', { replace: true });
       },
       onError: (error) => showServerFieldErrors(error, setError),
     });

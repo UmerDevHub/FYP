@@ -2,7 +2,9 @@ import { ageingLabel } from '@v360/shared/ageing';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import Table from '../../components/Table.jsx';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
+import TextLink from '../../components/TextLink.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
 import { Button, Field, Select } from '../../components/ui.jsx';
@@ -31,7 +33,9 @@ function StockTable({ vehicles }) {
             <PlateBadge registrationNumber={vehicle.registrationNo} />
           </td>
           <td>
-            {vehicle.year} {vehicle.make} {vehicle.model}
+            <TextLink to={`/staff/vehicles/${vehicle.id}/history`}>
+              {vehicle.year} {vehicle.make} {vehicle.model}
+            </TextLink>
           </td>
           <td>
             {vehicle.branchName}, {vehicle.branchCity}
@@ -112,11 +116,7 @@ export default function StockPage() {
         setFilter={setFilter}
       />
       {stock.isPending && <LoadingText>Loading the inventory.</LoadingText>}
-      {stock.isError && (
-        <p role="alert" className="mt-6 font-semibold text-fail">
-          {stock.error.message}
-        </p>
-      )}
+      {stock.isError && <LoadError message={stock.error.message} onRetry={stock.refetch} />}
       {stock.isSuccess && stock.data.length === 0 && (
         <EmptyState
           message="No vehicles match these filters."

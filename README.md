@@ -86,7 +86,7 @@ Create `vehicle360_dev` and `vehicle360_test` in pgAdmin (right-click Databases,
 
 ## Demo accounts
 
-`npm run demo:reset` empties the development database, creates the tables and adds three branches, five accounts, 16 cars with drawn pictures and three sell requests. It can be run as often as you like. It never runs on a test database or in production.
+`npm run demo:reset` empties the development database, creates the tables and adds three branches, eight accounts, 16 cars with drawn pictures and three sell requests. It can be run as often as you like. It never runs on a test database or in production.
 
 Every demo account has the password `Vehicle360demo`. It is for the development database only.
 
@@ -96,6 +96,9 @@ Every demo account has the password `Vehicle360demo`. It is for the development 
 | Manager of Branch 1     | manager1@vehicle360.test |
 | Sales staff of Branch 1 | staff1@vehicle360.test   |
 | Sales staff of Branch 2 | staff2@vehicle360.test   |
+| Manager of Branch 2     | manager2@vehicle360.test |
+| Manager of Branch 3     | manager3@vehicle360.test |
+| Sales staff of Branch 3 | staff3@vehicle360.test   |
 | Customer                | customer@vehicle360.test |
 
 The branch names are placeholders until AK Motors gives the real ones.
@@ -111,7 +114,7 @@ npm run job:expire
 ## Known limits
 
 - E-mails are printed to the server console in development. Real sending is not built.
-- Public filters: make, model, year, price and fuel.
+- The admin has no permissions and no settings screen yet.
 - Automated tests cover S1 and most of S2 only. The later slices were checked by hand.
 - The branch names, the fuel types and the checklist are placeholders until AK Motors confirms them.
 - The car pictures are drawings, not photos.

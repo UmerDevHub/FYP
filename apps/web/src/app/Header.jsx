@@ -1,11 +1,12 @@
 import { ROLE } from '@v360/shared/constants';
 import { Link, NavLink } from 'react-router';
+import { useUnreadCount } from '../features/account/accountHooks.js';
 import { useAuth } from './AuthProvider.jsx';
 
 const STAFF_ROLES = [ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER, ROLE.ADMIN];
 
 // Everyone sees the public links. A customer also sees their account; staff see their area.
-function getMenuLinks(role) {
+function getMenuLinks(role, unreadCount) {
   const isStaff = STAFF_ROLES.includes(role);
   const links = [{ to: '/cars', label: 'Cars' }];
   // Only a customer can send a sell request; a visitor is asked to log in first.
@@ -15,8 +16,7 @@ function getMenuLinks(role) {
     links.push({ to: '/account', label: 'My account' });
   }
   if (isStaff) links.push({ to: '/staff', label: 'Staff area' });
-  // A plain link, no bell or counter: the slice leaves the unread count out (see progress.md).
-  if (role) links.push({ to: '/notifications', label: 'Notifications' });
+  if (role) links.push({ to: '/notifications', label: 'Notifications', count: unreadCount });
   return links;
 }
 
@@ -28,6 +28,7 @@ function menuLinkClasses({ isActive }) {
 
 export default function Header() {
   const { user, logOut } = useAuth();
+  const unreadCount = useUnreadCount(Boolean(user)).data ?? 0;
 
   return (
     <header className="border-b border-petrol-light bg-petrol text-paper print:hidden">
@@ -38,10 +39,15 @@ export default function Header() {
         </Link>
         <nav aria-label="Main menu">
           <ul className="flex flex-wrap gap-x-2">
-            {getMenuLinks(user?.role).map((link) => (
+            {getMenuLinks(user?.role, unreadCount).map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end className={menuLinkClasses}>
                   {link.label}
+                  {link.count > 0 && (
+                    <span className="ml-2 rounded-control bg-plate px-2 text-small font-semibold text-ink">
+                      {link.count} unread
+                    </span>
+                  )}
                 </NavLink>
               </li>
             ))}

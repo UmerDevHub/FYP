@@ -1,5 +1,6 @@
 import { CAR_SORT } from '@v360/shared/constants';
 import TextLink from '../../components/TextLink.jsx';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import CarCard from './CarCard.jsx';
 import HomeHero from './HomeHero.jsx';
@@ -16,11 +17,7 @@ function NewestCars({ cars }) {
         <TextLink to="/cars">See all cars</TextLink>
       </div>
       {cars.isPending && <LoadingText>Loading the cars.</LoadingText>}
-      {cars.isError && (
-        <p role="alert" className="mt-6 font-semibold text-fail">
-          {cars.error.message}
-        </p>
-      )}
+      {cars.isError && <LoadError message={cars.error.message} onRetry={cars.refetch} />}
       {cars.isSuccess && cars.data.data.length === 0 && (
         <p className="mt-6">No cars are for sale today. New cars are listed after inspection.</p>
       )}

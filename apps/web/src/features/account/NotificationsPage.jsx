@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
-import { Badge } from '../../components/ui.jsx';
+import { Badge, Button } from '../../components/ui.jsx';
 import { formatDateTime } from '../../lib/format.js';
-import { useMarkNotificationRead, useNotifications } from './accountHooks.js';
+import { useMarkAllRead, useMarkNotificationRead, useNotifications } from './accountHooks.js';
 
 const ROW_CLASSES = 'block w-full py-4 text-left';
 
@@ -55,15 +56,29 @@ function NotificationRow({ notification }) {
 // FR-NT-01: the user's own notifications, unread first (the server sorts them).
 export default function NotificationsPage() {
   const notifications = useNotifications();
+  const markAllRead = useMarkAllRead();
+  const hasUnread = notifications.data?.some((notification) => !notification.isRead);
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-title">Notifications</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-title">Notifications</h1>
+        {hasUnread && (
+          <Button
+            variant="secondary"
+            isBusy={markAllRead.isPending}
+            onClick={() => markAllRead.mutate()}
+          >
+            Mark all as read
+          </Button>
+        )}
+      </div>
       {notifications.isPending && <LoadingText>Loading your notifications.</LoadingText>}
       {notifications.isError && (
-        <p role="alert" className="mt-6 font-semibold text-fail">
-          We could not load your notifications. Reload the page to try again.
-        </p>
+        <LoadError
+          message="We could not load your notifications."
+          onRetry={notifications.refetch}
+        />
       )}
       {notifications.isSuccess && notifications.data.length === 0 && (
         <div className="mt-6">

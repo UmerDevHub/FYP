@@ -30,6 +30,26 @@ export function useNotifications() {
   });
 }
 
+// The number beside the menu link. Asked again every minute while the page is open.
+const ONE_MINUTE = 60 * 1000;
+
+export function useUnreadCount(isLoggedIn) {
+  return useQuery({
+    queryKey: ['notifications', 'unread'],
+    queryFn: () => api('/notifications/unread-count').then((answer) => answer.data.unreadCount),
+    enabled: isLoggedIn,
+    refetchInterval: ONE_MINUTE,
+  });
+}
+
+export function useMarkAllRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api('/notifications/read-all', { method: 'PATCH' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
+  });
+}
+
 export function useMarkNotificationRead() {
   const queryClient = useQueryClient();
   return useMutation({

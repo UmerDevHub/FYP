@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema, updateMeSchema } from '@v360/shared/schemas';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { Toast } from '../../components/feedback.jsx';
 import { Button, Field } from '../../components/ui.jsx';
@@ -104,11 +105,7 @@ export default function AccountPage() {
     return <LoadingText>Loading your details.</LoadingText>;
   }
   if (myDetails.isError) {
-    return (
-      <p role="alert" className="font-semibold text-fail">
-        We could not load your details. Reload the page to try again.
-      </p>
-    );
+    return <LoadError message="We could not load your details." onRetry={myDetails.refetch} />;
   }
 
   return (

@@ -77,3 +77,22 @@ Accounts are named by the first part of their e-mail (README.md).
 | AT-38 | Run the expiry job when a request was accepted more than 7 days ago | manager1 | Request is Expired; the customer is notified in the app and by e-mail | Not run | | | |
 | AT-39 | Run the expiry job a second time | manager1 | Nothing changes; no second notification | Not run | | | |
 | AT-40 | Record arrival for an expired request | manager1 | Refused with a clear message | Not run | | | |
+
+## S10
+
+| ID | Do this | Account | Expected | Result | Date | Who | Note |
+|---|---|---|---|---|---|---|---|
+| S10-01 | Filter the cars by body type and city, then reload | no login | The filters are in the address and still applied | Not run | | | |
+| S10-02 | Look at the menu after a new notification, then mark all as read | customer | The number shows, then it is gone | Not run | | | |
+| S10-03 | Open one sell request | customer | Request number, details and timeline | Not run | | | |
+| S10-04 | Choose another cover photo and remove a photo | staff1 | The public list shows the new cover | Not run | | | |
+| S10-05 | Change the price of a listed car with a reason | manager1 | The public price changes; the history shows old and new | Not run | | | |
+| S10-06 | Open the history of a car of branch 2 from the Inventory | manager1 | Statuses, inspections and prices in time order | Not run | | | |
+| S10-07 | Print the staff report of an inspection | staff1 | Plate, inspector, results and photos | Not run | | | |
+| S10-08 | Add a sales staff user without a branch, then with one | admin | Refused first, then added | Not run | | | |
+| S10-09 | Deactivate a user, then try to log in as that user | admin | The login is refused | Not run | | | |
+| S10-10 | Deactivate the only admin | admin | Refused | Not run | | | |
+| S10-11 | Deactivate a branch that has cars | admin | Refused | Not run | | | |
+| S10-12 | Turn a check off, then start a new inspection | admin, staff1 | The new inspection has 23 checks; old reports keep 24 | Not run | | | |
+| S10-13 | Filter the activity log by record and date | admin | Only matching entries, with before and after | Not run | | | |
+| S10-14 | Open /staff/users as manager | manager1 | Refused | Not run | | | |

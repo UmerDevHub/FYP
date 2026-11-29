@@ -1,45 +1,17 @@
-import { ROLE } from '@v360/shared/constants';
+import { ROLE, VEHICLE_STATUS } from '@v360/shared/constants';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
-import PhotoUpload from '../../components/PhotoUpload.jsx';
 import { Dialog, Toast } from '../../components/feedback.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
 import { Button } from '../../components/ui.jsx';
 import { PlateBadge, PriceTag } from '../../components/vehicle.jsx';
+import ChangePrice from './ChangePrice.jsx';
+import ListingPhotos from './ListingPhotos.jsx';
 import VehicleEditForm from './VehicleEditForm.jsx';
 import VehicleHistory from './VehicleHistory.jsx';
-import { useDeleteVehicle, useStaffVehicle, useUploadListingPhoto } from './vehicleHooks.js';
-
-function ListingPhotos({ vehicle, canEdit }) {
-  const uploadPhoto = useUploadListingPhoto(vehicle.id);
-
-  return (
-    <section className="mt-8">
-      <h2 className="text-section">Listing photos</h2>
-      {vehicle.photos.length === 0 && (
-        <p className="mt-2 text-muted">
-          No photos yet. The first photo becomes the cover in the public list.
-        </p>
-      )}
-      <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {vehicle.photos.map((photo) => (
-          <li key={photo.id}>
-            <img
-              src={`/api/uploads/${photo.filePath}`}
-              alt={`${vehicle.make} ${vehicle.model}`}
-              loading="lazy"
-              className="aspect-[4/3] w-full border border-line object-cover"
-            />
-            {photo.isCover && <p className="mt-1 text-small">Cover photo</p>}
-          </li>
-        ))}
-      </ul>
-      {canEdit && <PhotoUpload uploadPhoto={uploadPhoto} />}
-    </section>
-  );
-}
+import { useDeleteVehicle, useStaffVehicle } from './vehicleHooks.js';
 
 // FR-SS-04: a soft delete, after the person confirms it.
 function DeleteListing({ vehicle }) {
@@ -96,6 +68,8 @@ export default function VehiclePage() {
 
   const vehicle = vehicleQuery.data;
   const canEdit = user.role === ROLE.SALES_STAFF;
+  const canChangePrice =
+    user.role === ROLE.BRANCH_MANAGER && vehicle.status === VEHICLE_STATUS.READY_FOR_SALE;
 
   return (
     <div className="max-w-3xl">
@@ -106,6 +80,7 @@ export default function VehiclePage() {
         <PlateBadge registrationNumber={vehicle.registrationNo} />
         <VehicleStatusBadge status={vehicle.status} />
         {vehicle.sellingPrice && <PriceTag price={vehicle.sellingPrice} />}
+        {canChangePrice && <ChangePrice vehicle={vehicle} onSaved={setToastMessage} />}
       </div>
       <ListingPhotos vehicle={vehicle} canEdit={canEdit} />
       {canEdit && (

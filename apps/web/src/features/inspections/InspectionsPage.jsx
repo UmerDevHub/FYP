@@ -1,5 +1,6 @@
 import { INSPECTION_STATUS, ROLE, VEHICLE_STATUS } from '@v360/shared/constants';
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
@@ -91,9 +92,7 @@ export default function InspectionsPage() {
       </nav>
       {inspections.isPending && <LoadingLine text="Loading the inspections." />}
       {inspections.isError && (
-        <p role="alert" className="mt-4 font-semibold text-fail">
-          We could not load the inspections. Reload the page to try again.
-        </p>
+        <LoadError message="We could not load the inspections." onRetry={inspections.refetch} />
       )}
       {inspections.isSuccess && inspections.data.length === 0 && (
         <div className="mt-4">

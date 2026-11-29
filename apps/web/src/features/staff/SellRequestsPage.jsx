@@ -1,5 +1,6 @@
 import { ROLE, SELL_REQUEST_STATUS } from '@v360/shared/constants';
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
@@ -75,9 +76,7 @@ export default function SellRequestsPage() {
       </nav>
       {sellRequests.isPending && <LoadingText>Loading the sell requests.</LoadingText>}
       {sellRequests.isError && (
-        <p role="alert" className="mt-6 font-semibold text-fail">
-          We could not load the sell requests. Reload the page to try again.
-        </p>
+        <LoadError message="We could not load the sell requests." onRetry={sellRequests.refetch} />
       )}
       {sellRequests.isSuccess && sellRequests.data.length === 0 && (
         <div className="mt-6">

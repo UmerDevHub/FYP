@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
+import TextLink from '../../components/TextLink.jsx';
 import { Toast } from '../../components/feedback.jsx';
 import { InspectionStatusBadge } from '../../components/statusBadges.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
@@ -54,6 +55,9 @@ export default function InspectionPage() {
         <PlateBadge registrationNumber={data.registrationNo} />
         <InspectionStatusBadge status={data.status} />
         <span className="text-muted">By {data.inspectorName}</span>
+        {data.submittedAt !== null && (
+          <TextLink to={`/staff/inspections/${data.id}/report`}>Report to print</TextLink>
+        )}
       </p>
       {data.status === INSPECTION_STATUS.RETURNED && (
         <p className="mt-4 border-l-4 border-warn bg-plate-tint p-4" role="status">

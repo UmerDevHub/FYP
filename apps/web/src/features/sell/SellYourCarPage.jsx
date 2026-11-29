@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { sellRequestSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
 import { showServerFieldErrors } from '../auth/authHooks.js';
@@ -21,7 +22,10 @@ export default function SellYourCarPage() {
 
   function sendForm(form) {
     sendSellRequest.mutate(form, {
-      onSuccess: () => navigate('/my-requests', { state: { message: 'Sell request sent.' } }),
+      onSuccess: (answer) => {
+        const message = `Sell request sent. Your request number is ${answer.data.id}.`;
+        navigate('/my-requests', { state: { message } });
+      },
       onError: (error) => showServerFieldErrors(error, setError),
     });
   }
@@ -30,11 +34,7 @@ export default function SellYourCarPage() {
     return <LoadingText>Loading the branches.</LoadingText>;
   }
   if (branches.isError) {
-    return (
-      <p role="alert" className="font-semibold text-fail">
-        We could not load the branches. Reload the page to try again.
-      </p>
-    );
+    return <LoadError message="We could not load the branches." onRetry={branches.refetch} />;
   }
 
   const branchOptions = [{ value: '', label: 'Choose a branch' }];

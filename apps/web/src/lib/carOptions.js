@@ -1,6 +1,6 @@
-import { FUEL_TYPES, TRANSMISSIONS } from '@v360/shared/constants';
+import { BODY_TYPES, FUEL_TYPES, TRANSMISSIONS } from '@v360/shared/constants';
 
-const LABELS = { cng: 'CNG' };
+const LABELS = { cng: 'CNG', suv: 'SUV' };
 
 // The choices of a Select, starting with an empty one that asks the person to choose.
 function makeOptions(words, firstLabel) {
@@ -18,3 +18,6 @@ function makeOptions(words, firstLabel) {
 export const FUEL_FILTER_OPTIONS = makeOptions(FUEL_TYPES, 'Any fuel');
 export const FUEL_OPTIONS = makeOptions(FUEL_TYPES, 'Choose the fuel type');
 export const TRANSMISSION_OPTIONS = makeOptions(TRANSMISSIONS, 'Choose the transmission');
+export const TRANSMISSION_FILTER_OPTIONS = makeOptions(TRANSMISSIONS, 'Any transmission');
+export const BODY_OPTIONS = makeOptions(BODY_TYPES, 'Not known');
+export const BODY_FILTER_OPTIONS = makeOptions(BODY_TYPES, 'Any body type');

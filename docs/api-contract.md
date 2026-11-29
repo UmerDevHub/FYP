@@ -75,6 +75,21 @@ Public answers never contain acquisition price, commission, acquisition type, ma
 | GET /api/vehicles/stock?branchId=&status=&make= | Manager | Vehicles of all branches with status, branch, days in stock and ageing group. Read only. |
 | (no URL) expireOverdue(now) | Timer | Every hour and once at start-up: Accepted requests past expires_at become Expired, the customer is notified, a history row is written. Also: npm run job:expire. |
 
+## S10 SRDS gaps and admin
+| Method and path | Who | What it does |
+|---|---|---|
+| GET /api/notifications/unread-count, PATCH /api/notifications/read-all | Logged in | The number beside the menu link; marks all of mine as read |
+| GET /api/sell-requests/:id | Owner, branch staff | Now with the timeline |
+| DELETE /api/vehicles/:id/photos/:photoId, PATCH .../cover | Sales staff | Removes a listing photo, chooses the cover |
+| POST /api/vehicles/:id/price | Manager of the branch | A new price with a reason, only Ready for sale |
+| GET /api/vehicles/:id/history | Sales staff (own branch), manager, admin (every branch) | { vehicle, changes }: statuses, inspections, prices |
+| GET, POST /api/users, PATCH /api/users/:id, PATCH /api/users/:id/active | Admin | Users |
+| GET /api/branches/all, POST /api/branches, PATCH /api/branches/:id, PATCH .../active | Admin | Branches |
+| GET, POST /api/checklist-items, PATCH /:id, PATCH /:id/active, POST /:id/move | Admin | The inspection checklist |
+| GET /api/activity-logs, GET /api/activity-logs/words | Admin | The log, read only |
+
+Public list filters: keyword, make, model, variant, yearFrom, yearTo, minPrice, maxPrice, minMileage, maxMileage, fuel, transmission, bodyType, minEngine, maxEngine, colour, city, branchId.
+
 ## Lists
 - Paging ?page=2&limit=12 (limit at most 50). Filters one parameter each (?make=toyota&maxPrice=6000000). Sorting ?sort=newest, price_asc, price_desc, mileage_asc or year_desc.
 - The three static paths /vehicles/manage, /vehicles/arrivals and /vehicles/stock come before /vehicles/:id in the routes file.
