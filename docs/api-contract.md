@@ -75,7 +75,7 @@ Public answers never contain acquisition price, commission, acquisition type, ma
 | GET /api/vehicles/stock?branchId=&status=&make= | Manager | Vehicles of all branches with status, branch, days in stock and ageing group. Read only. |
 | (no URL) expireOverdue(now) | Timer | Every hour and once at start-up: Accepted requests past expires_at become Expired, the customer is notified, a history row is written. Also: npm run job:expire. |
 
-## S10 SRDS gaps and admin
+## S10 and S11 SRDS gaps and admin
 | Method and path | Who | What it does |
 |---|---|---|
 | GET /api/notifications/unread-count, PATCH /api/notifications/read-all | Logged in | The number beside the menu link; marks all of mine as read |
@@ -87,6 +87,9 @@ Public answers never contain acquisition price, commission, acquisition type, ma
 | GET /api/branches/all, POST /api/branches, PATCH /api/branches/:id, PATCH .../active | Admin | Branches |
 | GET, POST /api/checklist-items, PATCH /:id, PATCH /:id/active, POST /:id/move | Admin | The inspection checklist |
 | GET /api/activity-logs, GET /api/activity-logs/words | Admin | The log, read only |
+| GET, POST /api/vehicles/:id/documents, PATCH /:documentId, GET /:documentId/file | Branch staff (upload and mark: sales staff) | The private papers of a car |
+| GET /api/favourites, PUT and DELETE /api/favourites/:id | Customer | Saved cars (id is the car) |
+| GET /api/vehicles/:id/repairs/cost | Manager of the branch | Purchase price, repairs and their sum |
 
 Public list filters: keyword, make, model, variant, yearFrom, yearTo, minPrice, maxPrice, minMileage, maxMileage, fuel, transmission, bodyType, minEngine, maxEngine, colour, city, branchId.
 

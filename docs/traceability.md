@@ -74,7 +74,9 @@ Short paths: features/ is apps/web/src/features, web/ is apps/web/src, modules/ 
 | NFR-PF-01 |  | features/public/HomePage.jsx |  |  | no test (not measured) |
 | NFR-PF-02 |  |  |  | apps/api/src/config/db.js | no test (measured by hand: 0.1 to 0.4 s warm) |
 | NFR-PF-03 |  | web/components/PhotoUpload.jsx |  | web/lib/api.js | no test (not measured) |
-| FR-AC-08 | UC-27 | not built | not built |  | not built (only the total of the repair costs) |
+| FR-AC-08 | UC-27 | features/vehicles/CostSection.jsx | GET /api/vehicles/:id/repairs/cost | modules/repairs/cost.service.js | no test |
+| FR-SS-02 | UC-14, UC-18 | features/vehicles/DocumentsSection.jsx | /api/vehicles/:id/documents | modules/documents/documents.service.js | no test |
+| FR-CU-07 | UC-07 | features/favourites/FavouritesPage.jsx, features/favourites/FavouriteButton.jsx | /api/favourites | modules/favourites/favourites.service.js | no test |
 | FR-NT-05 | UC-14, UC-15, UC-18 | | | lib/files.js | no test |
 | FR-BM-04 | UC-30 | features/vehicles/ChangePrice.jsx | POST /api/vehicles/:id/price | modules/vehicles/price.service.js | no test |
 | FR-IV-06 | UC-30 | features/vehicles/VehicleHistory.jsx | GET /api/vehicles/:id/history | modules/vehicles/vehicleHistory.repository.js | no test |
@@ -86,11 +88,11 @@ Short paths: features/ is apps/web/src/features, web/ is apps/web/src, modules/ 
 
 ## No automated test
 
-19 of 77 requirements have at least a part tested automatically. These 54 have no automated test:
+19 of 79 requirements have at least a part tested automatically. These 56 have no automated test:
 
 FR-AD-07, FR-CU-11, FR-CU-12, FR-BM-01, FR-SS-01, FR-SS-08, FR-AC-02, FR-AC-03, FR-AC-05, FR-IN-01, FR-IN-02, FR-IN-03, FR-IN-04, FR-IN-05, FR-IN-06, FR-IN-07, FR-IN-08, FR-BM-02, FR-BM-03, FR-AC-04, FR-SS-03, FR-SS-04, FR-AC-06, FR-AC-07, FR-CU-01, FR-CU-02, FR-CU-04, FR-CU-05, FR-BM-06, FR-IV-01, FR-IV-05, FR-NT-04, NFR-SC-07, NFR-SC-08, NFR-SC-10, NFR-SC-11, NFR-RL-03, NFR-CR-01, NFR-TS-01, NFR-US-02, NFR-US-03, NFR-US-04, NFR-PF-01, NFR-PF-02, NFR-PF-03, FR-AC-08.
 
-Added in S10, also without a test: FR-NT-05, FR-BM-04, FR-IV-06, FR-IN-11, FR-AD-01, FR-AD-02, FR-AD-03, FR-AD-06.
+Added in S10, also without a test: FR-NT-05, FR-BM-04, FR-IV-06, FR-IN-11, FR-AD-01, FR-AD-02, FR-AD-03, FR-AD-06, FR-SS-02, FR-CU-07.
 
 ## Not fully built (say so in the viva)
 
@@ -98,6 +100,5 @@ Added in S10, also without a test: FR-NT-05, FR-BM-04, FR-IV-06, FR-IN-11, FR-AD
 - FR-NT-04: only the expiry of sell requests. FR-AC-01: Booked, Sold and Delivered are not used yet. FR-IV-05: the ageing ranges are in LIMITS, not in a settings screen.
 - UC-35: only the checklist. Permissions (FR-AD-04) and settings (FR-AD-05) come later.
 - FR-NT-02: e-mails are printed in development; real sending is not built.
-- FR-AC-08: only the total of the repair costs.
 - NFR-SC-11: no backups are set up.
 - NFR-TS-01: no automated tests after S2 (Umer's decision).

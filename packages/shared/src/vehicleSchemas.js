@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   ACQUISITION_TYPE,
   ACQUISITION_TYPES,
+  DOCUMENT_TYPES,
   FUEL_TYPES,
   TRANSMISSIONS,
   VEHICLE_STATUSES,
@@ -154,4 +155,19 @@ export const priceChangeSchema = z.object({
 export const photoParamSchema = z.object({
   id: z.coerce.number().int().min(1, 'This address has no valid number.'),
   photoId: z.coerce.number().int().min(1, 'This address has no valid number.'),
+});
+
+// ---------- S11: documents of a car ----------
+
+export const documentUploadSchema = z.object({
+  docType: z.enum(DOCUMENT_TYPES, { error: 'Choose the type of the document.' }),
+});
+
+export const documentMarkSchema = z.object({
+  isVerified: z.boolean({ error: 'Choose checked or not checked.' }),
+});
+
+export const documentParamSchema = z.object({
+  id: z.coerce.number().int().min(1, 'This address has no valid number.'),
+  documentId: z.coerce.number().int().min(1, 'This address has no valid number.'),
 });

@@ -12,6 +12,7 @@ function getMenuLinks(role, unreadCount) {
   // Only a customer can send a sell request; a visitor is asked to log in first.
   if (!isStaff) links.push({ to: '/sell', label: 'Sell your car' });
   if (role === ROLE.CUSTOMER) {
+    links.push({ to: '/favourites', label: 'Saved cars' });
     links.push({ to: '/my-requests', label: 'My requests' });
     links.push({ to: '/account', label: 'My account' });
   }

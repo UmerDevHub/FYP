@@ -3,6 +3,7 @@ import { completeRepairsSchema, idParamSchema, repairCostSchema } from '@v360/sh
 import { Router } from 'express';
 import { authenticate, requireRole } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
+import { getAcquisitionCost } from './cost.service.js';
 import { addRepair, completeRepairs, listRepairs } from './repairs.service.js';
 
 // Every address starts with /api/vehicles/:id/repairs. mergeParams lets this router read that id.
@@ -14,6 +15,11 @@ const readId = validate(idParamSchema, 'params');
 // The manager of the branch: the repair items and their total.
 repairsRouter.get('/', authenticate, onlyManager, readId, async (req, res) => {
   res.json({ data: await listRepairs(req.user, req.valid.params.id) });
+});
+
+// The manager of the branch: what the car cost so far (FR-AC-08).
+repairsRouter.get('/cost', authenticate, onlyManager, readId, async (req, res) => {
+  res.json({ data: await getAcquisitionCost(req.user, req.valid.params.id) });
 });
 
 // The manager of the branch: add one repair item.

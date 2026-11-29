@@ -75,28 +75,41 @@ function refreshAccessToken() {
   return refreshPromise;
 }
 
-// Sends a request and returns the answer ({ data } or { data, meta }). An error answer is thrown.
-export async function api(path, options = {}) {
+// Sends a request. After a 401 the session is refreshed once and the request is sent again.
+async function sendWithLogin(path, options) {
   // A 401 only means "the access token ran out" when a token was sent. Without one (for example
   // a wrong login) the 401 is the server's real answer and its message is shown as it is.
   const wasTokenSent = accessToken !== null;
-  let response = await send(path, options);
+  const response = await send(path, options);
+  if (response.status !== 401 || !wasTokenSent) return response;
 
-  if (response.status === 401 && wasTokenSent) {
-    const session = await refreshAccessToken();
-    if (!session) {
-      handleLoginNeeded();
-      throw new ApiRequestError(401, 'You need to log in first.');
-    }
-    response = await send(path, options);
+  const session = await refreshAccessToken();
+  if (!session) {
+    handleLoginNeeded();
+    throw new ApiRequestError(401, 'You need to log in first.');
   }
+  return send(path, options);
+}
 
+// Sends a request and returns the answer ({ data } or { data, meta }). An error answer is thrown.
+export async function api(path, options = {}) {
+  const response = await sendWithLogin(path, options);
   if (response.status === 204) return null;
   const answer = await readAnswer(response);
   if (!response.ok) {
     throw new ApiRequestError(response.status, answer.error.message, answer.error.details);
   }
   return answer;
+}
+
+// A private file, such as a document of a car. It needs the login, so a plain link cannot open it.
+export async function fetchFile(path) {
+  const response = await sendWithLogin(path, {});
+  if (!response.ok) {
+    const answer = await readAnswer(response);
+    throw new ApiRequestError(response.status, answer.error.message, answer.error.details);
+  }
+  return response.blob();
 }
 
 // After a reload the access token is gone (it lived in memory), but the httpOnly refresh cookie

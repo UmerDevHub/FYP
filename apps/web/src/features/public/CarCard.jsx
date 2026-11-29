@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { PriceTag } from '../../components/vehicle.jsx';
 import { formatMileage } from '../../lib/format.js';
+import FavouriteButton from '../favourites/FavouriteButton.jsx';
 
 // FR-CU-01: cover photo, make, model, year, price, mileage and branch.
 export default function CarCard({ car }) {
@@ -20,6 +21,10 @@ export default function CarCard({ car }) {
         {!car.coverPhoto && <p className="p-4 text-muted">No photo yet</p>}
         <div className="absolute bottom-3 left-3">
           <PriceTag price={car.sellingPrice} />
+        </div>
+        {/* Above the link that covers the card. */}
+        <div className="absolute top-3 right-3 z-10">
+          <FavouriteButton car={car} />
         </div>
       </div>
       <div className="p-4">

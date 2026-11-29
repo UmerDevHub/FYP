@@ -23,6 +23,7 @@ Use the SRDS column lists as the master. If this file and the SRDS disagree, tel
 | S4 | inspection_photos | inspection_id, file_path, caption |
 | S4 | inspection_events | inspection_id, action, user_id, remarks, created_at (not one of the 17; Proposal, keeps every return remark: FR-IN-08) |
 | S5 | acquisitions | vehicle_id (unique), type, purchase_price, commission_percent, approved_by |
+| S11 | favourites | user_id, vehicle_id (vehicle_documents: one row for each type of document) |
 | S10 | price_changes | vehicle_id, old_price, new_price, reason, changed_by (vehicles also has variant, body_type, engine_cc; branches has phone) |
 | S6 | repair_costs | vehicle_id, description, vendor, amount, incurred_on, recorded_by |
 

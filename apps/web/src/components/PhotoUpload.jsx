@@ -3,7 +3,11 @@ import { useState } from 'react';
 import { Button, Field } from './ui.jsx';
 
 // Sends one photo and shows the progress. uploadPhoto is the mutation that sends it to its address.
-export default function PhotoUpload({ uploadPhoto, hasCaption = false }) {
+export default function PhotoUpload({
+  uploadPhoto,
+  hasCaption = false,
+  buttonLabel = 'Add photo',
+}) {
   const [file, setFile] = useState(null);
   const [caption, setCaption] = useState('');
   const [progress, setProgress] = useState(0);
@@ -61,7 +65,7 @@ export default function PhotoUpload({ uploadPhoto, hasCaption = false }) {
         isBusy={uploadPhoto.isPending}
         onClick={sendPhoto}
       >
-        Add photo
+        {buttonLabel}
       </Button>
     </div>
   );

@@ -67,6 +67,9 @@ export const TRANSMISSIONS = ['manual', 'automatic'];
 // FR-CU-02 asks for a body type filter but lists no types (Assumption).
 export const BODY_TYPES = ['hatchback', 'sedan', 'suv', 'van', 'pickup'];
 
+// FR-SS-02 names the registration book and the token tax as examples (Assumption: one more type).
+export const DOCUMENT_TYPES = ['registration_book', 'token_tax', 'other'];
+
 // FR-CU-03: how a buyer sorts the public car list.
 export const CAR_SORT = {
   NEWEST: 'newest',

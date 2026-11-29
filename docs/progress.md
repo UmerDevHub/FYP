@@ -4,6 +4,7 @@ Claude reads this file at the start of every session and updates it at the end o
 Keep each line short. Newest slice on top inside each section.
 
 ## Now
+- S11 done (29 November 2026): documents, favourites, acquisition cost. Without FR-AU: 42 of 97 requirements complete (43.3 percent); without user accounts too: 39 of 94 (41.5 percent). See docs/slices/S11.md.
 - S10 done (29 November 2026, branch merged to main): the gaps against the real SRDS v1.3, price change and admin. See docs/slices/S10.md. Counted without login: 39 of 97 functional requirements are complete (40.2 percent) and 5 are partly built.
 - The real SRDS v1.3 was compared with the code for the first time (playbook C-03). docs/srds-35.md is only a summary: it leaves out FR-NT-05 and 16 NFRs. The ERD and class diagrams are pictures and were not compared.
 - S0 to S8 are built. S9 is partly done (29 November 2026): small fixes, demo data, README, traceability, demo script.
@@ -13,6 +14,7 @@ Keep each line short. Newest slice on top inside each section.
 - S0 is still open for Habib: S0-13 fresh clone.
 
 ## Done
+- S11 done: migration 009, private documents of a car, saved cars, acquisition cost. Every new route was tried with the demo roles; documents, photos and saved cars were tried in the browser; the cost box of the manager was tried through the API only. No automated tests (Umer's decision).
 - S10 done: migration 008 (variant, body type, engine, branch phone, price_changes), all filters, unread count and mark all, request timeline, photo remove and cover, staff report, full history, price change, users, branches, checklist, activity log; retry buttons; demo people for every branch. Every new route was tried with the demo roles and the admin, manager and customer screens were opened. No automated tests for it (Umer's decision).
 - S8 done: migration 007, ageing groups in packages/shared, stock list of all branches, isRequestExpired used by the arrival check and the job, expiry job (hourly, at start-up, npm run job:expire), Inventory page, expired message on My requests, rest of the demo data. Running the job twice gave 1, then 0. No automated tests (Umer's decision).
 - S7 done: migration 006 (index), public list with filters, sorting and paging, public car and report (explicit columns), 16 demo cars with drawn pictures; home page, car list, car page with gallery and report, print style. Public pages were opened in the browser at 1280 and 360 px; the three public answers were searched for private words and held none. Not tried: the printed page. No automated tests (Umer's decision).
@@ -57,7 +59,6 @@ Write what was decided and why, in one line each. Mark the source: SRDS, Proposa
 Questions for the supervisor or for AK Motors. Do not guess these in code.
 - Registration and chassis numbers on public pages: hidden until answered (question Q7 of the main playbook).
 - The real branch names and cities of AK Motors (the seed uses placeholders).
-- FR-AC-08 (full acquisition cost): is the total of the repair costs enough for the 35%? Ask the supervisor.
 - Fuel and transmission types (the SRDS lists none; S1 uses an Assumption).
 - NFR-MT-01: is a separate controller file wanted, or is the 3 to 5 line handler in the routes file enough?
 - A-18 limit: after five wrong passwords only a real account gets the "locked" message, so someone trying five times can learn that an e-mail has an account. The lock is what the SRDS asks for; ask the supervisor if this is acceptable.

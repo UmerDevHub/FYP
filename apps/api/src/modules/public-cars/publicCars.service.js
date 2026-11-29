@@ -18,7 +18,7 @@ export async function listCars(filters) {
 }
 
 // A car that is not listed, deleted or unknown gives the same answer, so nobody learns which.
-async function loadListedCar(vehicleId) {
+export async function loadListedCar(vehicleId) {
   const car = await findListedCar(vehicleId);
   if (!car) throw new ApiError(404, 'This car is not for sale.');
   return car;

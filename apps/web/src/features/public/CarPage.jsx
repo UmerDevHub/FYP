@@ -5,6 +5,7 @@ import { NotFoundPage } from '../../app/pages.jsx';
 import { PriceTag } from '../../components/vehicle.jsx';
 import { BODY_FILTER_OPTIONS } from '../../lib/carOptions.js';
 import { formatMileage } from '../../lib/format.js';
+import FavouriteButton from '../favourites/FavouriteButton.jsx';
 import InspectionReport from '../inspections/InspectionReport.jsx';
 import CarGallery from './CarGallery.jsx';
 import { useCar, useCarReport } from './publicHooks.js';
@@ -92,7 +93,12 @@ export default function CarPage() {
       <div className="mt-2 grid gap-8 lg:grid-cols-[3fr_2fr]">
         <CarGallery key={car.id} photos={car.photos} carName={name} />
         <div>
-          <h1 className="text-title leading-none font-bold">{name}</h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-title leading-none font-bold">{name}</h1>
+            <div className="print:hidden">
+              <FavouriteButton car={car} />
+            </div>
+          </div>
           <div className="mt-4">
             <PriceTag price={car.sellingPrice} size="detail" />
           </div>

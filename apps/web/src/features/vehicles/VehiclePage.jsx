@@ -8,6 +8,8 @@ import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
 import { Button } from '../../components/ui.jsx';
 import { PlateBadge, PriceTag } from '../../components/vehicle.jsx';
 import ChangePrice from './ChangePrice.jsx';
+import CostSection from './CostSection.jsx';
+import DocumentsSection from './DocumentsSection.jsx';
 import ListingPhotos from './ListingPhotos.jsx';
 import VehicleEditForm from './VehicleEditForm.jsx';
 import VehicleHistory from './VehicleHistory.jsx';
@@ -89,6 +91,8 @@ export default function VehiclePage() {
           <VehicleEditForm vehicle={vehicle} onSaved={setToastMessage} />
         </section>
       )}
+      <DocumentsSection vehicleId={vehicle.id} canEdit={canEdit} />
+      {user.role === ROLE.BRANCH_MANAGER && <CostSection vehicleId={vehicle.id} />}
       <VehicleHistory vehicleId={vehicle.id} />
       {canEdit && <DeleteListing vehicle={vehicle} />}
       {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}

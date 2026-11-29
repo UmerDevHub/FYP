@@ -19,19 +19,39 @@ function findImageType(buffer) {
   return null;
 }
 
-// Saves one photo and returns its name inside the uploads folder, for example "a1b2....jpg".
-export async function savePhoto(buffer) {
+// Documents of a car hold names and numbers, so they live outside the public uploads folder and
+// leave the server only through a route that checks the login and the branch (NFR-SC-08).
+const DOCUMENTS_DIR = path.resolve(import.meta.dirname, '../../../../documents');
+
+async function saveImage(directory, buffer) {
   const imageType = findImageType(buffer);
   if (!imageType) {
     throw new ApiError(400, 'Only JPG and PNG photos can be uploaded.');
   }
   const fileName = `${randomUUID()}.${imageType}`;
-  await mkdir(UPLOADS_DIR, { recursive: true });
-  await writeFile(path.join(UPLOADS_DIR, fileName), buffer);
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, fileName), buffer);
   return fileName;
+}
+
+// Saves one photo and returns its name inside the uploads folder, for example "a1b2....jpg".
+export function savePhoto(buffer) {
+  return saveImage(UPLOADS_DIR, buffer);
 }
 
 // Used when the database save fails after the file was written, so no orphan file stays behind.
 export async function deletePhoto(fileName) {
   await unlink(path.join(UPLOADS_DIR, path.basename(fileName)));
+}
+
+export function saveDocument(buffer) {
+  return saveImage(DOCUMENTS_DIR, buffer);
+}
+
+export function getDocumentPath(fileName) {
+  return path.join(DOCUMENTS_DIR, path.basename(fileName));
+}
+
+export async function deleteDocument(fileName) {
+  await unlink(getDocumentPath(fileName));
 }

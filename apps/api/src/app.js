@@ -9,6 +9,8 @@ import { activityRouter } from './modules/activity/activity.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { inspectionsRouter } from './modules/inspections/inspections.routes.js';
 import { branchesRouter } from './modules/branches/branches.routes.js';
+import { documentsRouter } from './modules/documents/documents.routes.js';
+import { favouritesRouter } from './modules/favourites/favourites.routes.js';
 import { checklistRouter } from './modules/checklist/checklist.routes.js';
 import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 import { publicCarsRouter } from './modules/public-cars/publicCars.routes.js';
@@ -38,6 +40,8 @@ export function createApp() {
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/sell-requests', sellRequestsRouter);
   app.use('/api/vehicles/:id/repairs', repairsRouter);
+  app.use('/api/vehicles/:id/documents', documentsRouter);
+  app.use('/api/favourites', favouritesRouter);
   app.use('/api/vehicles', vehiclesRouter);
   app.use('/api/vehicles', publicCarsRouter);
   app.use('/api/inspections', inspectionsRouter);

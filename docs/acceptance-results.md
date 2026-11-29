@@ -96,3 +96,14 @@ Accounts are named by the first part of their e-mail (README.md).
 | S10-12 | Turn a check off, then start a new inspection | admin, staff1 | The new inspection has 23 checks; old reports keep 24 | Not run | | | |
 | S10-13 | Filter the activity log by record and date | admin | Only matching entries, with before and after | Not run | | | |
 | S10-14 | Open /staff/users as manager | manager1 | Refused | Not run | | | |
+
+## S11
+
+| ID | Do this | Account | Expected | Result | Date | Who | Note |
+|---|---|---|---|---|---|---|---|
+| S11-01 | Add a registration book, open it, mark it as checked | staff1 | It opens in a dialog and shows Checked | Not run | | | |
+| S11-02 | Add the same type again | staff1 | One document, Not checked again | Not run | | | |
+| S11-03 | Open the car page of branch 1 as staff of branch 2 | staff2 | Refused | Not run | | | |
+| S11-04 | Select the heart on a car without a login | no login | Asked to log in, then back to the list | Not run | | | |
+| S11-05 | Save a car, then let staff delete its listing | customer, staff1 | Saved cars shows Not available | Not run | | | |
+| S11-06 | Open the car with repairs | manager1 | Purchase price, repairs and the total cost | Not run | | | |

@@ -32,3 +32,5 @@ Thumbs.db
 
 # Playwright notes and screenshots from browser checks
 .playwright-mcp/
+# Private papers of cars
+/documents/

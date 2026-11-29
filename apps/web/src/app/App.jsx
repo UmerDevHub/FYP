@@ -7,6 +7,7 @@ import ChecklistPage from '../features/admin/ChecklistPage.jsx';
 import UsersPage from '../features/admin/UsersPage.jsx';
 import AccountPage from '../features/account/AccountPage.jsx';
 import NotificationsPage from '../features/account/NotificationsPage.jsx';
+import FavouritesPage from '../features/favourites/FavouritesPage.jsx';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage.jsx';
 import LoginPage from '../features/auth/LoginPage.jsx';
 import RegisterPage from '../features/auth/RegisterPage.jsx';
@@ -95,6 +96,7 @@ const router = createBrowserRouter([
           { path: 'sell', element: guard(<SellYourCarPage />, [ROLE.CUSTOMER]) },
           { path: 'my-requests', element: guard(<MyRequestsPage />, [ROLE.CUSTOMER]) },
           { path: 'my-requests/:requestId', element: guard(<MyRequestPage />, [ROLE.CUSTOMER]) },
+          { path: 'favourites', element: guard(<FavouritesPage />, [ROLE.CUSTOMER]) },
           { path: 'account', element: guard(<AccountPage />) },
           { path: 'notifications', element: guard(<NotificationsPage />) },
           { path: '*', Component: NotFoundPage },
