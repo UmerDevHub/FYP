@@ -1,19 +1,38 @@
 import { ROLE } from '@v360/shared/constants';
-import { arrivalSchema, vehicleListSchema } from '@v360/shared/schemas';
+import {
+  arrivalSchema,
+  idParamSchema,
+  vehicleEditSchema,
+  vehicleListSchema,
+} from '@v360/shared/schemas';
 import { Router } from 'express';
 import { authenticate, requireRole } from '../../middleware/authenticate.js';
+import { uploadPhoto } from '../../middleware/uploadPhoto.js';
 import { validate } from '../../middleware/validate.js';
+import {
+  addVehiclePhoto,
+  deleteVehicle,
+  editVehicle,
+  getVehicleForStaff,
+  getVehicleHistory,
+} from './vehicleListing.service.js';
 import { listBranchVehicles, recordArrival } from './vehicles.service.js';
 
 export const vehiclesRouter = Router();
 
-// Paths without a number (/arrivals, and later /manage and /stock) come before '/:id'.
+const onlySalesStaff = requireRole(ROLE.SALES_STAFF);
+const branchStaff = requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER);
+const historyReaders = requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER, ROLE.ADMIN);
+const readId = validate(idParamSchema, 'params');
+
+// Paths without a number (/arrivals, /manage, and /stock in S8) come before '/:id', or the word
+// would be read as an id.
 
 // Sales staff: record the arrival of a car at their own branch.
 vehiclesRouter.post(
   '/arrivals',
   authenticate,
-  requireRole(ROLE.SALES_STAFF),
+  onlySalesStaff,
   validate(arrivalSchema),
   async (req, res) => {
     res.status(201).json({ data: await recordArrival(req.user, req.valid.body) });
@@ -24,9 +43,49 @@ vehiclesRouter.post(
 vehiclesRouter.get(
   '/manage',
   authenticate,
-  requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER),
+  branchStaff,
   validate(vehicleListSchema, 'query'),
   async (req, res) => {
     res.json({ data: await listBranchVehicles(req.user, req.valid.query.status) });
   },
 );
+
+// Sales staff and managers: one car of their branch, with its listing photos.
+vehiclesRouter.get('/manage/:id', authenticate, branchStaff, readId, async (req, res) => {
+  res.json({ data: await getVehicleForStaff(req.user, req.valid.params.id) });
+});
+
+// Sales staff: change the details and description (never the price).
+vehiclesRouter.patch(
+  '/:id',
+  authenticate,
+  onlySalesStaff,
+  readId,
+  validate(vehicleEditSchema),
+  async (req, res) => {
+    res.json({ data: await editVehicle(req.user, req.valid.params.id, req.valid.body) });
+  },
+);
+
+// Sales staff: add one listing photo.
+vehiclesRouter.post(
+  '/:id/photos',
+  authenticate,
+  onlySalesStaff,
+  readId,
+  uploadPhoto,
+  async (req, res) => {
+    res.status(201).json({ data: await addVehiclePhoto(req.user, req.valid.params.id, req.file) });
+  },
+);
+
+// Sales staff: soft delete with a history row.
+vehiclesRouter.delete('/:id', authenticate, onlySalesStaff, readId, async (req, res) => {
+  await deleteVehicle(req.user, req.valid.params.id);
+  res.status(204).end();
+});
+
+// Staff, managers and admins: the status history of a car.
+vehiclesRouter.get('/:id/history', authenticate, historyReaders, readId, async (req, res) => {
+  res.json({ data: await getVehicleHistory(req.user, req.valid.params.id) });
+});
