@@ -6,7 +6,7 @@ Keep each line short. Newest slice on top inside each section.
 ## Now
 - S0 to S8 are built. S9 is partly done (29 November 2026): small fixes, demo data, README, traceability, demo script.
 - On 29 November 2026 the whole story (request, arrival, inspection, return, approval, repairs, public page, edit, delete, with the refusals) ran once through the local API with the demo accounts: every answer was as expected. Every main staff and customer page was opened in the browser (staff at 768 px, customer at 360 px, no sideways scroll, every input has a label); one car was approved through the screen; a report was printed to PDF and is clean; login works with the keyboard only.
-- Still to do in S9: the 40 acceptance cases by hand (docs/acceptance-results.md), the fresh clone with a database on Habib's laptop (on Umer's laptop a fresh clone installs, lints and builds; demo:reset and npm test were not run in it), the keyboard on the other forms, the rehearsal. No automated tests (Umer's decision); the old tests have not been run since S2.
+- Still to do in S9: the 40 acceptance cases by hand (docs/acceptance-results.md), the fresh clone with a database on Habib's laptop (on Umer's laptop a fresh clone installs, lints and builds; demo:reset and npm test were not run in it), the keyboard on the other forms, the rehearsal. No automated tests (Umer's decision); the old tests (S1, S2 and shared) were run on 29 November 2026: 127 of 127 pass.
 - Before a real server: lib/mailer.js must send real e-mail (outside development it prints nothing now, so no reset link can arrive).
 - S0 is still open for Habib: S0-13 fresh clone.
 
