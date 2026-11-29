@@ -1,12 +1,8 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { savePhoto } from '../../src/lib/files.js';
+import { copyPictures } from '../copyPictures.js';
 import { DEMO_CARS, DEMO_FINDINGS } from '../demoCars.js';
 
 // The rows are written directly, with their history, acquisition and inspection, so that they
 // agree with each other. Seed 01 empties the tables first.
-const PICTURES_DIR = path.resolve(import.meta.dirname, '../pictures');
-const PICTURE_VIEWS = ['side', 'front', 'rear', 'wheel'];
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
 // The steps a car went through before its status. Each step is one history row, a day apart.
@@ -20,16 +16,6 @@ const STEPS = {
 
 function addDays(date, days) {
   return new Date(date.getTime() + days * ONE_DAY);
-}
-
-// Copies the four drawn pictures of a car into the uploads folder, under random names.
-async function copyPictures(picture) {
-  const fileNames = [];
-  for (const view of PICTURE_VIEWS) {
-    const buffer = await readFile(path.join(PICTURES_DIR, `${picture}-${view}.jpg`));
-    fileNames.push(await savePhoto(buffer));
-  }
-  return fileNames;
 }
 
 async function insertCar(knex, demo, branchId, chassisNumber, receivedAt) {

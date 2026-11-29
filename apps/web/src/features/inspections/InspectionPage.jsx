@@ -43,8 +43,14 @@ export default function InspectionPage() {
   const isWaitingForReview =
     data.status === INSPECTION_STATUS.SUBMITTED && user.role === ROLE.BRANCH_MANAGER;
 
+  // The manager reads the report on the left and decides on the right (slice S5).
+  let columns = 'max-w-3xl';
+  if (isWaitingForReview) {
+    columns = 'lg:grid lg:grid-cols-[1fr_320px] lg:items-start lg:gap-8';
+  }
+
   return (
-    <div className="max-w-3xl">
+    <div>
       <h1 className="text-title">
         Inspection of the {data.year} {data.make} {data.model}
       </h1>
@@ -59,15 +65,23 @@ export default function InspectionPage() {
           {data.reviewRemarks}
         </p>
       )}
-      {/* key: when the status changes (for example after submit), the form starts again from the
+      <div className={columns}>
+        <div>
+          {/* key: when the status changes (for example after submit), the form starts again from the
           server's data. While the status stays the same, the person's unsaved answers stay. */}
-      <InspectionForm
-        key={data.status}
-        inspection={data}
-        isEditable={isEditable}
-        onMessage={setToastMessage}
-      />
-      {isWaitingForReview && <ReviewPanel inspection={data} />}
+          <InspectionForm
+            key={data.status}
+            inspection={data}
+            isEditable={isEditable}
+            onMessage={setToastMessage}
+          />
+        </div>
+        {isWaitingForReview && (
+          <div className="lg:sticky lg:top-4">
+            <ReviewPanel inspection={data} />
+          </div>
+        )}
+      </div>
       {data.events.length > 0 && (
         <section className="mt-8">
           <h2 className="text-section">History</h2>

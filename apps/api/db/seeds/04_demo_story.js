@@ -1,3 +1,5 @@
+import { copyPictures } from '../copyPictures.js';
+
 // The rest of the demo: sell requests in three statuses, two repair costs and a returned inspection.
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -70,16 +72,46 @@ async function insertRepairCosts(trx, manager) {
 
 async function insertReturnedInspection(trx, staff, manager) {
   const vehicle = await trx('vehicles').where({ registration_no: 'LEG-16-5518' }).first();
-  await trx('inspections').insert({
-    vehicle_id: vehicle.id,
-    inspector_id: staff.id,
-    mileage_km: vehicle.mileage_km,
-    status: 'returned',
-    submitted_at: daysAgo(2),
-    reviewed_by: manager.id,
-    reviewed_at: daysAgo(1),
-    review_remarks: 'Check the CNG kit again and add a clear photo of the engine.',
-  });
+  const [inspection] = await trx('inspections')
+    .insert({
+      vehicle_id: vehicle.id,
+      inspector_id: staff.id,
+      mileage_km: vehicle.mileage_km,
+      status: 'returned',
+      submitted_at: daysAgo(2),
+      reviewed_by: manager.id,
+      reviewed_at: daysAgo(1),
+      review_remarks: 'Check the CNG kit again and write what you saw.',
+    })
+    .returning('id');
+
+  // It was submitted once, so it has every answer, four photos and its history.
+  for (const item of await trx('checklist_items')) {
+    await trx('inspection_results').insert({
+      inspection_id: inspection.id,
+      checklist_item_id: item.id,
+      result: 'good',
+    });
+  }
+  for (const fileName of await copyPictures('sedan-white')) {
+    await trx('inspection_photos').insert({ inspection_id: inspection.id, file_path: fileName });
+  }
+  await trx('inspection_events').insert([
+    { inspection_id: inspection.id, action: 'started', user_id: staff.id, created_at: daysAgo(3) },
+    {
+      inspection_id: inspection.id,
+      action: 'submitted',
+      user_id: staff.id,
+      created_at: daysAgo(2),
+    },
+    {
+      inspection_id: inspection.id,
+      action: 'returned',
+      user_id: manager.id,
+      remarks: 'Check the CNG kit again and write what you saw.',
+      created_at: daysAgo(1),
+    },
+  ]);
 }
 
 export async function seed(knex) {

@@ -15,6 +15,12 @@ import {
 
 const rupeesSchema = (message) => wholeNumber(message, 1, 1000000000);
 
+// Zod skips a refine when another field is wrong. With this it also runs then, so the manager
+// sees every missing price at once.
+function hasForm(payload) {
+  return payload.value !== null && typeof payload.value === 'object';
+}
+
 // FR-BM-02, FR-BM-03 and A-20: the manager approves with the acquisition terms, the selling price,
 // and whether the car needs repairs first.
 export const approveInspectionSchema = z
@@ -37,12 +43,14 @@ export const approveInspectionSchema = z
   })
   .refine((form) => form.acquisitionType !== 'purchase' || form.purchasePrice !== undefined, {
     path: ['purchasePrice'],
+    when: hasForm,
     message: 'Enter the purchase price in rupees.',
   })
   .refine(
     (form) => form.acquisitionType !== 'consignment' || form.commissionPercent !== undefined,
     {
       path: ['commissionPercent'],
+      when: hasForm,
       message: 'Enter the commission, for example 5.',
     },
   );
