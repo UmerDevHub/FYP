@@ -66,3 +66,10 @@ export function useUploadPhoto(inspectionId) {
     return uploadWithProgress(`/inspections/${inspectionId}/photos`, formData, onProgress);
   });
 }
+
+// The manager's decision: 'approve', 'return' or 'reject'.
+export function useDecideInspection(inspectionId, decision) {
+  return useInspectionChange((form) =>
+    api(`/inspections/${inspectionId}/${decision}`, { method: 'POST', body: form }),
+  );
+}

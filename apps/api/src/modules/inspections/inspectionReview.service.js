@@ -1,4 +1,4 @@
-import { INSPECTION_STATUS, VEHICLE_STATUS } from '@v360/shared/constants';
+import { ACQUISITION_TYPE, INSPECTION_STATUS, VEHICLE_STATUS } from '@v360/shared/constants';
 import { db } from '../../config/db.js';
 import { logActivity } from '../../lib/activityLog.js';
 import { changeStatus } from '../../lib/changeStatus.js';
@@ -27,6 +27,14 @@ async function decideInspection(trx, manager, inspectionId, toStatus, remarks) {
   await insertEvent(trx, { inspectionId, action: toStatus, userId: manager.id, remarks });
 }
 
+// Only the term that belongs to the chosen type is saved. A value left in the other box is ignored.
+function getAcquisitionTerms(form) {
+  if (form.acquisitionType === ACQUISITION_TYPE.PURCHASE) {
+    return { purchasePrice: form.purchasePrice, commissionPercent: null };
+  }
+  return { purchasePrice: null, commissionPercent: form.commissionPercent };
+}
+
 // FR-BM-03, FR-AC-04 and A-20. One transaction: the inspection is approved, the acquisition is
 // saved, and the car becomes Ready for sale, or Reconditioning when it needs repairs first.
 export async function approveInspection(manager, inspectionId, form) {
@@ -41,8 +49,7 @@ export async function approveInspection(manager, inspectionId, form) {
     await insertAcquisition(trx, {
       vehicleId: inspection.vehicleId,
       type: form.acquisitionType,
-      purchasePrice: form.purchasePrice ?? null,
-      commissionPercent: form.commissionPercent ?? null,
+      ...getAcquisitionTerms(form),
       approvedBy: manager.id,
     });
     let listedAt = null;

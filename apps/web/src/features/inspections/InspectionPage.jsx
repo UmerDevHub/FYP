@@ -11,6 +11,7 @@ import ChecklistSection from './ChecklistSection.jsx';
 import { useInspection, useSaveDraft, useSubmitInspection } from './inspectionHooks.js';
 import NotesSection from './NotesSection.jsx';
 import PhotosSection from './PhotosSection.jsx';
+import ReviewPanel from './ReviewPanel.jsx';
 
 // The saved answers, in the shape the form uses: { [checklistItemId]: { result, remarks } }.
 function answersFromResults(results) {
@@ -155,6 +156,9 @@ export default function InspectionPage() {
     data.status === INSPECTION_STATUS.DRAFT || data.status === INSPECTION_STATUS.RETURNED;
   const isEditable = isOpen && user.role === ROLE.SALES_STAFF && data.inspectorId === user.id;
 
+  const isWaitingForReview =
+    data.status === INSPECTION_STATUS.SUBMITTED && user.role === ROLE.BRANCH_MANAGER;
+
   return (
     <div className="max-w-3xl">
       <h1 className="text-title">
@@ -174,6 +178,7 @@ export default function InspectionPage() {
       {/* key: when the status changes (for example after submit), the form starts again from the
           server's data. While the status stays the same, the person's unsaved answers stay. */}
       <InspectionForm key={data.status} inspection={data} isEditable={isEditable} />
+      {isWaitingForReview && <ReviewPanel inspection={data} />}
       {data.events.length > 0 && (
         <section className="mt-8">
           <h2 className="text-section">History</h2>

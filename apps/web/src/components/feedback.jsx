@@ -1,10 +1,11 @@
 // UI kit, part two: things that tell the person what happened (split out of ui.jsx, see docs/progress.md).
 import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 // The browser's own <dialog> traps focus, closes on Escape and gives focus back when it closes.
 export function Dialog({ isOpen, onClose, title, children }) {
   const dialogRef = useRef(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -16,10 +17,10 @@ export function Dialog({ isOpen, onClose, title, children }) {
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       className="m-auto w-full max-w-lg rounded-control border border-line bg-paper p-6 text-ink shadow-dialog backdrop:bg-ink/40 open:animate-[dialog-open_150ms_ease-out]"
     >
-      <h2 id="dialog-title" className="text-section">
+      <h2 id={titleId} className="text-section">
         {title}
       </h2>
       <div className="mt-4">{children}</div>
