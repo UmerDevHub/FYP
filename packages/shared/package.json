@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./ageing": "./src/ageing.js",
     "./constants": "./src/constants.js",
     "./schemas": "./src/schemas.js"
   },

@@ -12,6 +12,14 @@ export function useStaffVehicles(status) {
   });
 }
 
+// filterText is the filter part of the page address, for example "branchId=2&make=honda".
+export function useStock(filterText) {
+  return useQuery({
+    queryKey: ['vehicles', 'stock', filterText],
+    queryFn: () => api(`/vehicles/stock?${filterText}`).then((answer) => answer.data),
+  });
+}
+
 export function useStaffVehicle(vehicleId) {
   return useQuery({
     queryKey: ['vehicles', 'manage', 'one', vehicleId],

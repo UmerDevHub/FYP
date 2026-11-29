@@ -40,6 +40,9 @@ function getStaffLinks(role) {
   if (role === ROLE.SALES_STAFF) {
     links.push({ to: '/staff/arrivals/new', label: 'Record a walk-in' });
   }
+  if (role === ROLE.BRANCH_MANAGER) {
+    links.push({ to: '/staff/stock', label: 'Inventory' });
+  }
   return links;
 }
 

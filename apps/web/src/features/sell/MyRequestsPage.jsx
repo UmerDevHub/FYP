@@ -21,6 +21,17 @@ function NextStep({ sellRequest }) {
   if (sellRequest.status === SELL_REQUEST_STATUS.REJECTED) {
     return <p className="mt-1">Reason: {sellRequest.decisionReason}</p>;
   }
+  if (sellRequest.status === SELL_REQUEST_STATUS.EXPIRED) {
+    return (
+      <p className="mt-1">
+        This request expired on {formatDate(sellRequest.expiresAt)}. Send a new sell request if you
+        still want to sell.{' '}
+        <Link to="/sell" className="font-semibold text-petrol underline">
+          Sell your car
+        </Link>
+      </p>
+    );
+  }
   return null;
 }
 

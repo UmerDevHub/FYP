@@ -2,6 +2,7 @@ import { ROLE } from '@v360/shared/constants';
 import {
   arrivalSchema,
   idParamSchema,
+  stockListSchema,
   vehicleEditSchema,
   vehicleListSchema,
 } from '@v360/shared/schemas';
@@ -9,6 +10,7 @@ import { Router } from 'express';
 import { authenticate, requireRole } from '../../middleware/authenticate.js';
 import { uploadPhoto } from '../../middleware/uploadPhoto.js';
 import { validate } from '../../middleware/validate.js';
+import { listStock } from './stock.service.js';
 import {
   addVehiclePhoto,
   deleteVehicle,
@@ -21,11 +23,12 @@ import { listBranchVehicles, recordArrival } from './vehicles.service.js';
 export const vehiclesRouter = Router();
 
 const onlySalesStaff = requireRole(ROLE.SALES_STAFF);
+const onlyManager = requireRole(ROLE.BRANCH_MANAGER);
 const branchStaff = requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER);
 const historyReaders = requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER, ROLE.ADMIN);
 const readId = validate(idParamSchema, 'params');
 
-// Paths without a number (/arrivals, /manage, and /stock in S8) come before '/:id', or the word
+// Paths without a number (/arrivals, /manage and /stock) come before '/:id', or the word
 // would be read as an id.
 
 // Sales staff: record the arrival of a car at their own branch.
@@ -47,6 +50,17 @@ vehiclesRouter.get(
   validate(vehicleListSchema, 'query'),
   async (req, res) => {
     res.json({ data: await listBranchVehicles(req.user, req.valid.query.status) });
+  },
+);
+
+// Managers: the stock of all branches, read only (FR-IV-01).
+vehiclesRouter.get(
+  '/stock',
+  authenticate,
+  onlyManager,
+  validate(stockListSchema, 'query'),
+  async (req, res) => {
+    res.json({ data: await listStock(req.valid.query) });
   },
 );
 

@@ -1,6 +1,6 @@
 // Schemas of a car after its inspection: approval, listing and repairs.
 import { z } from 'zod';
-import { ACQUISITION_TYPES, FUEL_TYPES, TRANSMISSIONS } from './constants.js';
+import { ACQUISITION_TYPES, FUEL_TYPES, TRANSMISSIONS, VEHICLE_STATUSES } from './constants.js';
 import {
   carMakeSchema,
   carModelSchema,
@@ -104,3 +104,18 @@ export const repairCostSchema = z.object({
 
 // With no repair cost saved, the manager confirms that no work was needed.
 export const completeRepairsSchema = z.object({ confirmNoWork: z.boolean().default(false) });
+
+// ---------- S8: stock ----------
+
+// The filters of the stock list. An empty filter is the same as no filter.
+export const stockListSchema = z.object({
+  branchId: z.preprocess(
+    emptyToUndefined,
+    wholeNumber('Choose a branch from the list.', 1, Number.MAX_SAFE_INTEGER).optional(),
+  ),
+  status: z.preprocess(
+    emptyToUndefined,
+    z.enum(VEHICLE_STATUSES, { error: 'Choose a status from the list.' }).optional(),
+  ),
+  make: z.string().trim().max(50, 'Use at most 50 characters.').optional(),
+});

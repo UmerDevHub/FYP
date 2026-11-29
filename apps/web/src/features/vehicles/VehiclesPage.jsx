@@ -3,25 +3,12 @@ import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState, Toast } from '../../components/feedback.jsx';
-import { getVehicleStatusLabel, VehicleStatusBadge } from '../../components/statusBadges.jsx';
+import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
 import { Select, Spinner } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { formatDate, formatPrice } from '../../lib/format.js';
+import { STATUS_OPTIONS } from './statusOptions.js';
 import { useStaffVehicles } from './vehicleHooks.js';
-
-// The statuses a car can have in the 35%. Selling a car comes later.
-const FILTER_STATUSES = [
-  VEHICLE_STATUS.RECEIVED,
-  VEHICLE_STATUS.UNDER_INSPECTION,
-  VEHICLE_STATUS.RECONDITIONING,
-  VEHICLE_STATUS.READY_FOR_SALE,
-  VEHICLE_STATUS.REJECTED,
-];
-
-const STATUS_OPTIONS = [{ value: '', label: 'Every status' }];
-for (const status of FILTER_STATUSES) {
-  STATUS_OPTIONS.push({ value: status, label: getVehicleStatusLabel(status) });
-}
 
 const CELL = 'px-3 py-3 text-left';
 

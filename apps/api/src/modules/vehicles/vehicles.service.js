@@ -4,6 +4,7 @@ import { ApiError } from '../../lib/ApiError.js';
 import { logActivity } from '../../lib/activityLog.js';
 import { assertBranchAccess } from '../../lib/assertBranchAccess.js';
 import { addVehicleHistory, changeStatus } from '../../lib/changeStatus.js';
+import { isRequestExpired } from '../../lib/isRequestExpired.js';
 import { findSellRequestById } from '../sell-requests/sellRequests.repository.js';
 import { notify } from '../../lib/notify.js';
 import { findSellerOfVehicle, findVehiclesOfBranch, insertVehicle } from './vehicles.repository.js';
@@ -21,7 +22,7 @@ async function checkSellRequestCanArrive(staff, sellRequestId, now) {
       `Only an accepted sell request can arrive. This one is ${sellRequest.status}.`,
     );
   }
-  if (new Date(sellRequest.expiresAt).getTime() <= now) {
+  if (isRequestExpired(sellRequest.expiresAt, now)) {
     throw new ApiError(409, 'This sell request has expired. The customer must send a new one.');
   }
 }

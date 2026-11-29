@@ -4,12 +4,13 @@ Claude reads this file at the start of every session and updates it at the end o
 Keep each line short. Newest slice on top inside each section.
 
 ## Now
-- Current slice: S7 done (29 November 2026). Next: S8 Stock and the timed job.
+- Current slice: S8 done (29 November 2026). Next: S9 Finish.
 - S3 to S6 were checked with lint, build and an API start only. Nobody has tried them in the browser with a logged-in user yet.
 - Before a real server: lib/mailer.js must stop printing reset links (they hold a secret token) and send real e-mail.
 - S0 is still open for Habib: S0-13 fresh clone.
 
 ## Done
+- S8 done: migration 007, ageing groups in packages/shared, stock list of all branches, isRequestExpired used by the arrival check and the job, expiry job (hourly, at start-up, npm run job:expire), Inventory page, expired message on My requests, rest of the demo data. Running the job twice gave 1, then 0. No automated tests (Umer's decision).
 - S7 done: migration 006 (index), public list with filters, sorting and paging, public car and report (explicit columns), 16 demo cars with drawn pictures; home page, car list, car page with gallery and report, print style. Public pages were opened in the browser at 1280 and 360 px; the three public answers were searched for private words and held none. Not tried: the printed page. No automated tests (Umer's decision).
 - S6 done: migration 005, repair items with the total from the database, mark work complete (asks when no item is saved); screens Repairs page and the Repairs action on the Cars list. No tests (Umer's decision).
 - S5 done: migration 004, approve (terms, price, needs repairs), return and reject, staff car detail, edit without a price, listing photos, soft delete, status history; screens manager review panel, Cars list with a status filter, car page. No tests (Umer's decision).
@@ -84,6 +85,8 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S7: categories never split over two printed pages; a forced page for every category would waste paper (Proposal, slice S7 asks for a page break between categories).
 - S7: the staff read-only checklist and the public report share ResultMark and groupByCategory; InspectionReport is the only report view.
 - S7: the 404 page is inside the public layout now (proposal from S1-19).
+- S8: a request is expired when now is equal to or later than expires_at (Table 5.6). The timer starts in server.js only; the notification goes out after the save. Ageing ranges are in LIMITS (Proposal).
+- S8: the dev server runs the job at start-up, so the demo request is already expired if the server restarts after demo:reset. To show it by hand: stop the server, demo:reset, job:expire.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 

@@ -17,6 +17,7 @@ import SellYourCarPage from '../features/sell/SellYourCarPage.jsx';
 import ArrivalPage from '../features/staff/ArrivalPage.jsx';
 import SellRequestsPage from '../features/staff/SellRequestsPage.jsx';
 import RepairsPage from '../features/vehicles/RepairsPage.jsx';
+import StockPage from '../features/vehicles/StockPage.jsx';
 import VehiclePage from '../features/vehicles/VehiclePage.jsx';
 import VehiclesPage from '../features/vehicles/VehiclesPage.jsx';
 import { AuthProvider } from './AuthProvider.jsx';
@@ -91,6 +92,7 @@ const router = createBrowserRouter([
             path: 'staff/inspections/:inspectionId',
             element: guard(<InspectionPage />, BRANCH_STAFF),
           },
+          { path: 'staff/stock', element: guard(<StockPage />, [ROLE.BRANCH_MANAGER]) },
           { path: 'staff/vehicles', element: guard(<VehiclesPage />, BRANCH_STAFF) },
           { path: 'staff/vehicles/:vehicleId', element: guard(<VehiclePage />, BRANCH_STAFF) },
           {

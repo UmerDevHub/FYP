@@ -1,4 +1,4 @@
-import { ROLE } from '@v360/shared/constants';
+import { ROLE, SELL_REQUEST_STATUS } from '@v360/shared/constants';
 import { db } from '../../config/db.js';
 
 // SQL only. Every list names its columns, so no private column leaves by accident.
@@ -51,6 +51,11 @@ export function findSellRequestsOfBranch(branchId, status) {
     query.where('sellRequests.status', status);
   }
   return query.orderBy('sellRequests.createdAt', 'desc');
+}
+
+// The expiry job decides which of these are overdue.
+export function findAcceptedSellRequests() {
+  return selectSellRequests().where('sellRequests.status', SELL_REQUEST_STATUS.ACCEPTED);
 }
 
 export function findActiveBranch(branchId) {
