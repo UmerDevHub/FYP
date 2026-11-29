@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
+import TextLink from '../../components/TextLink.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { Button, Field } from '../../components/ui.jsx';
 import { getStartPage, showServerFieldErrors, useRegister } from './authHooks.js';
@@ -77,13 +78,7 @@ export default function RegisterPage() {
         </Button>
       </form>
       <p className="mt-6">
-        Already have an account?{' '}
-        <Link
-          to="/login"
-          className="inline-flex min-h-target items-center font-semibold text-petrol underline"
-        >
-          Log in
-        </Link>
+        Already have an account? <TextLink to="/login">Log in</TextLink>
       </p>
     </div>
   );

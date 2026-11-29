@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { arrivalSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Button, Field, Select, Spinner, Textarea } from '../../components/ui.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
+import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
 import { showServerFieldErrors } from '../auth/authHooks.js';
@@ -116,11 +117,7 @@ export default function ArrivalPage() {
     );
   }
   if (sellRequest.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading the sell request.
-      </p>
-    );
+    return <LoadingText>Loading the sell request.</LoadingText>;
   }
   if (sellRequest.isError) {
     return (

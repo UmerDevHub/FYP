@@ -1,52 +1,49 @@
 import { ageingLabel } from '@v360/shared/ageing';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import Table from '../../components/Table.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
-import { Button, Field, Select, Spinner } from '../../components/ui.jsx';
+import { Button, Field, Select } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { useBranches } from '../sell/sellHooks.js';
 import { useStock } from './vehicleHooks.js';
 import { STATUS_OPTIONS } from './statusOptions.js';
 
-const CELL = 'px-3 py-3 text-left';
-
 function StockTable({ vehicles }) {
   return (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full border-y border-line">
-        <thead className="bg-petrol-tint">
-          <tr>
-            <th className={CELL}>Plate</th>
-            <th className={CELL}>Car</th>
-            <th className={CELL}>Branch</th>
-            <th className={CELL}>Status</th>
-            <th className={CELL}>Days in stock</th>
-            <th className={CELL}>Group</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {vehicles.map((vehicle) => (
-            <tr key={vehicle.id}>
-              <td className={CELL}>
-                <PlateBadge registrationNumber={vehicle.registrationNo} />
-              </td>
-              <td className={CELL}>
-                {vehicle.year} {vehicle.make} {vehicle.model}
-              </td>
-              <td className={CELL}>
-                {vehicle.branchName}, {vehicle.branchCity}
-              </td>
-              <td className={CELL}>
-                <VehicleStatusBadge status={vehicle.status} />
-              </td>
-              <td className={`${CELL} font-semibold`}>{vehicle.daysInStock}</td>
-              <td className={CELL}>{ageingLabel(vehicle.ageingGroup)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table
+      head={
+        <>
+          <th>Plate</th>
+          <th>Car</th>
+          <th>Branch</th>
+          <th>Status</th>
+          <th>Days in stock</th>
+          <th>Group</th>
+        </>
+      }
+    >
+      {vehicles.map((vehicle) => (
+        <tr key={vehicle.id}>
+          <td>
+            <PlateBadge registrationNumber={vehicle.registrationNo} />
+          </td>
+          <td>
+            {vehicle.year} {vehicle.make} {vehicle.model}
+          </td>
+          <td>
+            {vehicle.branchName}, {vehicle.branchCity}
+          </td>
+          <td>
+            <VehicleStatusBadge status={vehicle.status} />
+          </td>
+          <td className="font-semibold">{vehicle.daysInStock}</td>
+          <td>{ageingLabel(vehicle.ageingGroup)}</td>
+        </tr>
+      ))}
+    </Table>
   );
 }
 
@@ -114,11 +111,7 @@ export default function StockPage() {
         searchParams={searchParams}
         setFilter={setFilter}
       />
-      {stock.isPending && (
-        <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading the inventory.
-        </p>
-      )}
+      {stock.isPending && <LoadingText>Loading the inventory.</LoadingText>}
       {stock.isError && (
         <p role="alert" className="mt-6 font-semibold text-fail">
           {stock.error.message}

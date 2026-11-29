@@ -1,9 +1,9 @@
 import { ROLE, SELL_REQUEST_STATUS } from '@v360/shared/constants';
 import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
 import { SellRequestStatusBadge } from '../../components/statusBadges.jsx';
-import { Spinner } from '../../components/ui.jsx';
 import { formatDate, formatMileage, formatPrice } from '../../lib/format.js';
 import SellRequestActions from './SellRequestActions.jsx';
 import { useBranchSellRequests } from './staffHooks.js';
@@ -73,11 +73,7 @@ export default function SellRequestsPage() {
           </NavLink>
         ))}
       </nav>
-      {sellRequests.isPending && (
-        <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading the sell requests.
-        </p>
-      )}
+      {sellRequests.isPending && <LoadingText>Loading the sell requests.</LoadingText>}
       {sellRequests.isError && (
         <p role="alert" className="mt-6 font-semibold text-fail">
           We could not load the sell requests. Reload the page to try again.

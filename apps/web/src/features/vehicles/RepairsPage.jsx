@@ -1,7 +1,8 @@
 import { VEHICLE_STATUS } from '@v360/shared/constants';
 import { useParams } from 'react-router';
+import Table from '../../components/Table.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
-import { Spinner } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { formatAmount, formatDate } from '../../lib/format.js';
 import CompleteRepairs from './CompleteRepairs.jsx';
@@ -9,37 +10,34 @@ import RepairForm from './RepairForm.jsx';
 import { useRepairs } from './repairHooks.js';
 import { useStaffVehicle } from './vehicleHooks.js';
 
-const CELL = 'px-3 py-3 text-left';
-
 // The total comes from the server as text. The browser never adds money.
 function RepairTable({ items, total }) {
   if (items.length === 0) {
     return <p className="mt-4 text-muted">No repair costs yet.</p>;
   }
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full border-y border-line">
-        <thead className="bg-petrol-tint">
-          <tr>
-            <th className={CELL}>Work</th>
-            <th className={CELL}>Vendor</th>
-            <th className={CELL}>Date</th>
-            <th className={CELL}>Amount</th>
+    <>
+      <Table
+        head={
+          <>
+            <th>Work</th>
+            <th>Vendor</th>
+            <th>Date</th>
+            <th>Amount</th>
+          </>
+        }
+      >
+        {items.map((item) => (
+          <tr key={item.id}>
+            <td>{item.description}</td>
+            <td>{item.vendor}</td>
+            <td>{formatDate(item.incurredOn)}</td>
+            <td>{formatAmount(item.amount)}</td>
           </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td className={CELL}>{item.description}</td>
-              <td className={CELL}>{item.vendor}</td>
-              <td className={CELL}>{formatDate(item.incurredOn)}</td>
-              <td className={CELL}>{formatAmount(item.amount)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        ))}
+      </Table>
       <p className="mt-4 px-3 text-card font-bold">Total: {formatAmount(total)}</p>
-    </div>
+    </>
   );
 }
 
@@ -58,11 +56,7 @@ export default function RepairsPage() {
     );
   }
   if (vehicleQuery.isPending || repairsQuery.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading the repairs.
-      </p>
-    );
+    return <LoadingText>Loading the repairs.</LoadingText>;
   }
 
   const vehicle = vehicleQuery.data;

@@ -1,11 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { LIMITS } from '@v360/shared/constants';
 import { forgotPasswordSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router';
+import TextLink from '../../components/TextLink.jsx';
 import { Button, Field } from '../../components/ui.jsx';
 import { useForgotPassword } from './authHooks.js';
-
-const LINK_CLASSES = 'inline-flex min-h-target items-center font-semibold text-petrol underline';
 
 // FR-AU-04: one field and one button. After sending, the page shows the server's sentence, which
 // is the same for every e-mail, so it never tells anyone whether an account exists.
@@ -24,10 +23,12 @@ export default function ForgotPasswordPage() {
         <p className="mt-4" role="status">
           {forgotPassword.data.data.message}
         </p>
-        <p className="mt-2 text-muted">The link works once, for 60 minutes.</p>
-        <Link to="/login" className={`mt-4 ${LINK_CLASSES}`}>
-          Back to log in
-        </Link>
+        <p className="mt-2 text-muted">
+          The link works once, for {LIMITS.RESET_LINK_MINUTES} minutes.
+        </p>
+        <div className="mt-4">
+          <TextLink to="/login">Back to log in</TextLink>
+        </div>
       </div>
     );
   }
@@ -59,9 +60,9 @@ export default function ForgotPasswordPage() {
           Send reset link
         </Button>
       </form>
-      <Link to="/login" className={`mt-6 ${LINK_CLASSES}`}>
-        Back to log in
-      </Link>
+      <div className="mt-6">
+        <TextLink to="/login">Back to log in</TextLink>
+      </div>
     </div>
   );
 }

@@ -92,7 +92,7 @@ export async function submitInspection(staff, inspectionId) {
       userId: staff.id,
       changes: { submittedAt: trx.fn.now() },
     });
-    await insertEvent(trx, { inspectionId, action: 'submitted', userId: staff.id });
+    await insertEvent(trx, { inspectionId, action: INSPECTION_STATUS.SUBMITTED, userId: staff.id });
   });
 
   for (const manager of await findBranchManagers(inspection.branchId)) {

@@ -6,7 +6,7 @@ Keep each line short. Newest slice on top inside each section.
 ## Now
 - S0 to S8 are built. S9 is partly done (29 November 2026): small fixes, demo data, README, traceability, demo script.
 - On 29 November 2026 the whole story (request, arrival, inspection, return, approval, repairs, public page, edit, delete, with the refusals) ran once through the local API with the demo accounts: every answer was as expected. Every main staff and customer page was opened in the browser (staff at 768 px, customer at 360 px, no sideways scroll, every input has a label); one car was approved through the screen; a report was printed to PDF and is clean; login works with the keyboard only.
-- Still to do in S9: the 40 acceptance cases by hand (docs/acceptance-results.md), the fresh clone on both laptops, the keyboard on the other forms, the rehearsal. Not opened in the browser: register, forgot and reset password since the new design. No automated tests (Umer's decision); the old tests have not been run since S2.
+- Still to do in S9: the 40 acceptance cases by hand (docs/acceptance-results.md), the fresh clone with a database on Habib's laptop (on Umer's laptop a fresh clone installs, lints and builds; demo:reset and npm test were not run in it), the keyboard on the other forms, the rehearsal. No automated tests (Umer's decision); the old tests have not been run since S2.
 - Before a real server: lib/mailer.js must send real e-mail (outside development it prints nothing now, so no reset link can arrive).
 - S0 is still open for Habib: S0-13 fresh clone.
 
@@ -91,6 +91,8 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S9: leaving the inspection form with unsaved answers asks first on reload and on closing the tab; a click on a menu link does not ask (Proposal).
 - S9: the submit message of the inspection lives on the page, not in the form, so it stays visible.
 - S9: the manager reads the report on the left and decides on the right (slice S5 asked for it); all missing prices show at once; staff no longer see Sell your car in the menu; the demo inspection that was returned has its 24 answers.
+- S9: repeated parts became LoadingText, TextLink and Table in components (each was used three times or more); status words typed in schemas and the submit event now come from constants.
+- S9: measured on 29 November: warm answers 0.1 to 0.4 seconds (NFR-PF-02 met); the first request after a quiet time is slower because of the Supabase connection.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 

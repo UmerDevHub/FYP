@@ -1,66 +1,60 @@
 import { ROLE, VEHICLE_STATUS } from '@v360/shared/constants';
 import { useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
+import Table from '../../components/Table.jsx';
+import TextLink from '../../components/TextLink.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState, Toast } from '../../components/feedback.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
-import { Select, Spinner } from '../../components/ui.jsx';
+import { Select } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { formatDate, formatPrice } from '../../lib/format.js';
 import { STATUS_OPTIONS } from './statusOptions.js';
 import { useStaffVehicles } from './vehicleHooks.js';
-
-const CELL = 'px-3 py-3 text-left';
-
-const LINK = 'inline-flex min-h-target items-center font-semibold text-petrol underline';
 
 function VehicleTable({ vehicles }) {
   const { user } = useAuth();
   const isManager = user.role === ROLE.BRANCH_MANAGER;
 
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full border-y border-line">
-        <thead className="bg-petrol-tint">
-          <tr>
-            <th className={CELL}>Plate</th>
-            <th className={CELL}>Car</th>
-            <th className={CELL}>Status</th>
-            <th className={CELL}>Selling price</th>
-            <th className={CELL}>Received</th>
-            {isManager && <th className={CELL}>Action</th>}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-line">
-          {vehicles.map((vehicle) => (
-            <tr key={vehicle.id}>
-              <td className={CELL}>
-                <PlateBadge registrationNumber={vehicle.registrationNo} />
-              </td>
-              <td className={CELL}>
-                <Link to={`/staff/vehicles/${vehicle.id}`} className={LINK}>
-                  {vehicle.year} {vehicle.make} {vehicle.model}
-                </Link>
-              </td>
-              <td className={CELL}>
-                <VehicleStatusBadge status={vehicle.status} />
-              </td>
-              <td className={CELL}>{formatPrice(vehicle.sellingPrice) || 'Not set'}</td>
-              <td className={CELL}>{formatDate(vehicle.receivedAt)}</td>
-              {isManager && (
-                <td className={CELL}>
-                  {vehicle.status === VEHICLE_STATUS.RECONDITIONING && (
-                    <Link to={`/staff/vehicles/${vehicle.id}/repairs`} className={LINK}>
-                      Repairs
-                    </Link>
-                  )}
-                </td>
+    <Table
+      head={
+        <>
+          <th>Plate</th>
+          <th>Car</th>
+          <th>Status</th>
+          <th>Selling price</th>
+          <th>Received</th>
+          {isManager && <th>Action</th>}
+        </>
+      }
+    >
+      {vehicles.map((vehicle) => (
+        <tr key={vehicle.id}>
+          <td>
+            <PlateBadge registrationNumber={vehicle.registrationNo} />
+          </td>
+          <td>
+            <TextLink to={`/staff/vehicles/${vehicle.id}`}>
+              {vehicle.year} {vehicle.make} {vehicle.model}
+            </TextLink>
+          </td>
+          <td>
+            <VehicleStatusBadge status={vehicle.status} />
+          </td>
+          <td>{formatPrice(vehicle.sellingPrice) || 'Not set'}</td>
+          <td>{formatDate(vehicle.receivedAt)}</td>
+          {isManager && (
+            <td>
+              {vehicle.status === VEHICLE_STATUS.RECONDITIONING && (
+                <TextLink to={`/staff/vehicles/${vehicle.id}/repairs`}>Repairs</TextLink>
               )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            </td>
+          )}
+        </tr>
+      ))}
+    </Table>
   );
 }
 
@@ -92,11 +86,7 @@ export default function VehiclesPage() {
       <div className="mt-4 max-w-md">
         <Select label="Status" options={STATUS_OPTIONS} value={status} onChange={chooseStatus} />
       </div>
-      {vehicles.isPending && (
-        <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading the cars.
-        </p>
-      )}
+      {vehicles.isPending && <LoadingText>Loading the cars.</LoadingText>}
       {vehicles.isError && (
         <p role="alert" className="mt-6 font-semibold text-fail">
           We could not load the cars. Reload the page to try again.

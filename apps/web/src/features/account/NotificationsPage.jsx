@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
-import { Badge, Spinner } from '../../components/ui.jsx';
+import { Badge } from '../../components/ui.jsx';
 import { formatDateTime } from '../../lib/format.js';
 import { useMarkNotificationRead, useNotifications } from './accountHooks.js';
 
@@ -58,11 +59,7 @@ export default function NotificationsPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="text-title">Notifications</h1>
-      {notifications.isPending && (
-        <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading your notifications.
-        </p>
-      )}
+      {notifications.isPending && <LoadingText>Loading your notifications.</LoadingText>}
       {notifications.isError && (
         <p role="alert" className="mt-6 font-semibold text-fail">
           We could not load your notifications. Reload the page to try again.

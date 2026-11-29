@@ -1,8 +1,9 @@
 import { CAR_SORT } from '@v360/shared/constants';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
-import { Button, Select, Spinner } from '../../components/ui.jsx';
+import { Button, Select } from '../../components/ui.jsx';
 import CarCard from './CarCard.jsx';
 
 import { readFilters, writeFilters } from './carFilters.js';
@@ -101,11 +102,7 @@ export default function CarsPage() {
           </h1>
           <Select label="Sort" options={SORT_OPTIONS} value={filters.sort} onChange={applySort} />
         </div>
-        {cars.isPending && (
-          <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-            <Spinner /> Loading the cars.
-          </p>
-        )}
+        {cars.isPending && <LoadingText>Loading the cars.</LoadingText>}
         {cars.isError && (
           <p role="alert" className="mt-6 font-semibold text-fail">
             {cars.error.message}

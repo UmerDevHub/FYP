@@ -1,6 +1,6 @@
 import { CAR_SORT } from '@v360/shared/constants';
-import { Link } from 'react-router';
-import { Spinner } from '../../components/ui.jsx';
+import TextLink from '../../components/TextLink.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
 import CarCard from './CarCard.jsx';
 import HomeHero from './HomeHero.jsx';
 import { Branches, LatestReport, SellSteps } from './HomeSections.jsx';
@@ -13,18 +13,9 @@ function NewestCars({ cars }) {
     <section className="mx-auto max-w-page px-4 py-16">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h2 className="text-title font-bold">New in the showroom</h2>
-        <Link
-          to="/cars"
-          className="inline-flex min-h-target items-center font-semibold text-petrol underline"
-        >
-          See all cars
-        </Link>
+        <TextLink to="/cars">See all cars</TextLink>
       </div>
-      {cars.isPending && (
-        <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading the cars.
-        </p>
-      )}
+      {cars.isPending && <LoadingText>Loading the cars.</LoadingText>}
       {cars.isError && (
         <p role="alert" className="mt-6 font-semibold text-fail">
           {cars.error.message}

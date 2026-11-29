@@ -1,12 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import TextLink from '../../components/TextLink.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { Button, Field } from '../../components/ui.jsx';
 import { getStartPage, showServerFieldErrors, useLogIn } from './authHooks.js';
-
-const LINK_CLASSES = 'inline-flex min-h-target items-center font-semibold text-petrol underline';
 
 export default function LoginPage() {
   const { startSession } = useAuth();
@@ -69,15 +68,10 @@ export default function LoginPage() {
         </Button>
       </form>
       <p className="mt-6">
-        <Link to="/forgot-password" className={LINK_CLASSES}>
-          Forgot your password?
-        </Link>
+        <TextLink to="/forgot-password">Forgot your password?</TextLink>
       </p>
       <p>
-        No account yet?{' '}
-        <Link to="/register" className={LINK_CLASSES}>
-          Create an account
-        </Link>
+        No account yet? <TextLink to="/register">Create an account</TextLink>
       </p>
     </div>
   );

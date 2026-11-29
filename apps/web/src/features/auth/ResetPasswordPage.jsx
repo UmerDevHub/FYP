@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { passwordSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
+import TextLink from '../../components/TextLink.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { Button, Field } from '../../components/ui.jsx';
 import { useResetPassword } from './authHooks.js';
-
-const LINK_CLASSES = 'inline-flex min-h-target items-center font-semibold text-petrol underline';
 
 // The new password follows the shared rule. Typing it twice is a screen-only check: the server
 // gets one password.
@@ -24,9 +23,7 @@ function AskForNewLink({ message }) {
       <p role="alert" className="font-semibold text-fail">
         {message}
       </p>
-      <Link to="/forgot-password" className={LINK_CLASSES}>
-        Ask for a new link
-      </Link>
+      <TextLink to="/forgot-password">Ask for a new link</TextLink>
     </>
   );
 }

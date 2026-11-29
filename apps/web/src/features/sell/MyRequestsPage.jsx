@@ -1,8 +1,8 @@
 import { SELL_REQUEST_STATUS } from '@v360/shared/constants';
 import { Link, useLocation } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
 import { SellRequestStatusBadge } from '../../components/statusBadges.jsx';
-import { Spinner } from '../../components/ui.jsx';
 import { formatDate, formatMileage, formatPrice } from '../../lib/format.js';
 import { useMySellRequests } from './sellHooks.js';
 
@@ -48,11 +48,7 @@ export default function MyRequestsPage() {
           {location.state.message}
         </p>
       )}
-      {myRequests.isPending && (
-        <p className="mt-6 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading your requests.
-        </p>
-      )}
+      {myRequests.isPending && <LoadingText>Loading your requests.</LoadingText>}
       {myRequests.isError && (
         <p role="alert" className="mt-6 font-semibold text-fail">
           We could not load your requests. Reload the page to try again.

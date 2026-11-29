@@ -1,9 +1,10 @@
 import { INSPECTION_STATUS, ROLE, VEHICLE_STATUS } from '@v360/shared/constants';
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { EmptyState } from '../../components/feedback.jsx';
 import { InspectionStatusBadge } from '../../components/statusBadges.jsx';
-import { Button, Spinner } from '../../components/ui.jsx';
+import { Button } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { formatDate } from '../../lib/format.js';
 import { useBranchVehicles, useInspections, useStartInspection } from './inspectionHooks.js';
@@ -21,11 +22,7 @@ function tabClasses(isActive) {
 }
 
 function LoadingLine({ text }) {
-  return (
-    <p className="mt-4 flex items-center gap-2 text-muted" role="status">
-      <Spinner /> {text}
-    </p>
-  );
+  return <LoadingText>{text}</LoadingText>;
 }
 
 // FR-IN-01: the received cars of the branch. Sales staff start an inspection from here.

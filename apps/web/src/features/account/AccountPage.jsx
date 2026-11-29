@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordSchema, updateMeSchema } from '@v360/shared/schemas';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import LoadingText from '../../components/LoadingText.jsx';
 import { Toast } from '../../components/feedback.jsx';
-import { Button, Field, Spinner } from '../../components/ui.jsx';
+import { Button, Field } from '../../components/ui.jsx';
 import { useChangePassword, useMyDetails, useUpdateMyDetails } from './accountHooks.js';
 
 // FR-AU-05: only the name and phone can change. The e-mail is shown, not edited.
@@ -100,11 +101,7 @@ export default function AccountPage() {
   const [toastMessage, setToastMessage] = useState(null);
 
   if (myDetails.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading your details.
-      </p>
-    );
+    return <LoadingText>Loading your details.</LoadingText>;
   }
   if (myDetails.isError) {
     return (

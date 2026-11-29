@@ -1,16 +1,12 @@
 import { Navigate, useLocation } from 'react-router';
-import { Spinner } from '../components/ui.jsx';
+import LoadingText from '../components/LoadingText.jsx';
 import { useAuth } from './AuthProvider.jsx';
 
 // These guards only decide what the screen shows. The server checks the role again on every
 // request (FR-AU-06): hiding a page is never the only protection (NFR-SC-02).
 
 function CheckingLogin() {
-  return (
-    <p className="flex items-center gap-2 text-muted" role="status">
-      <Spinner /> Checking your login.
-    </p>
-  );
+  return <LoadingText>Checking your login.</LoadingText>;
 }
 
 // Not logged in: go to the login page, and come back here after logging in.

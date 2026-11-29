@@ -1,10 +1,10 @@
 import { INSPECTION_STATUS, ROLE } from '@v360/shared/constants';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { Toast } from '../../components/feedback.jsx';
 import { InspectionStatusBadge } from '../../components/statusBadges.jsx';
-import { Spinner } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
 import { formatDateTime } from '../../lib/format.js';
 import { useInspection } from './inspectionHooks.js';
@@ -21,11 +21,7 @@ export default function InspectionPage() {
   const [toastMessage, setToastMessage] = useState(null);
 
   if (inspection.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading the inspection.
-      </p>
-    );
+    return <LoadingText>Loading the inspection.</LoadingText>;
   }
   if (inspection.isError) {
     return (

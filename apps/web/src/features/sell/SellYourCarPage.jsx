@@ -2,7 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { sellRequestSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
-import { Button, Field, Select, Spinner, Textarea } from '../../components/ui.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
+import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
 import { showServerFieldErrors } from '../auth/authHooks.js';
 import { useBranches, useSendSellRequest } from './sellHooks.js';
 
@@ -26,11 +27,7 @@ export default function SellYourCarPage() {
   }
 
   if (branches.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading the branches.
-      </p>
-    );
+    return <LoadingText>Loading the branches.</LoadingText>;
   }
   if (branches.isError) {
     return (

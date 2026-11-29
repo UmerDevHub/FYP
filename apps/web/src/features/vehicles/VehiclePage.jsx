@@ -1,11 +1,12 @@
 import { ROLE } from '@v360/shared/constants';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import LoadingText from '../../components/LoadingText.jsx';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import PhotoUpload from '../../components/PhotoUpload.jsx';
 import { Dialog, Toast } from '../../components/feedback.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
-import { Button, Spinner } from '../../components/ui.jsx';
+import { Button } from '../../components/ui.jsx';
 import { PlateBadge, PriceTag } from '../../components/vehicle.jsx';
 import VehicleEditForm from './VehicleEditForm.jsx';
 import VehicleHistory from './VehicleHistory.jsx';
@@ -83,11 +84,7 @@ export default function VehiclePage() {
   const [toastMessage, setToastMessage] = useState(null);
 
   if (vehicleQuery.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading the car.
-      </p>
-    );
+    return <LoadingText>Loading the car.</LoadingText>;
   }
   if (vehicleQuery.isError) {
     return (

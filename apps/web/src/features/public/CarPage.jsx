@@ -1,6 +1,7 @@
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
+import TextLink from '../../components/TextLink.jsx';
+import LoadingText from '../../components/LoadingText.jsx';
 import { NotFoundPage } from '../../app/pages.jsx';
-import { Spinner } from '../../components/ui.jsx';
 import { PriceTag } from '../../components/vehicle.jsx';
 import { formatMileage } from '../../lib/format.js';
 import InspectionReport from '../inspections/InspectionReport.jsx';
@@ -34,11 +35,7 @@ function ReportSection({ carId }) {
     <section className="mt-12 border-t-4 border-petrol pt-6">
       <h2 className="text-title font-bold">Inspection report</h2>
       <div className="mt-4">
-        {report.isPending && (
-          <p className="flex items-center gap-2 text-muted" role="status">
-            <Spinner /> Loading the report.
-          </p>
-        )}
+        {report.isPending && <LoadingText>Loading the report.</LoadingText>}
         {report.isError && report.error.status === 404 && (
           <p>This car has no inspection report yet.</p>
         )}
@@ -59,11 +56,7 @@ export default function CarPage() {
   const carQuery = useCar(carId);
 
   if (carQuery.isPending) {
-    return (
-      <p className="flex items-center gap-2 text-muted" role="status">
-        <Spinner /> Loading the car.
-      </p>
-    );
+    return <LoadingText>Loading the car.</LoadingText>;
   }
   // 404: not for sale. 400: the address holds no car number.
   if (carQuery.isError && [400, 404].includes(carQuery.error.status)) {
@@ -83,12 +76,9 @@ export default function CarPage() {
   return (
     <div>
       <title>{`${name} | AK Motors`}</title>
-      <Link
-        to="/cars"
-        className="inline-flex min-h-target items-center font-semibold text-petrol underline print:hidden"
-      >
-        Back to all cars
-      </Link>
+      <div className="print:hidden">
+        <TextLink to="/cars">Back to all cars</TextLink>
+      </div>
       <div className="mt-2 grid gap-8 lg:grid-cols-[3fr_2fr]">
         <CarGallery key={car.id} photos={car.photos} carName={name} />
         <div>

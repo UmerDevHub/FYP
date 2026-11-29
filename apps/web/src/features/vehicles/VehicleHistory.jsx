@@ -1,5 +1,5 @@
+import LoadingText from '../../components/LoadingText.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
-import { Spinner } from '../../components/ui.jsx';
 import { formatDateTime } from '../../lib/format.js';
 import { useVehicleHistory } from './vehicleHooks.js';
 
@@ -10,11 +10,7 @@ export default function VehicleHistory({ vehicleId }) {
   return (
     <section className="mt-8 border-t border-line pt-6">
       <h2 className="text-section">History</h2>
-      {history.isPending && (
-        <p className="mt-4 flex items-center gap-2 text-muted" role="status">
-          <Spinner /> Loading the history.
-        </p>
-      )}
+      {history.isPending && <LoadingText>Loading the history.</LoadingText>}
       {history.isError && (
         <p role="alert" className="mt-4 font-semibold text-fail">
           We could not load the history. Reload the page to try again.

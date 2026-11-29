@@ -1,6 +1,12 @@
 // Schemas of a car after its inspection: approval, listing and repairs.
 import { z } from 'zod';
-import { ACQUISITION_TYPES, FUEL_TYPES, TRANSMISSIONS, VEHICLE_STATUSES } from './constants.js';
+import {
+  ACQUISITION_TYPE,
+  ACQUISITION_TYPES,
+  FUEL_TYPES,
+  TRANSMISSIONS,
+  VEHICLE_STATUSES,
+} from './constants.js';
 import {
   carMakeSchema,
   carModelSchema,
@@ -41,13 +47,18 @@ export const approveInspectionSchema = z
     sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),
     needsRepairs: z.boolean().default(false),
   })
-  .refine((form) => form.acquisitionType !== 'purchase' || form.purchasePrice !== undefined, {
-    path: ['purchasePrice'],
-    when: hasForm,
-    message: 'Enter the purchase price in rupees.',
-  })
   .refine(
-    (form) => form.acquisitionType !== 'consignment' || form.commissionPercent !== undefined,
+    (form) =>
+      form.acquisitionType !== ACQUISITION_TYPE.PURCHASE || form.purchasePrice !== undefined,
+    {
+      path: ['purchasePrice'],
+      when: hasForm,
+      message: 'Enter the purchase price in rupees.',
+    },
+  )
+  .refine(
+    (form) =>
+      form.acquisitionType !== ACQUISITION_TYPE.CONSIGNMENT || form.commissionPercent !== undefined,
     {
       path: ['commissionPercent'],
       when: hasForm,

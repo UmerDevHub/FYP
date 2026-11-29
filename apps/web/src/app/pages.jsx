@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import TextLink from '../components/TextLink.jsx';
 
 // Shown inside the public layout, so the menu is there.
 export function NotFoundPage() {
@@ -6,12 +6,9 @@ export function NotFoundPage() {
     <div>
       <h1 className="text-title">This page does not exist</h1>
       <p className="mt-4">Check the address, or go back to the list of cars.</p>
-      <Link
-        to="/cars"
-        className="mt-4 inline-flex min-h-target items-center font-semibold text-petrol underline"
-      >
-        Go to the cars
-      </Link>
+      <div className="mt-4">
+        <TextLink to="/cars">Go to the cars</TextLink>
+      </div>
     </div>
   );
 }

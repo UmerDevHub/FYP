@@ -1,6 +1,7 @@
 # Demo script (about 15 minutes)
 
 Before the demo: `npm run demo:reset`, then `npm run dev`. All accounts and the password are in README.md.
+Open the home page and log in once before the audience comes: the first request after a quiet time can take a few seconds, because the database connection (Supabase) starts again.
 The server expires the old request when it starts. To show the job by hand: stop the server, run `npm run demo:reset`, then `npm run job:expire` twice (it prints 1, then 0).
 
 | Minute | Who | Show | Say |
