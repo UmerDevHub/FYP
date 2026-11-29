@@ -1,38 +1,43 @@
 # Design guide (Proposal: the SRDS has no visual requirements)
 
-On 29 November 2026 Umer removed the limits on the look, so that a new design can be made. Colours, fonts, sizes, spacing, corners, shadows, gradients, animations, icons and layouts are free. Only the "Keep" part below still holds.
+## The goal
 
-## The brief
+A complete, interactive, attractive and professional website for AK Motors, a used-car dealership with several branches. A visitor should trust a car enough to come to the showroom. Staff should work fast and without mistakes.
 
-- Subject: a multi-branch used-car dealership. Cars come from private sellers and are inspected before they are sold.
-- Public site: help a buyer trust a car enough to visit the showroom. Staff area: finish an inspection fast and without mistakes.
-- A new design may keep or replace the petrol and yellow look, the price tag and the number-plate badge.
+## Everything is open
 
-## Keep (so that the site stays usable and correct)
+Any colour, font, size, spacing, corner, shadow, gradient, glass effect, icon, picture, video, 3D effect, animation, scroll effect, hover effect, card, slider, layout, light theme or dark theme. The present look may be kept, changed or replaced completely.
 
-- The design is original. No copy of another company's site, and no photos, logos or fonts without permission.
-- Text is easy to read: contrast at least 4.5 to 1 for normal text, 3 to 1 for large text and icons.
-- Every input has a visible label. The focus outline stays visible. The Tab key reaches everything. Staff buttons are at least 44 px high.
-- A status or a result is always a word; colour and icons only support it.
-- Every screen has loading, error and empty states and works at 360 px width. The inspection form works on a tablet.
-- A screen shows the same data, buttons and fields as before. The inspection report stays on the car page and can be printed.
-- Animations respect reduced motion (already handled in index.css).
-- No new library without asking Umer.
+## Ideas to make it attractive
 
-## How to change the look
+- Home: a large hero with a car, a search bar on it, browse by body type and price, the newest cars, how selling works.
+- Cars: photo cards with hover effects, filters as chips, smooth loading, grid or list view.
+- Car page: a large gallery with full screen and swipe, a price bar that stays in view, the inspection report as a visual score.
+- Sell your car: a form in steps with a progress bar.
+- Login and register: half picture, half form.
+- Staff, manager and admin: a side menu with icons, cards with counts, clean tables, status badges with colour.
+- Everywhere: page transitions, smooth buttons, skeleton loading, toasts, friendly empty pages.
 
-- Put the colours, fonts and sizes of the new design in apps/web/src/index.css, so the whole site changes in one place. All of Tailwind's own classes (bg-blue-600, rounded-2xl, shadow-lg, p-5, gradients) work too.
-- Change the shared elements in apps/web/src/components (Button, Field, Badge, Dialog, Table, PriceTag and so on), then the header and footer, then each page.
+## What makes it professional
 
-## The present look (a starting point, not a rule)
+- One direction for the colours and fonts on every screen.
+- Clear, readable text and real photos of good quality.
+- It looks good on a phone, a tablet and a laptop.
+- Forms show their labels, and every page shows something good while it loads, when it is empty and when something fails.
+- It works with the keyboard and for people who turn animations off.
+- It has its own identity, so people remember AK Motors.
+
+## Where to change it
+
+- Colours, fonts and sizes: apps/web/src/index.css. All of Tailwind's classes work.
+- Shared elements: apps/web/src/components. Then the header and footer in apps/web/src/app, then each page in apps/web/src/features.
+
+## The present look (a starting point)
 
 - Colours: petrol #0E3A4A, plate yellow #F3C13A, ink #17262E, paper #F4F5F3. Results: pass #1F7A4D, warn #8F5400, fail #B3261E, info #1B5F8A.
-- Fonts: Barlow Semi Condensed for headings and prices, Source Sans 3 for text (@fontsource packages, served from our own server).
-- Page width 1152 px. Small corners, 1 px borders, photos 4 to 3. Demo pictures are drawn.
+- Fonts: Barlow Semi Condensed for headings and prices, Source Sans 3 for text.
 
 ## Words
 
-- Name things the way the user does: "Sell your car", not "Vehicle disposal request".
-- A button says what will happen: "Send sell request", "Save draft", "Approve and list". Keep one name for one action everywhere.
-- An error says what went wrong and how to fix it: "Enter the year." An empty state gives the next step.
-- No invented reviews, numbers or customers.
+- Plain and friendly. A button says what will happen: "Send sell request", "Save draft", "Approve and list".
+- An error says how to fix it: "Enter the year." An empty page gives the next step.
