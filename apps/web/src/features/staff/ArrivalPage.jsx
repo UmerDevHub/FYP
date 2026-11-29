@@ -1,23 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FUEL_TYPES, TRANSMISSIONS } from '@v360/shared/constants';
 import { arrivalSchema } from '@v360/shared/schemas';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Button, Field, Select, Spinner, Textarea } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
+import { FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
 import { showServerFieldErrors } from '../auth/authHooks.js';
 import { useRecordArrival, useSellRequest } from './staffHooks.js';
-
-function makeOptions(words, firstLabel) {
-  const options = [{ value: '', label: firstLabel }];
-  for (const word of words) {
-    options.push({ value: word, label: word.charAt(0).toUpperCase() + word.slice(1) });
-  }
-  return options;
-}
-
-const FUEL_OPTIONS = makeOptions(FUEL_TYPES, 'Choose the fuel type');
-const TRANSMISSION_OPTIONS = makeOptions(TRANSMISSIONS, 'Choose the transmission');
 
 // The form itself. startValues come from the sell request, or are empty for a walk-in.
 function ArrivalForm({ sellRequestId, startValues }) {

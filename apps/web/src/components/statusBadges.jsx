@@ -39,6 +39,11 @@ const VEHICLE_BADGES = {
   [VEHICLE_STATUS.REJECTED]: { label: 'Rejected', tone: 'fail' },
 };
 
+// The same words for the badge and for the status filter.
+export function getVehicleStatusLabel(status) {
+  return VEHICLE_BADGES[status].label;
+}
+
 export function VehicleStatusBadge({ status }) {
   const badge = VEHICLE_BADGES[status];
   return <Badge tone={badge.tone}>{badge.label}</Badge>;

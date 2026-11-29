@@ -32,6 +32,7 @@ function getStaffLinks(role) {
   const links = [
     { to: '/staff/sell-requests', label: 'Sell requests' },
     { to: '/staff/inspections', label: 'Inspections' },
+    { to: '/staff/vehicles', label: 'Cars' },
   ];
   if (role === ROLE.SALES_STAFF) {
     links.push({ to: '/staff/arrivals/new', label: 'Record a walk-in' });
