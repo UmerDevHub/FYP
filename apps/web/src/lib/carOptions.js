@@ -15,5 +15,6 @@ function makeOptions(words, firstLabel) {
   return options;
 }
 
+export const FUEL_FILTER_OPTIONS = makeOptions(FUEL_TYPES, 'Any fuel');
 export const FUEL_OPTIONS = makeOptions(FUEL_TYPES, 'Choose the fuel type');
 export const TRANSMISSION_OPTIONS = makeOptions(TRANSMISSIONS, 'Choose the transmission');

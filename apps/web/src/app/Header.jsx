@@ -7,7 +7,7 @@ const STAFF_ROLES = [ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER, ROLE.ADMIN];
 // Everyone sees the public links. A customer also sees their account; staff see their area.
 function getMenuLinks(role) {
   const links = [
-    { to: '/', label: 'Cars' },
+    { to: '/cars', label: 'Cars' },
     { to: '/sell', label: 'Sell your car' },
   ];
   if (role === ROLE.CUSTOMER) {
@@ -30,10 +30,11 @@ export default function Header() {
   const { user, logOut } = useAuth();
 
   return (
-    <header className="bg-petrol text-paper">
+    <header className="border-b border-petrol-light bg-petrol text-paper print:hidden">
       <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 px-4">
-        <Link to="/" className="flex min-h-target items-center font-heading text-card font-bold">
-          Vehicle 360
+        <Link to="/" className="flex min-h-target flex-col justify-center py-2 font-heading">
+          <span className="text-section leading-none font-bold">AK Motors</span>
+          <span className="text-small leading-none">Vehicle 360</span>
         </Link>
         <nav aria-label="Main menu">
           <ul className="flex flex-wrap gap-x-2">

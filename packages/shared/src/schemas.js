@@ -19,6 +19,8 @@ import {
   wholeNumber,
 } from './schemaParts.js';
 
+export { pagingSchema } from './schemaParts.js';
+export * from './publicSchemas.js';
 export * from './vehicleSchemas.js';
 
 // Stored in lower case, so one address can never make two accounts. 254 is the e-mail standard's maximum.
@@ -43,17 +45,6 @@ export const phoneSchema = z
   .trim()
   .transform((value) => value.replace('-', ''))
   .pipe(z.string().regex(/^03\d{9}$/, 'Enter a mobile number, for example 0300-1234567.'));
-
-// Query strings arrive as text, so the numbers are converted. Proposal: 12 cars a page by default.
-export const pagingSchema = z.object({
-  page: z.coerce.number().int().min(1, 'The page starts at 1.').default(1),
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1, 'Show at least 1 item a page.')
-    .max(50, 'Show at most 50 items a page.')
-    .default(12),
-});
 
 export const nameSchema = z
   .string()

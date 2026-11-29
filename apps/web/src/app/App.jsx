@@ -9,6 +9,9 @@ import RegisterPage from '../features/auth/RegisterPage.jsx';
 import ResetPasswordPage from '../features/auth/ResetPasswordPage.jsx';
 import InspectionPage from '../features/inspections/InspectionPage.jsx';
 import InspectionsPage from '../features/inspections/InspectionsPage.jsx';
+import CarPage from '../features/public/CarPage.jsx';
+import CarsPage from '../features/public/CarsPage.jsx';
+import HomePage from '../features/public/HomePage.jsx';
 import MyRequestsPage from '../features/sell/MyRequestsPage.jsx';
 import SellYourCarPage from '../features/sell/SellYourCarPage.jsx';
 import ArrivalPage from '../features/staff/ArrivalPage.jsx';
@@ -19,8 +22,8 @@ import VehiclesPage from '../features/vehicles/VehiclesPage.jsx';
 import { AuthProvider } from './AuthProvider.jsx';
 import { RequireLogin, RequireRole } from './guards.jsx';
 import KitPage from './KitPage.jsx';
-import { CustomerLayout, PublicLayout, StaffLayout } from './layouts.jsx';
-import { ErrorPage, LayoutNamePage, NotFoundPage } from './pages.jsx';
+import { HomeLayout, PublicLayout, StaffLayout } from './layouts.jsx';
+import { ErrorPage, NotFoundPage } from './pages.jsx';
 
 const BRANCH_STAFF = [ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER];
 
@@ -60,23 +63,21 @@ const router = createBrowserRouter([
     Component: Root,
     ErrorBoundary: ErrorPage,
     children: [
+      { Component: HomeLayout, children: [{ index: true, Component: HomePage }] },
       {
         Component: PublicLayout,
         children: [
-          { index: true, element: <LayoutNamePage layoutName="Public" /> },
+          { path: 'cars', Component: CarsPage },
+          { path: 'cars/:carId', Component: CarPage },
           { path: 'login', Component: LoginPage },
           { path: 'register', Component: RegisterPage },
           { path: 'forgot-password', Component: ForgotPasswordPage },
           { path: 'reset-password', Component: ResetPasswordPage },
-        ],
-      },
-      {
-        Component: CustomerLayout,
-        children: [
           { path: 'sell', element: guard(<SellYourCarPage />, [ROLE.CUSTOMER]) },
           { path: 'my-requests', element: guard(<MyRequestsPage />, [ROLE.CUSTOMER]) },
           { path: 'account', element: guard(<AccountPage />) },
           { path: 'notifications', element: guard(<NotificationsPage />) },
+          { path: '*', Component: NotFoundPage },
         ],
       },
       {
@@ -99,7 +100,6 @@ const router = createBrowserRouter([
         ],
       },
       ...developmentRoutes,
-      { path: '*', Component: NotFoundPage },
     ],
   },
 ]);

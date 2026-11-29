@@ -63,6 +63,16 @@ export const ACQUISITION_TYPES = Object.values(ACQUISITION_TYPE);
 export const FUEL_TYPES = ['petrol', 'diesel', 'hybrid', 'electric', 'cng'];
 export const TRANSMISSIONS = ['manual', 'automatic'];
 
+// FR-CU-03: how a buyer sorts the public car list.
+export const CAR_SORT = {
+  NEWEST: 'newest',
+  PRICE_LOW: 'price_asc',
+  PRICE_HIGH: 'price_desc',
+  MILEAGE_LOW: 'mileage_asc',
+  YEAR_NEW: 'year_desc',
+};
+export const CAR_SORTS = Object.values(CAR_SORT);
+
 export const LIMITS = {
   // A-03: an accepted sell request expires if the seller does not arrive within 7 days.
   SELL_REQUEST_EXPIRY_DAYS: 7,

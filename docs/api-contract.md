@@ -75,5 +75,5 @@ Public answers never contain acquisition price, commission, acquisition type, ma
 | (no URL) expireOverdue(now) | Timer | Every hour and once at start-up: Accepted requests past expires_at become Expired, the customer is notified, a history row is written. Also: npm run job:expire. |
 
 ## Lists
-- Paging ?page=2&limit=12 (limit at most 50). Filters one parameter each (?make=toyota&maxPrice=6000000). Sorting ?sort=newest, price_asc, price_desc or mileage_asc.
+- Paging ?page=2&limit=12 (limit at most 50). Filters one parameter each (?make=toyota&maxPrice=6000000). Sorting ?sort=newest, price_asc, price_desc, mileage_asc or year_desc.
 - The three static paths /vehicles/manage, /vehicles/arrivals and /vehicles/stock come before /vehicles/:id in the routes file.

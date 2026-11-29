@@ -4,12 +4,13 @@ Claude reads this file at the start of every session and updates it at the end o
 Keep each line short. Newest slice on top inside each section.
 
 ## Now
-- Current slice: S6 done (29 November 2026). Next: S7 Public pages.
+- Current slice: S7 done (29 November 2026). Next: S8 Stock and the timed job.
 - S3 to S6 were checked with lint, build and an API start only. Nobody has tried them in the browser with a logged-in user yet.
 - Before a real server: lib/mailer.js must stop printing reset links (they hold a secret token) and send real e-mail.
 - S0 is still open for Habib: S0-13 fresh clone.
 
 ## Done
+- S7 done: migration 006 (index), public list with filters, sorting and paging, public car and report (explicit columns), 16 demo cars with drawn pictures; home page, car list, car page with gallery and report, print style. Public pages were opened in the browser at 1280 and 360 px; the three public answers were searched for private words and held none. Not tried: the printed page. No automated tests (Umer's decision).
 - S6 done: migration 005, repair items with the total from the database, mark work complete (asks when no item is saved); screens Repairs page and the Repairs action on the Cars list. No tests (Umer's decision).
 - S5 done: migration 004, approve (terms, price, needs repairs), return and reject, staff car detail, edit without a price, listing photos, soft delete, status history; screens manager review panel, Cars list with a status filter, car page. No tests (Umer's decision).
 - S4 done: migration 003 and the 24 checklist items, files helper (first bytes, random names, uploads folder), inspections (start, save draft, add photo with progress, submit with the list of what is missing, manager notified), GET /api/vehicles/manage; screens Inspections (cars waiting, queue with tabs) and the inspection form (checklist, notes, photos, history). No tests (Umer's decision).
@@ -54,7 +55,6 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - FR-AC-08 (full acquisition cost): is the total of the repair costs enough for the 35%? Ask the supervisor.
 - Fuel and transmission types (the SRDS lists none; S1 uses an Assumption).
 - NFR-MT-01: is a separate controller file wanted, or is the 3 to 5 line handler in the routes file enough?
-- Proposal from S1-19, not applied: show the 404 page inside the public layout, so the menu is there.
 - FR-NT-01 says "show the unread count" and "mark one or all as read", but slice S2 says no counter and the API has only "mark one". Umer chose to follow the slice for now; ask the supervisor.
 - A-18 limit: after five wrong passwords only a real account gets the "locked" message, so someone trying five times can learn that an e-mail has an account. The lock is what the SRDS asks for; ask the supervisor if this is acceptable.
 - S2-02 question 3: two browser tabs that refresh at the same moment send the same cookie; the second looks like a reused token and ends the login. Decide in S2-11 (screens) how to stop it.
@@ -77,6 +77,13 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S5: the sales-staff car page is /staff/vehicles/:id; a manager opens it read-only (Proposal).
 - S6: the amount is text with at most two decimals, checked as text; the database adds it (prompt S6-04).
 - S6: schemas.js passed 200 lines, so car schemas after the inspection are in vehicleSchemas.js and small parts in schemaParts.js; imports stay @v360/shared/schemas (Proposal). Habib: packages/shared changed.
+- S7: Umer asked for a very attractive public site, so there is a home page with a large drawn car and a search; prompt S7-09 says no hero banner. The car list stays at /cars (Proposal by Umer, changes docs/design.md).
+- S7: new tokens petrol-light, petrol-floor, white, text-hero and spacing 64; headings are bold with a tight line height (Proposal).
+- S7: the 40 demo pictures were drawn with a script (SVG turned into JPG) in our colours; they are not photos. The seed writes rows directly, with history, acquisition and inspection; running seed 03 twice without seed 01 is refused by the unique plates (Proposal).
+- S7: year sorting (year_desc) added for FR-CU-03; the public report leaves out the inspector's name (Assumption). A car id that is not a number gives 400.
+- S7: categories never split over two printed pages; a forced page for every category would waste paper (Proposal, slice S7 asks for a page break between categories).
+- S7: the staff read-only checklist and the public report share ResultMark and groupByCategory; InspectionReport is the only report view.
+- S7: the 404 page is inside the public layout now (proposal from S1-19).
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 

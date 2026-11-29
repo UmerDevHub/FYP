@@ -34,3 +34,14 @@ export const descriptionSchema = z
   .trim()
   .max(1000, 'Use at most 1000 characters.')
   .optional();
+
+// Query strings arrive as text, so the numbers are converted. Proposal: 12 cars a page by default.
+export const pagingSchema = z.object({
+  page: z.coerce.number().int().min(1, 'The page starts at 1.').default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, 'Show at least 1 item a page.')
+    .max(50, 'Show at most 50 items a page.')
+    .default(12),
+});

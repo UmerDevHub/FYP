@@ -1,29 +1,32 @@
 import { ROLE } from '@v360/shared/constants';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from './AuthProvider.jsx';
+import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 
-// Public pages: mobile first, one column.
-export function PublicLayout() {
+// The home page uses the whole width of the screen: its sections set their own width.
+export function HomeLayout() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="mx-auto max-w-page px-4 py-8">
+      <main>
         <Outlet />
       </main>
-    </>
+      <Footer />
+    </div>
   );
 }
 
-// Customer pages: the same frame as the public pages, for a logged-in customer.
-export function CustomerLayout() {
+// Public pages and the pages of a logged-in customer: mobile first, one column.
+export function PublicLayout() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="mx-auto max-w-page px-4 py-8">
+      <main className="mx-auto w-full max-w-page px-4 py-8">
         <Outlet />
       </main>
-    </>
+      <Footer />
+    </div>
   );
 }
 

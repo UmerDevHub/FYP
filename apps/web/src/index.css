@@ -7,6 +7,9 @@
 @theme {
   --color-*: initial;
   --color-petrol: #0e3a4a;
+  --color-petrol-light: #16485a;
+  --color-petrol-floor: #0a2c39;
+  --color-white: #ffffff;
   --color-plate: #f3c13a;
   --color-ink: #17262e;
   --color-muted: #4a5b64;
@@ -24,6 +27,7 @@
   --font-body: 'Source Sans 3', sans-serif;
 
   --text-*: initial;
+  --text-hero: clamp(40px, 6vw, 68px);
   --text-title: 36px;
   --text-section: 26px;
   --text-card: 20px;
@@ -42,6 +46,8 @@
   --spacing-6: 24px;
   --spacing-8: 32px;
   --spacing-12: 48px;
+  /* Between the sections of the home page only. */
+  --spacing-16: 64px;
   /* The smallest height of anything you tap or click (docs/design.md: at least 44 px). */
   --spacing-target: 44px;
 
@@ -63,6 +69,14 @@
   }
 }
 
+/* The printed report: black on white, no page colours. */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+}
+
 @layer base {
   body {
     background-color: var(--color-paper);
@@ -76,6 +90,8 @@
   h2,
   h3 {
     font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.15;
     color: var(--color-petrol);
   }
 
