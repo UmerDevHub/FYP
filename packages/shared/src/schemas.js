@@ -1,7 +1,6 @@
 // Zod schemas for request bodies, query strings and forms, shared by the server and the screens.
 import { z } from 'zod';
 import {
-  ACQUISITION_TYPES,
   FUEL_TYPES,
   INSPECTION_RESULTS,
   INSPECTION_STATUSES,
@@ -10,6 +9,17 @@ import {
   TRANSMISSIONS,
   VEHICLE_STATUSES,
 } from './constants.js';
+import {
+  carMakeSchema,
+  carModelSchema,
+  carYearSchema,
+  descriptionSchema,
+  emptyToUndefined,
+  mileageSchema,
+  wholeNumber,
+} from './schemaParts.js';
+
+export * from './vehicleSchemas.js';
 
 // Stored in lower case, so one address can never make two accounts. 254 is the e-mail standard's maximum.
 export const emailSchema = z
@@ -87,28 +97,6 @@ export const idParamSchema = z.object({
 });
 
 // ---------- S3: sell requests and arrival ----------
-
-// A number box in a form sends text, and an empty box sends "". Without this step "" would turn
-// into 0 and pass as a real value (a common mistake in the book), so "" becomes "no value".
-function emptyToUndefined(value) {
-  if (value === '') return undefined;
-  return value;
-}
-
-function wholeNumber(message, min, max) {
-  return z.preprocess(
-    emptyToUndefined,
-    z.coerce.number({ error: message }).int(message).min(min, message).max(max, message),
-  );
-}
-
-const nextYear = new Date().getFullYear() + 1;
-
-const carMakeSchema = z.string().trim().min(1, 'Enter the make, for example Toyota.').max(50);
-const carModelSchema = z.string().trim().min(1, 'Enter the model, for example Corolla.').max(50);
-const carYearSchema = wholeNumber(`Enter a year from 1950 to ${nextYear}.`, 1950, nextYear);
-const mileageSchema = wholeNumber('Enter the mileage in km, for example 74000.', 0, 2000000);
-const descriptionSchema = z.string().trim().max(1000, 'Use at most 1000 characters.').optional();
 
 // FR-CU-11: branch, make, model, year, mileage, expected price and description.
 export const sellRequestSchema = z.object({
@@ -199,69 +187,3 @@ export const photoCaptionSchema = z.object({
 export const vehicleListSchema = z.object({
   status: z.enum(VEHICLE_STATUSES, { error: 'Choose a status from the list.' }).optional(),
 });
-
-// ---------- S5: approval and listing ----------
-
-const rupeesSchema = (message) => wholeNumber(message, 1, 1000000000);
-
-// FR-BM-02, FR-BM-03 and A-20: the manager approves with the acquisition terms, the selling price,
-// and whether the car needs repairs first.
-export const approveInspectionSchema = z
-  .object({
-    acquisitionType: z.enum(ACQUISITION_TYPES, { error: 'Choose purchase or consignment.' }),
-    purchasePrice: z.preprocess(
-      emptyToUndefined,
-      rupeesSchema('Enter the purchase price in rupees.').optional(),
-    ),
-    commissionPercent: z.preprocess(
-      emptyToUndefined,
-      z.coerce
-        .number({ error: 'Enter the commission, for example 5.' })
-        .min(0.01, 'Enter a commission above 0.')
-        .max(100, 'Enter a commission of at most 100.')
-        .optional(),
-    ),
-    sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),
-    needsRepairs: z.boolean().default(false),
-  })
-  .refine((form) => form.acquisitionType !== 'purchase' || form.purchasePrice !== undefined, {
-    path: ['purchasePrice'],
-    message: 'Enter the purchase price in rupees.',
-  })
-  .refine(
-    (form) => form.acquisitionType !== 'consignment' || form.commissionPercent !== undefined,
-    {
-      path: ['commissionPercent'],
-      message: 'Enter the commission, for example 5.',
-    },
-  );
-
-// FR-BM-02: returning needs remarks; rejecting needs a reason. Both are kept (FR-IN-08).
-export const decisionRemarksSchema = z.object({
-  remarks: z
-    .string()
-    .trim()
-    .min(5, 'Write the remarks for the inspector.')
-    .max(500, 'Use at most 500 characters.'),
-});
-
-// FR-SS-03: sales staff change the description and the car details, never the price.
-// strictObject refuses any other field, so a price sent here is an error, not ignored.
-export const vehicleEditSchema = z
-  .strictObject(
-    {
-      make: carMakeSchema,
-      model: carModelSchema,
-      year: carYearSchema,
-      mileageKm: mileageSchema,
-      fuelType: z.enum(FUEL_TYPES, { error: 'Choose the fuel type.' }),
-      transmission: z.enum(TRANSMISSIONS, { error: 'Choose the transmission.' }),
-      colour: z.string().trim().min(1, 'Enter the colour.').max(30),
-      description: descriptionSchema,
-    },
-    {
-      error:
-        'Only the car details and the description can be changed here. The manager sets the price.',
-    },
-  )
-  .partial();

@@ -1,6 +1,8 @@
-import { VEHICLE_STATUS } from '@v360/shared/constants';
-import { Link, useSearchParams } from 'react-router';
-import { EmptyState } from '../../components/feedback.jsx';
+import { ROLE, VEHICLE_STATUS } from '@v360/shared/constants';
+import { useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
+import { useAuth } from '../../app/AuthProvider.jsx';
+import { EmptyState, Toast } from '../../components/feedback.jsx';
 import { getVehicleStatusLabel, VehicleStatusBadge } from '../../components/statusBadges.jsx';
 import { Select, Spinner } from '../../components/ui.jsx';
 import { PlateBadge } from '../../components/vehicle.jsx';
@@ -23,7 +25,12 @@ for (const status of FILTER_STATUSES) {
 
 const CELL = 'px-3 py-3 text-left';
 
+const LINK = 'inline-flex min-h-target items-center font-semibold text-petrol underline';
+
 function VehicleTable({ vehicles }) {
+  const { user } = useAuth();
+  const isManager = user.role === ROLE.BRANCH_MANAGER;
+
   return (
     <div className="mt-4 overflow-x-auto">
       <table className="w-full border-y border-line">
@@ -34,6 +41,7 @@ function VehicleTable({ vehicles }) {
             <th className={CELL}>Status</th>
             <th className={CELL}>Selling price</th>
             <th className={CELL}>Received</th>
+            {isManager && <th className={CELL}>Action</th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -43,10 +51,7 @@ function VehicleTable({ vehicles }) {
                 <PlateBadge registrationNumber={vehicle.registrationNo} />
               </td>
               <td className={CELL}>
-                <Link
-                  to={`/staff/vehicles/${vehicle.id}`}
-                  className="inline-flex min-h-target items-center font-semibold text-petrol underline"
-                >
+                <Link to={`/staff/vehicles/${vehicle.id}`} className={LINK}>
                   {vehicle.year} {vehicle.make} {vehicle.model}
                 </Link>
               </td>
@@ -55,6 +60,15 @@ function VehicleTable({ vehicles }) {
               </td>
               <td className={CELL}>{formatPrice(vehicle.sellingPrice) || 'Not set'}</td>
               <td className={CELL}>{formatDate(vehicle.receivedAt)}</td>
+              {isManager && (
+                <td className={CELL}>
+                  {vehicle.status === VEHICLE_STATUS.RECONDITIONING && (
+                    <Link to={`/staff/vehicles/${vehicle.id}/repairs`} className={LINK}>
+                      Repairs
+                    </Link>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -68,6 +82,9 @@ export default function VehiclesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const status = searchParams.get('status') ?? '';
   const vehicles = useStaffVehicles(status);
+  // The repairs page sends a message here after the work is complete.
+  const location = useLocation();
+  const [message, setMessage] = useState(location.state?.message);
 
   let emptyMessage = 'No cars at your branch yet. Record an arrival to add the first one.';
   if (status) {
@@ -100,6 +117,7 @@ export default function VehiclesPage() {
       )}
       {vehicles.isSuccess && vehicles.data.length === 0 && <EmptyState message={emptyMessage} />}
       {vehicles.isSuccess && vehicles.data.length > 0 && <VehicleTable vehicles={vehicles.data} />}
+      {message && <Toast message={message} onClose={() => setMessage(null)} />}
     </div>
   );
 }

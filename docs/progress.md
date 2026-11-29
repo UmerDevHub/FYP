@@ -4,12 +4,13 @@ Claude reads this file at the start of every session and updates it at the end o
 Keep each line short. Newest slice on top inside each section.
 
 ## Now
-- Current slice: S5 done (29 November 2026). Next: S6 Repairs.
-- S3, S4 and S5 were checked with lint, build and an API start only. Nobody has tried them in the browser with a logged-in user yet.
+- Current slice: S6 done (29 November 2026). Next: S7 Public pages.
+- S3 to S6 were checked with lint, build and an API start only. Nobody has tried them in the browser with a logged-in user yet.
 - Before a real server: lib/mailer.js must stop printing reset links (they hold a secret token) and send real e-mail.
 - S0 is still open for Habib: S0-13 fresh clone.
 
 ## Done
+- S6 done: migration 005, repair items with the total from the database, mark work complete (asks when no item is saved); screens Repairs page and the Repairs action on the Cars list. No tests (Umer's decision).
 - S5 done: migration 004, approve (terms, price, needs repairs), return and reject, staff car detail, edit without a price, listing photos, soft delete, status history; screens manager review panel, Cars list with a status filter, car page. No tests (Umer's decision).
 - S4 done: migration 003 and the 24 checklist items, files helper (first bytes, random names, uploads folder), inspections (start, save draft, add photo with progress, submit with the list of what is missing, manager notified), GET /api/vehicles/manage; screens Inspections (cars waiting, queue with tabs) and the inspection form (checklist, notes, photos, history). No tests (Umer's decision).
 - S3 done: migration 002, transitions.js and changeStatus, sell requests (send, my list, branch list, accept with 7-day expiry, reject with reason, notifications), arrival from a request or walk-in in one transaction; screens Sell your car, My requests, staff Sell requests (tabs, accept, reject dialog) and the arrival form with the plate. No tests (Umer's decision).
@@ -50,6 +51,7 @@ Write what was decided and why, in one line each. Mark the source: SRDS, Proposa
 Questions for the supervisor or for AK Motors. Do not guess these in code.
 - Registration and chassis numbers on public pages: hidden until answered (question Q7 of the main playbook).
 - The real branch names and cities of AK Motors (the seed uses placeholders).
+- FR-AC-08 (full acquisition cost): is the total of the repair costs enough for the 35%? Ask the supervisor.
 - Fuel and transmission types (the SRDS lists none; S1 uses an Assumption).
 - NFR-MT-01: is a separate controller file wanted, or is the 3 to 5 line handler in the routes file enough?
 - Proposal from S1-19, not applied: show the 404 page inside the public layout, so the menu is there.
@@ -73,6 +75,8 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S4: GET /api/vehicles/manage was built in S4 (planned for S5), because staff need the received cars to start an inspection (Proposal).
 - S4: photos are sent one at a time, so each shows its own progress; the inspection form does not yet ask before leaving with unsaved answers (Proposal: add in S9).
 - S5: the sales-staff car page is /staff/vehicles/:id; a manager opens it read-only (Proposal).
+- S6: the amount is text with at most two decimals, checked as text; the database adds it (prompt S6-04).
+- S6: schemas.js passed 200 lines, so car schemas after the inspection are in vehicleSchemas.js and small parts in schemaParts.js; imports stay @v360/shared/schemas (Proposal). Habib: packages/shared changed.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
 

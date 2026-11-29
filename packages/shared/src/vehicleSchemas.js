@@ -1,0 +1,106 @@
+// Schemas of a car after its inspection: approval, listing and repairs.
+import { z } from 'zod';
+import { ACQUISITION_TYPES, FUEL_TYPES, TRANSMISSIONS } from './constants.js';
+import {
+  carMakeSchema,
+  carModelSchema,
+  carYearSchema,
+  descriptionSchema,
+  emptyToUndefined,
+  mileageSchema,
+  wholeNumber,
+} from './schemaParts.js';
+
+// ---------- S5: approval and listing ----------
+
+const rupeesSchema = (message) => wholeNumber(message, 1, 1000000000);
+
+// FR-BM-02, FR-BM-03 and A-20: the manager approves with the acquisition terms, the selling price,
+// and whether the car needs repairs first.
+export const approveInspectionSchema = z
+  .object({
+    acquisitionType: z.enum(ACQUISITION_TYPES, { error: 'Choose purchase or consignment.' }),
+    purchasePrice: z.preprocess(
+      emptyToUndefined,
+      rupeesSchema('Enter the purchase price in rupees.').optional(),
+    ),
+    commissionPercent: z.preprocess(
+      emptyToUndefined,
+      z.coerce
+        .number({ error: 'Enter the commission, for example 5.' })
+        .min(0.01, 'Enter a commission above 0.')
+        .max(100, 'Enter a commission of at most 100.')
+        .optional(),
+    ),
+    sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),
+    needsRepairs: z.boolean().default(false),
+  })
+  .refine((form) => form.acquisitionType !== 'purchase' || form.purchasePrice !== undefined, {
+    path: ['purchasePrice'],
+    message: 'Enter the purchase price in rupees.',
+  })
+  .refine(
+    (form) => form.acquisitionType !== 'consignment' || form.commissionPercent !== undefined,
+    {
+      path: ['commissionPercent'],
+      message: 'Enter the commission, for example 5.',
+    },
+  );
+
+// FR-BM-02: returning needs remarks; rejecting needs a reason. Both are kept (FR-IN-08).
+export const decisionRemarksSchema = z.object({
+  remarks: z
+    .string()
+    .trim()
+    .min(5, 'Write the remarks for the inspector.')
+    .max(500, 'Use at most 500 characters.'),
+});
+
+// FR-SS-03: sales staff change the description and the car details, never the price.
+// strictObject refuses any other field, so a price sent here is an error, not ignored.
+export const vehicleEditSchema = z
+  .strictObject(
+    {
+      make: carMakeSchema,
+      model: carModelSchema,
+      year: carYearSchema,
+      mileageKm: mileageSchema,
+      fuelType: z.enum(FUEL_TYPES, { error: 'Choose the fuel type.' }),
+      transmission: z.enum(TRANSMISSIONS, { error: 'Choose the transmission.' }),
+      colour: z.string().trim().min(1, 'Enter the colour.').max(30),
+      description: descriptionSchema,
+    },
+    {
+      error:
+        'Only the car details and the description can be changed here. The manager sets the price.',
+    },
+  )
+  .partial();
+
+// ---------- S6: repairs ----------
+
+// FR-AC-07: one repair expense. The amount stays text with at most two decimals, so it is never
+// turned into a number that JavaScript could round.
+const amountSchema = z
+  .string('Enter the amount in rupees, for example 15000.')
+  .trim()
+  .regex(/^\d{1,9}(\.\d{1,2})?$/, 'Enter the amount in rupees, for example 15000.')
+  .refine((amount) => Number(amount) > 0, 'Enter an amount above 0.');
+
+export const repairCostSchema = z.object({
+  description: z
+    .string()
+    .trim()
+    .min(1, 'Write what was repaired.')
+    .max(200, 'Use at most 200 characters.'),
+  vendor: z
+    .string()
+    .trim()
+    .min(1, 'Enter who did the work.')
+    .max(100, 'Use at most 100 characters.'),
+  amount: amountSchema,
+  incurredOn: z.iso.date('Choose the date of the work.'),
+});
+
+// With no repair cost saved, the manager confirms that no work was needed.
+export const completeRepairsSchema = z.object({ confirmNoWork: z.boolean().default(false) });

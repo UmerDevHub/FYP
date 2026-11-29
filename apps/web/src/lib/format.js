@@ -30,6 +30,14 @@ export function formatPrice(value) {
   return `Rs ${numberFormat.format(Number(value))}`;
 }
 
+// Like formatPrice, but keeps the paisa, for repair costs: "Rs 15,000.50".
+const amountFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 });
+
+export function formatAmount(value) {
+  if (isEmpty(value)) return '';
+  return `Rs ${amountFormat.format(Number(value))}`;
+}
+
 export function formatDate(value) {
   if (isEmpty(value)) return '';
   return dateFormat.format(new Date(value));
