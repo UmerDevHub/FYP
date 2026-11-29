@@ -102,6 +102,7 @@ Questions for the supervisor or for AK Motors. Do not guess these in code.
 - S10: RowForm is one form for users, branches and checks, because the three forms only differ in their fields.
 - Code style (Umer): beginner friendly; fewer lines are good, but no clever one-line shortcuts. Prefer a plain if.
 - S3: the server writes dates in messages through lib/formatForPeople.js (Pakistan time); staff lists show the customer's name, phone and e-mail because staff need them for the work (NFR-SC-08).
+- Design (Umer, 29 November): the limits on the look are removed so a new design can be made. docs/design.md keeps only usability rules, and index.css no longer removes Tailwind's own values.
 
 ## Rules added to CLAUDE.md files
 One line per rule, with the date and the mistake that caused it.

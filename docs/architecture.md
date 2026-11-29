@@ -40,7 +40,7 @@ vehicle360/
 | A screen | apps/web/src/features/<area>/ |
 | A call to the API | apps/web/src/lib/api.js |
 | How a price or date is shown | apps/web/src/lib/format.js |
-| A colour or a font | the design tokens in apps/web/src/index.css |
+| A main colour or font of the design | apps/web/src/index.css |
 
 ## Single doors (one function for one important action)
 - changeStatus: checks transitions.js, updates the row, writes the status history row and the audit row, in one transaction.

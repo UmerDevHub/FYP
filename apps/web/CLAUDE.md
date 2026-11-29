@@ -11,9 +11,8 @@ These rules are read only when you work in this folder. They add to the root CLA
 
 ## Look
 - Read docs/design.md before you build a screen. The skills human-ui and plain-copy apply.
-- Styling uses Tailwind classes that read the design tokens. No raw colour codes and no raw font names.
+- Styling uses Tailwind classes. The look is free: any colour, font, shadow, corner or animation. The main colours and fonts of the design live in src/index.css.
 - Use the UI kit (components/ui.jsx) before you write a new element. A new component needs three uses.
-- The price tag and the number-plate badge are the only memorable elements. Keep everything else quiet.
 
 ## Quality
 - Every page has a loading state, an error state and an empty state, and works at 360 px width.

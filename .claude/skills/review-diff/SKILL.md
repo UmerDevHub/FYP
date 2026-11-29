@@ -13,7 +13,7 @@ For each point answer OK, Problem (with file and line) or Not applicable.
 5. Layers: routes call services, services call repositories, only repositories write SQL. Status changes go through changeStatus.
 6. Security: a role check and a branch check on every protected route. Role and branch are not read from the request body. No private field in a public answer. No secret or password in a log.
 7. Tests: a normal test and a refusal test for every new endpoint. They would fail if the code were wrong. No existing test was weakened.
-8. Screens: loading, error and empty states. Labels on inputs. Tokens used. Plain words.
+8. Screens: loading, error and empty states. Labels on inputs. Plain words.
 9. Leftovers: console.log, commented-out code, unused imports, a new library without a reason.
 10. Explainability: point out any code that two students could not explain in a viva, and suggest a simpler version.
 
