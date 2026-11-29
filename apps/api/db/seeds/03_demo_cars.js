@@ -20,6 +20,7 @@ function addDays(date, days) {
 
 async function insertCar(knex, demo, branchId, chassisNumber, receivedAt) {
   const [make, model, year, mileageKm, fuelType, transmission, colour] = demo.car;
+  const [variant, bodyType, engineCc] = demo.details;
   const isListed = demo.status === 'ready_for_sale';
   const [vehicle] = await knex('vehicles')
     .insert({
@@ -31,6 +32,9 @@ async function insertCar(knex, demo, branchId, chassisNumber, receivedAt) {
       fuel_type: fuelType,
       transmission,
       colour,
+      variant,
+      body_type: bodyType,
+      engine_cc: engineCc,
       registration_no: demo.plate,
       chassis_no: chassisNumber,
       description: demo.description ?? null,
@@ -84,15 +88,18 @@ async function insertInspection(knex, { vehicle, people, template, checklist, re
   return inspection;
 }
 
-async function insertPhotos(knex, vehicleId, inspectionId, fileNames) {
+// The listing and the inspection get their own copies: removing a listing photo deletes its file.
+async function insertPhotos(knex, vehicleId, inspectionId, picture) {
   const captions = ['Left side', 'Front', 'Rear', 'Front wheel and tyre'];
-  for (const [place, fileName] of fileNames.entries()) {
+  for (const [place, fileName] of (await copyPictures(picture)).entries()) {
     await knex('vehicle_photos').insert({
       vehicle_id: vehicleId,
       file_path: fileName,
       sort_order: place,
       is_cover: place === 0,
     });
+  }
+  for (const [place, fileName] of (await copyPictures(picture)).entries()) {
     await knex('inspection_photos').insert({
       inspection_id: inspectionId,
       file_path: fileName,
@@ -101,11 +108,14 @@ async function insertPhotos(knex, vehicleId, inspectionId, fileNames) {
   }
 }
 
-// The staff member and the manager who handled the car. A branch without its own demo people
-// uses those of branch 1 (the demo accounts cover branch 1 only in full).
-async function findPeople(knex) {
-  const staff = await knex('users').where({ email: 'staff1@vehicle360.test' }).first();
-  const manager = await knex('users').where({ email: 'manager1@vehicle360.test' }).first();
+// The staff member and the manager of one branch.
+async function findPeople(knex, branchNumber) {
+  const staff = await knex('users')
+    .where({ email: `staff${branchNumber}@vehicle360.test` })
+    .first();
+  const manager = await knex('users')
+    .where({ email: `manager${branchNumber}@vehicle360.test` })
+    .first();
   return { staffId: staff.id, managerId: manager.id };
 }
 
@@ -114,7 +124,8 @@ async function addDemoCar(trx, demo, place, shared) {
   const receivedAt = addDays(new Date(), -3 - place * 7);
   const chassisNumber = `DEMO${String(place + 1).padStart(6, '0')}`;
   const branchId = shared.branches[demo.branch - 1].id;
-  const { people, checklist } = shared;
+  const { checklist } = shared;
+  const people = await findPeople(trx, demo.branch);
 
   const vehicle = await insertCar(trx, demo, branchId, chassisNumber, receivedAt);
   await insertHistory(trx, vehicle.id, demo.status, receivedAt, people.staffId);
@@ -123,14 +134,31 @@ async function addDemoCar(trx, demo, place, shared) {
   const template = DEMO_FINDINGS[place % DEMO_FINDINGS.length];
   const details = { vehicle, people, template, checklist, receivedAt };
   const inspection = await insertInspection(trx, details);
+  const steps = ['started', 'submitted', 'approved'];
+  const doers = [people.staffId, people.staffId, people.managerId];
+  for (const [day, action] of steps.entries()) {
+    await trx('inspection_events').insert({
+      inspection_id: inspection.id,
+      action,
+      user_id: doers[day],
+      created_at: addDays(receivedAt, day),
+    });
+  }
   await trx('acquisitions').insert({
     vehicle_id: vehicle.id,
     type: 'purchase',
     purchase_price: Math.round(demo.price * 0.9),
     approved_by: people.managerId,
   });
+  await trx('price_changes').insert({
+    vehicle_id: vehicle.id,
+    new_price: demo.price,
+    reason: 'Price set at the approval',
+    changed_by: people.managerId,
+    created_at: addDays(receivedAt, 2),
+  });
   if (demo.picture) {
-    await insertPhotos(trx, vehicle.id, inspection.id, await copyPictures(demo.picture));
+    await insertPhotos(trx, vehicle.id, inspection.id, demo.picture);
   }
 }
 
@@ -143,7 +171,6 @@ export async function seed(knex) {
     const shared = {
       branches: await trx('branches').orderBy('id'),
       checklist: await trx('checklist_items').orderBy('sort_order'),
-      people: await findPeople(trx),
     };
     for (const [place, demo] of DEMO_CARS.entries()) {
       await addDemoCar(trx, demo, place, shared);

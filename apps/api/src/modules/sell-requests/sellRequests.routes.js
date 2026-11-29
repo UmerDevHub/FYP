@@ -11,7 +11,7 @@ import { validate } from '../../middleware/validate.js';
 import {
   acceptSellRequest,
   createSellRequest,
-  getSellRequest,
+  getSellRequestWithTimeline,
   listBranchSellRequests,
   listMySellRequests,
   rejectSellRequest,
@@ -49,7 +49,7 @@ sellRequestsRouter.get(
 
 // The owner, or staff of the branch (the service checks which).
 sellRequestsRouter.get('/:id', validate(idParamSchema, 'params'), async (req, res) => {
-  res.json({ data: await getSellRequest(req.user, req.valid.params.id) });
+  res.json({ data: await getSellRequestWithTimeline(req.user, req.valid.params.id) });
 });
 
 // Manager of the branch.

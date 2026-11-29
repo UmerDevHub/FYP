@@ -14,22 +14,19 @@ import {
   carModelSchema,
   carYearSchema,
   descriptionSchema,
+  emailSchema,
   emptyToUndefined,
   mileageSchema,
+  nameSchema,
+  optionalCarDetails,
+  phoneSchema,
   wholeNumber,
 } from './schemaParts.js';
 
-export { pagingSchema } from './schemaParts.js';
+export { emailSchema, nameSchema, pagingSchema, phoneSchema } from './schemaParts.js';
+export * from './adminSchemas.js';
 export * from './publicSchemas.js';
 export * from './vehicleSchemas.js';
-
-// Stored in lower case, so one address can never make two accounts. 254 is the e-mail standard's maximum.
-export const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .max(254, 'Enter an e-mail address of at most 254 characters.')
-  .pipe(z.email('Enter a valid e-mail address, for example ali@example.com.'));
 
 // Proposal: 8 to 72 characters with a letter and a number.
 export const passwordSchema = z
@@ -38,19 +35,6 @@ export const passwordSchema = z
   .max(LIMITS.PASSWORD_MAX_LENGTH, `Use at most ${LIMITS.PASSWORD_MAX_LENGTH} characters.`)
   .regex(/[A-Za-z]/, 'Use at least one letter.')
   .regex(/[0-9]/, 'Use at least one number.');
-
-// A Pakistani mobile number: 03, then 9 digits. The dash in 0300-1234567 is removed before saving.
-export const phoneSchema = z
-  .string()
-  .trim()
-  .transform((value) => value.replace('-', ''))
-  .pipe(z.string().regex(/^03\d{9}$/, 'Enter a mobile number, for example 0300-1234567.'));
-
-export const nameSchema = z
-  .string()
-  .trim()
-  .min(2, 'Enter your name.')
-  .max(100, 'Use at most 100 characters for your name.');
 
 // FR-AU-01: name, e-mail, phone and password. A role is not part of the form: anything else sent is dropped.
 export const registerSchema = z.object({
@@ -134,6 +118,7 @@ export const arrivalSchema = z.object({
   fuelType: z.enum(FUEL_TYPES, { error: 'Choose the fuel type.' }),
   transmission: z.enum(TRANSMISSIONS, { error: 'Choose the transmission.' }),
   colour: z.string().trim().min(1, 'Enter the colour.').max(30),
+  ...optionalCarDetails,
   registrationNo: upperCaseText(2, 15, 'Enter the registration number, for example LEA-1234.'),
   chassisNo: upperCaseText(5, 30, 'Enter the chassis number from the car documents.'),
   description: descriptionSchema,

@@ -27,12 +27,27 @@ export async function seed(knex) {
   // Placeholder names until AK Motors gives the real ones.
   const branches = await knex('branches')
     .insert([
-      { name: 'Branch 1', city: 'Wah Cantt', address: 'Placeholder address 1' },
-      { name: 'Branch 2', city: 'Rawalpindi', address: 'Placeholder address 2' },
-      { name: 'Branch 3', city: 'Islamabad', address: 'Placeholder address 3' },
+      {
+        name: 'Branch 1',
+        city: 'Wah Cantt',
+        address: 'Placeholder address 1',
+        phone: '03000000001',
+      },
+      {
+        name: 'Branch 2',
+        city: 'Rawalpindi',
+        address: 'Placeholder address 2',
+        phone: '03000000002',
+      },
+      {
+        name: 'Branch 3',
+        city: 'Islamabad',
+        address: 'Placeholder address 3',
+        phone: '03000000003',
+      },
     ])
     .returning('id');
-  const [branch1, branch2] = branches.map((branch) => branch.id);
+  const [branch1, branch2, branch3] = branches.map((branch) => branch.id);
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, LIMITS.BCRYPT_COST);
   await knex('users').insert(
@@ -55,6 +70,24 @@ export async function seed(knex) {
         email: 'staff2@vehicle360.test',
         role: ROLE.SALES_STAFF,
         branch_id: branch2,
+      },
+      {
+        name: 'Manager Branch 2',
+        email: 'manager2@vehicle360.test',
+        role: ROLE.BRANCH_MANAGER,
+        branch_id: branch2,
+      },
+      {
+        name: 'Manager Branch 3',
+        email: 'manager3@vehicle360.test',
+        role: ROLE.BRANCH_MANAGER,
+        branch_id: branch3,
+      },
+      {
+        name: 'Staff Branch 3',
+        email: 'staff3@vehicle360.test',
+        role: ROLE.SALES_STAFF,
+        branch_id: branch3,
       },
       {
         name: 'Demo Customer',

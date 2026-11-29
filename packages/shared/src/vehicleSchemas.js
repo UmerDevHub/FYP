@@ -14,6 +14,8 @@ import {
   descriptionSchema,
   emptyToUndefined,
   mileageSchema,
+  optionalCarDetails,
+  optionalFilter,
   wholeNumber,
 } from './schemaParts.js';
 
@@ -87,6 +89,7 @@ export const vehicleEditSchema = z
       fuelType: z.enum(FUEL_TYPES, { error: 'Choose the fuel type.' }),
       transmission: z.enum(TRANSMISSIONS, { error: 'Choose the transmission.' }),
       colour: z.string().trim().min(1, 'Enter the colour.').max(30),
+      ...optionalCarDetails,
       description: descriptionSchema,
     },
     {
@@ -128,13 +131,27 @@ export const completeRepairsSchema = z.object({ confirmNoWork: z.boolean().defau
 
 // The filters of the stock list. An empty filter is the same as no filter.
 export const stockListSchema = z.object({
-  branchId: z.preprocess(
-    emptyToUndefined,
-    wholeNumber('Choose a branch from the list.', 1, Number.MAX_SAFE_INTEGER).optional(),
+  branchId: optionalFilter(
+    wholeNumber('Choose a branch from the list.', 1, Number.MAX_SAFE_INTEGER),
   ),
-  status: z.preprocess(
-    emptyToUndefined,
-    z.enum(VEHICLE_STATUSES, { error: 'Choose a status from the list.' }).optional(),
-  ),
+  status: optionalFilter(z.enum(VEHICLE_STATUSES, { error: 'Choose a status from the list.' })),
   make: z.string().trim().max(50, 'Use at most 50 characters.').optional(),
+});
+
+// ---------- S10: price change and listing photos ----------
+
+// UC-30: the manager changes the price of a listed car.
+export const priceChangeSchema = z.object({
+  newPrice: rupeesSchema('Enter the new price in rupees, above 0.'),
+  reason: z
+    .string()
+    .trim()
+    .min(5, 'Write the reason for the new price.')
+    .max(300, 'Use at most 300 characters.'),
+});
+
+// One photo of one car: /api/vehicles/12/photos/5.
+export const photoParamSchema = z.object({
+  id: z.coerce.number().int().min(1, 'This address has no valid number.'),
+  photoId: z.coerce.number().int().min(1, 'This address has no valid number.'),
 });

@@ -35,6 +35,15 @@ export function findChecklistItems() {
     .orderBy('sortOrder');
 }
 
+// The items an inspection was answered with, also when the admin has turned one off since then.
+export function findAnsweredChecklistItems(inspectionId) {
+  return db('checklistItems')
+    .join('inspectionResults', 'inspectionResults.checklistItemId', 'checklistItems.id')
+    .select(['checklistItems.id', 'checklistItems.category', 'checklistItems.name'])
+    .where('inspectionResults.inspectionId', inspectionId)
+    .orderBy('checklistItems.sortOrder');
+}
+
 export function findInspectionsOfBranch(branchId, status) {
   const query = selectInspections().where('vehicles.branchId', branchId);
   if (status) {

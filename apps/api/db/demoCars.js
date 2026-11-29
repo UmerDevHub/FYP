@@ -1,10 +1,11 @@
 // The demo cars (development only). Everything here is invented. The pictures are drawn, in
 // db/pictures: "sedan-white" means sedan-white-side.jpg, -front, -rear and -wheel.
-// branch: 1, 2 or 3. price in rupees. A car without a picture has no listing photos.
+// details: variant, body type, engine in cc. branch: 1, 2 or 3. price in rupees. A car without a picture has no listing photos.
 export const DEMO_CARS = [
   {
     branch: 1,
     car: ['Toyota', 'Corolla GLi', 2019, 62000, 'petrol', 'manual', 'Silver'],
+    details: ['GLi 1.3', 'sedan', 1299],
     plate: 'LEA-19-4521',
     status: 'ready_for_sale',
     price: 4450000,
@@ -14,6 +15,7 @@ export const DEMO_CARS = [
   {
     branch: 1,
     car: ['Suzuki', 'Cultus VXL', 2021, 38500, 'petrol', 'manual', 'White'],
+    details: ['VXL', 'hatchback', 998],
     plate: 'RIZ-21-118',
     status: 'ready_for_sale',
     price: 3050000,
@@ -23,6 +25,7 @@ export const DEMO_CARS = [
   {
     branch: 1,
     car: ['Honda', 'Civic Oriel', 2018, 81000, 'petrol', 'automatic', 'Black'],
+    details: ['Oriel 1.8', 'sedan', 1799],
     plate: 'ICT-18-907',
     status: 'ready_for_sale',
     price: 5900000,
@@ -32,6 +35,7 @@ export const DEMO_CARS = [
   {
     branch: 1,
     car: ['Kia', 'Sportage AWD', 2021, 47000, 'petrol', 'automatic', 'White'],
+    details: ['AWD', 'suv', 1999],
     plate: 'LEB-21-3390',
     status: 'ready_for_sale',
     price: 8350000,
@@ -41,6 +45,7 @@ export const DEMO_CARS = [
   {
     branch: 2,
     car: ['Suzuki', 'Alto VXR', 2022, 24000, 'petrol', 'manual', 'Red'],
+    details: ['VXR', 'hatchback', 658],
     plate: 'RIA-22-640',
     status: 'ready_for_sale',
     price: 2420000,
@@ -50,6 +55,7 @@ export const DEMO_CARS = [
   {
     branch: 2,
     car: ['Honda', 'City Aspire', 2017, 96000, 'petrol', 'automatic', 'White'],
+    details: ['Aspire', 'sedan', 1497],
     plate: 'RIM-17-2204',
     status: 'ready_for_sale',
     price: 3480000,
@@ -59,6 +65,7 @@ export const DEMO_CARS = [
   {
     branch: 2,
     car: ['Toyota', 'Fortuner Sigma', 2019, 88000, 'diesel', 'automatic', 'Black'],
+    details: ['Sigma 4', 'suv', 2755],
     plate: 'ICT-19-777',
     status: 'ready_for_sale',
     price: 14900000,
@@ -68,6 +75,7 @@ export const DEMO_CARS = [
   {
     branch: 3,
     car: ['Toyota', 'Aqua S', 2016, 104000, 'hybrid', 'automatic', 'Blue'],
+    details: ['S', 'hatchback', 1496],
     plate: 'ICT-20-515',
     status: 'ready_for_sale',
     price: 3890000,
@@ -77,6 +85,7 @@ export const DEMO_CARS = [
   {
     branch: 3,
     car: ['Hyundai', 'Elantra GLS', 2022, 31000, 'petrol', 'automatic', 'Grey'],
+    details: ['GLS 2.0', 'sedan', 1999],
     plate: 'ICT-22-861',
     status: 'ready_for_sale',
     price: 6250000,
@@ -86,6 +95,7 @@ export const DEMO_CARS = [
   {
     branch: 3,
     car: ['Honda', 'BR-V S', 2018, 72500, 'petrol', 'automatic', 'Green'],
+    details: ['i-VTEC S', 'suv', 1497],
     plate: 'RIN-18-433',
     status: 'ready_for_sale',
     price: 4780000,
@@ -95,6 +105,7 @@ export const DEMO_CARS = [
   {
     branch: 1,
     car: ['Suzuki', 'Swift GL', 2020, 55000, 'petrol', 'manual', 'White'],
+    details: ['GL', 'hatchback', 1197],
     plate: 'LEC-20-872',
     status: 'reconditioning',
     price: 3350000,
@@ -102,6 +113,7 @@ export const DEMO_CARS = [
   {
     branch: 2,
     car: ['Toyota', 'Yaris ATIV', 2021, 43000, 'petrol', 'automatic', 'Silver'],
+    details: ['ATIV 1.3', 'sedan', 1329],
     plate: 'RIB-21-1290',
     status: 'reconditioning',
     price: 4650000,
@@ -109,24 +121,28 @@ export const DEMO_CARS = [
   {
     branch: 1,
     car: ['Suzuki', 'Wagon R VXL', 2019, 67000, 'petrol', 'manual', 'Grey'],
+    details: ['VXL', 'hatchback', 998],
     plate: 'LEF-19-305',
     status: 'received',
   },
   {
     branch: 2,
     car: ['Honda', 'Vezel Z', 2015, 118000, 'hybrid', 'automatic', 'White'],
+    details: ['Z', 'suv', 1496],
     plate: 'ICT-19-246',
     status: 'received',
   },
   {
     branch: 1,
     car: ['Toyota', 'Corolla XLi', 2016, 132000, 'cng', 'manual', 'White'],
+    details: ['XLi', 'sedan', 1299],
     plate: 'LEG-16-5518',
     status: 'under_inspection',
   },
   {
     branch: 2,
     car: ['Daihatsu', 'Mira ES', 2014, 141000, 'petrol', 'automatic', 'Silver'],
+    details: ['ES', 'hatchback', 658],
     plate: 'RIC-18-060',
     status: 'rejected',
   },

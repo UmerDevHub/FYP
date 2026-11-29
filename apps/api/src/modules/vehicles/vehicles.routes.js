@@ -2,6 +2,8 @@ import { ROLE } from '@v360/shared/constants';
 import {
   arrivalSchema,
   idParamSchema,
+  photoParamSchema,
+  priceChangeSchema,
   stockListSchema,
   vehicleEditSchema,
   vehicleListSchema,
@@ -11,13 +13,10 @@ import { authenticate, requireRole } from '../../middleware/authenticate.js';
 import { uploadPhoto } from '../../middleware/uploadPhoto.js';
 import { validate } from '../../middleware/validate.js';
 import { listStock } from './stock.service.js';
-import {
-  addVehiclePhoto,
-  deleteVehicle,
-  editVehicle,
-  getVehicleForStaff,
-  getVehicleHistory,
-} from './vehicleListing.service.js';
+import { changePrice } from './price.service.js';
+import { getVehicleHistory } from './vehicleHistory.service.js';
+import { deleteVehicle, editVehicle, getVehicleForStaff } from './vehicleListing.service.js';
+import { addVehiclePhoto, chooseCoverPhoto, removeVehiclePhoto } from './vehiclePhotos.service.js';
 import { listBranchVehicles, recordArrival } from './vehicles.service.js';
 
 export const vehiclesRouter = Router();
@@ -27,6 +26,7 @@ const onlyManager = requireRole(ROLE.BRANCH_MANAGER);
 const branchStaff = requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER);
 const historyReaders = requireRole(ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER, ROLE.ADMIN);
 const readId = validate(idParamSchema, 'params');
+const readPhotoId = validate(photoParamSchema, 'params');
 
 // Paths without a number (/arrivals, /manage and /stock) come before '/:id', or the word
 // would be read as an id.
@@ -90,6 +90,42 @@ vehiclesRouter.post(
   uploadPhoto,
   async (req, res) => {
     res.status(201).json({ data: await addVehiclePhoto(req.user, req.valid.params.id, req.file) });
+  },
+);
+
+// Sales staff: remove one listing photo.
+vehiclesRouter.delete(
+  '/:id/photos/:photoId',
+  authenticate,
+  onlySalesStaff,
+  readPhotoId,
+  async (req, res) => {
+    const { id, photoId } = req.valid.params;
+    res.json({ data: await removeVehiclePhoto(req.user, id, photoId) });
+  },
+);
+
+// Sales staff: choose the cover of the public list.
+vehiclesRouter.patch(
+  '/:id/photos/:photoId/cover',
+  authenticate,
+  onlySalesStaff,
+  readPhotoId,
+  async (req, res) => {
+    const { id, photoId } = req.valid.params;
+    res.json({ data: await chooseCoverPhoto(req.user, id, photoId) });
+  },
+);
+
+// Manager of the branch: a new selling price with a reason (UC-30).
+vehiclesRouter.post(
+  '/:id/price',
+  authenticate,
+  onlyManager,
+  readId,
+  validate(priceChangeSchema),
+  async (req, res) => {
+    res.json({ data: await changePrice(req.user, req.valid.params.id, req.valid.body) });
   },
 );
 

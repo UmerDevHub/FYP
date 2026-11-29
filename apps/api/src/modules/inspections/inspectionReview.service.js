@@ -1,8 +1,8 @@
 import { ACQUISITION_TYPE, INSPECTION_STATUS, VEHICLE_STATUS } from '@v360/shared/constants';
 import { db } from '../../config/db.js';
-import { logActivity } from '../../lib/activityLog.js';
 import { changeStatus } from '../../lib/changeStatus.js';
 import { notify } from '../../lib/notify.js';
+import { savePriceChange } from '../vehicles/price.service.js';
 import { notifySellerCarListed } from '../vehicles/vehicles.service.js';
 import { insertAcquisition, insertEvent } from './inspections.repository.js';
 import { getInspection, loadInspection } from './inspections.service.js';
@@ -64,13 +64,12 @@ export async function approveInspection(manager, inspectionId, form) {
       note: 'Inspection approved',
       changes: { sellingPrice: form.sellingPrice, listedAt },
     });
-    // NFR-SC-10: a price change is kept in the activity log.
-    await logActivity(trx, {
+    await savePriceChange(trx, {
+      vehicleId: inspection.vehicleId,
+      oldPrice: null,
+      newPrice: form.sellingPrice,
+      reason: 'Price set at the approval',
       userId: manager.id,
-      action: 'selling_price_set',
-      entityType: 'vehicle',
-      entityId: inspection.vehicleId,
-      newValue: { sellingPrice: form.sellingPrice },
     });
   });
 

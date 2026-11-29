@@ -65,8 +65,11 @@ async function findMissingParts(inspection) {
   const missing = [];
   const checklist = await findChecklistItems();
   const results = await findResults(inspection.id);
-  const unanswered = checklist.length - results.length;
-  if (unanswered > 0) missing.push(`${unanswered} checklist items have no answer.`);
+  const answeredIds = results.map((result) => result.checklistItemId);
+  const unanswered = checklist.filter((item) => !answeredIds.includes(item.id));
+  if (unanswered.length > 0) {
+    missing.push(`${unanswered.length} checklist items have no answer.`);
+  }
   if (inspection.mileageKm === null) missing.push('Enter the mileage.');
   const photoCount = await countPhotos(inspection.id);
   if (photoCount < LIMITS.MIN_INSPECTION_PHOTOS) {

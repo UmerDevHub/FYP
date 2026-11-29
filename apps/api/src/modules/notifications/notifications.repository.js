@@ -14,6 +14,18 @@ export function findNotificationsOfUser(userId) {
     .orderBy([{ column: 'isRead' }, { column: 'createdAt', order: 'desc' }]);
 }
 
+export async function countUnreadOfUser(userId) {
+  const row = await db('notifications')
+    .where({ userId, isRead: false })
+    .count('id as total')
+    .first();
+  return row.total;
+}
+
+export function markAllOfUserRead(userId) {
+  return db('notifications').where({ userId, isRead: false }).update({ isRead: true });
+}
+
 // The user id is part of the WHERE: a user can never change someone else's row.
 export async function markNotificationOfUserRead(notificationId, userId) {
   const [notification] = await db('notifications')

@@ -9,6 +9,7 @@ import { notify } from '../../lib/notify.js';
 import {
   findActiveBranch,
   findBranchManagers,
+  findRequestLog,
   findSellRequestById,
   findSellRequestsOfBranch,
   findSellRequestsOfCustomer,
@@ -75,6 +76,16 @@ export async function getSellRequest(user, sellRequestId) {
   }
   assertBranchAccess(user, sellRequest.branchId);
   return sellRequest;
+}
+
+// FR-CU-12 and UC-13: one request with its timeline, from Pending to the last status.
+export async function getSellRequestWithTimeline(user, sellRequestId) {
+  const sellRequest = await getSellRequest(user, sellRequestId);
+  const timeline = [{ status: SELL_REQUEST_STATUS.PENDING, createdAt: sellRequest.createdAt }];
+  for (const row of await findRequestLog(sellRequestId)) {
+    timeline.push({ status: row.newValue.status, createdAt: row.createdAt });
+  }
+  return { ...sellRequest, timeline };
 }
 
 // FR-BM-01: the manager of the branch accepts. The seller must arrive within 7 days (A-03).

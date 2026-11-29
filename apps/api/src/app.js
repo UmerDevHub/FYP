@@ -5,13 +5,16 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { UPLOADS_DIR } from './lib/files.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { activityRouter } from './modules/activity/activity.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { inspectionsRouter } from './modules/inspections/inspections.routes.js';
 import { branchesRouter } from './modules/branches/branches.routes.js';
+import { checklistRouter } from './modules/checklist/checklist.routes.js';
 import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 import { publicCarsRouter } from './modules/public-cars/publicCars.routes.js';
 import { repairsRouter } from './modules/repairs/repairs.routes.js';
 import { sellRequestsRouter } from './modules/sell-requests/sellRequests.routes.js';
+import { usersRouter } from './modules/users/users.routes.js';
 import { vehiclesRouter } from './modules/vehicles/vehicles.routes.js';
 
 export function createApp() {
@@ -38,6 +41,9 @@ export function createApp() {
   app.use('/api/vehicles', vehiclesRouter);
   app.use('/api/vehicles', publicCarsRouter);
   app.use('/api/inspections', inspectionsRouter);
+  app.use('/api/users', usersRouter);
+  app.use('/api/checklist-items', checklistRouter);
+  app.use('/api/activity-logs', activityRouter);
   // Photos have long random names, so the address of one cannot be guessed (NFR-SC-07).
   app.use('/api/uploads', express.static(UPLOADS_DIR));
 

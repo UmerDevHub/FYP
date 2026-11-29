@@ -49,6 +49,22 @@ async function insertSellRequests(trx, customer, manager, branch) {
   });
 }
 
+// The timeline of a request is read from the activity log.
+async function insertRequestLog(trx, manager) {
+  const requests = await trx('sell_requests').whereNotNull('decided_at');
+  for (const request of requests) {
+    await trx('activity_logs').insert({
+      user_id: manager.id,
+      action: 'status_change',
+      entity_type: 'sellRequest',
+      entity_id: request.id,
+      old_value: JSON.stringify({ status: 'pending' }),
+      new_value: JSON.stringify({ status: request.status }),
+      created_at: request.decided_at,
+    });
+  }
+}
+
 async function insertRepairCosts(trx, manager) {
   const vehicle = await trx('vehicles').where({ registration_no: 'LEC-20-872' }).first();
   const shared = { vehicle_id: vehicle.id, recorded_by: manager.id };
@@ -125,6 +141,7 @@ export async function seed(knex) {
     const branch = await trx('branches').orderBy('id').first();
 
     await insertSellRequests(trx, customer, manager, branch);
+    await insertRequestLog(trx, manager);
     await insertRepairCosts(trx, manager);
     await insertReturnedInspection(trx, staff, manager);
   });

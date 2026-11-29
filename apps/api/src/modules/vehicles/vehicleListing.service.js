@@ -3,19 +3,15 @@ import { ApiError } from '../../lib/ApiError.js';
 import { logActivity } from '../../lib/activityLog.js';
 import { assertBranchAccess } from '../../lib/assertBranchAccess.js';
 import { addVehicleHistory } from '../../lib/changeStatus.js';
-import { deletePhoto, savePhoto } from '../../lib/files.js';
 import {
-  countVehiclePhotos,
   findVehicleById,
-  findVehicleHistory,
   findVehiclePhotos,
-  insertVehiclePhoto,
   softDeleteVehicle,
   updateVehicleDetails,
 } from './vehicles.repository.js';
 
 // Loads a car that is not deleted and checks the branch (FR-AU-07). An admin passes.
-async function loadVehicle(user, vehicleId) {
+export async function loadVehicle(user, vehicleId) {
   const vehicle = await findVehicleById(vehicleId);
   if (!vehicle) throw new ApiError(404, 'This car does not exist.');
   assertBranchAccess(user, vehicle.branchId);
@@ -43,25 +39,6 @@ export async function editVehicle(staff, vehicleId, changes) {
   return getVehicleForStaff(staff, vehicleId);
 }
 
-// FR-SS-03: a listing photo. The first photo of a car is its cover in the public list (S7).
-export async function addVehiclePhoto(staff, vehicleId, file) {
-  await loadVehicle(staff, vehicleId);
-  const photoCount = await countVehiclePhotos(vehicleId);
-  const fileName = await savePhoto(file.buffer);
-  try {
-    await insertVehiclePhoto({
-      vehicleId,
-      filePath: fileName,
-      sortOrder: photoCount,
-      isCover: photoCount === 0,
-    });
-  } catch (error) {
-    await deletePhoto(fileName);
-    throw error;
-  }
-  return getVehicleForStaff(staff, vehicleId);
-}
-
 // FR-SS-04: a soft delete with a row in the vehicle history. The car leaves every list.
 export async function deleteVehicle(staff, vehicleId) {
   const vehicle = await loadVehicle(staff, vehicleId);
@@ -81,10 +58,4 @@ export async function deleteVehicle(staff, vehicleId) {
       entityId: vehicleId,
     });
   });
-}
-
-// FR-AC-03 and UC-19: every status change of the car, with who and when.
-export async function getVehicleHistory(user, vehicleId) {
-  await loadVehicle(user, vehicleId);
-  return findVehicleHistory(vehicleId);
 }

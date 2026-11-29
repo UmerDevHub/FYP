@@ -10,10 +10,7 @@ function createRateLimit(requests, minutes) {
     legacyHeaders: false,
     handler: (req, res, next) => {
       next(
-        new ApiError(
-          429,
-          `Too many attempts from this address. Try again in ${minutes} minutes.`,
-        ),
+        new ApiError(429, `Too many attempts from this address. Try again in ${minutes} minutes.`),
       );
     },
   });

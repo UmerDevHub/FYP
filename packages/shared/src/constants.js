@@ -7,6 +7,8 @@ export const ROLE = {
   BRANCH_MANAGER: 'branch_manager',
   ADMIN: 'admin',
 };
+// FR-AD-02: these roles belong to one branch.
+export const BRANCH_ROLES = [ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER];
 export const ROLES = Object.values(ROLE);
 
 // A-03 and Table 5.6. Use SELL_REQUEST_STATUS.PENDING in code.
@@ -62,6 +64,8 @@ export const ACQUISITION_TYPES = Object.values(ACQUISITION_TYPE);
 // Assumption: the SRDS does not list fuel or transmission types.
 export const FUEL_TYPES = ['petrol', 'diesel', 'hybrid', 'electric', 'cng'];
 export const TRANSMISSIONS = ['manual', 'automatic'];
+// FR-CU-02 asks for a body type filter but lists no types (Assumption).
+export const BODY_TYPES = ['hatchback', 'sedan', 'suv', 'van', 'pickup'];
 
 // FR-CU-03: how a buyer sorts the public car list.
 export const CAR_SORT = {

@@ -7,6 +7,7 @@ const LIST_COLUMNS = [
   'vehicles.id',
   'vehicles.make',
   'vehicles.model',
+  'vehicles.variant',
   'vehicles.year',
   'vehicles.mileageKm',
   'vehicles.fuelType',
@@ -34,6 +35,13 @@ function selectListedCars() {
 
 // FR-CU-02: every chosen filter makes the list shorter.
 function addFilters(query, filters) {
+  if (filters.keyword) {
+    // "toyota corolla" matches, because the words of the car are read as one text.
+    query.whereRaw(
+      "concat_ws(' ', vehicles.make, vehicles.model, vehicles.variant, vehicles.description) ILIKE ?",
+      [`%${filters.keyword}%`],
+    );
+  }
   if (filters.make) query.whereILike('vehicles.make', `%${filters.make}%`);
   if (filters.model) query.whereILike('vehicles.model', `%${filters.model}%`);
   if (filters.yearFrom) query.where('vehicles.year', '>=', filters.yearFrom);
@@ -41,6 +49,16 @@ function addFilters(query, filters) {
   if (filters.minPrice) query.where('vehicles.sellingPrice', '>=', filters.minPrice);
   if (filters.maxPrice) query.where('vehicles.sellingPrice', '<=', filters.maxPrice);
   if (filters.fuel) query.where('vehicles.fuelType', filters.fuel);
+  if (filters.variant) query.whereILike('vehicles.variant', `%${filters.variant}%`);
+  if (filters.transmission) query.where('vehicles.transmission', filters.transmission);
+  if (filters.bodyType) query.where('vehicles.bodyType', filters.bodyType);
+  if (filters.minMileage) query.where('vehicles.mileageKm', '>=', filters.minMileage);
+  if (filters.maxMileage) query.where('vehicles.mileageKm', '<=', filters.maxMileage);
+  if (filters.minEngine) query.where('vehicles.engineCc', '>=', filters.minEngine);
+  if (filters.maxEngine) query.where('vehicles.engineCc', '<=', filters.maxEngine);
+  if (filters.colour) query.whereILike('vehicles.colour', `%${filters.colour}%`);
+  if (filters.city) query.where('branches.city', filters.city);
+  if (filters.branchId) query.where('vehicles.branchId', filters.branchId);
   return query;
 }
 
@@ -66,7 +84,13 @@ export function findListedCars(filters) {
 export function findListedCar(vehicleId) {
   return selectListedCars()
     .where('vehicles.id', vehicleId)
-    .select([...LIST_COLUMNS, 'vehicles.colour', 'vehicles.description'])
+    .select([
+      ...LIST_COLUMNS,
+      'vehicles.colour',
+      'vehicles.bodyType',
+      'vehicles.engineCc',
+      'vehicles.description',
+    ])
     .first();
 }
 

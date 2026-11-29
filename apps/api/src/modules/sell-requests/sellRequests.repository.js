@@ -58,6 +58,14 @@ export function findAcceptedSellRequests() {
   return selectSellRequests().where('sellRequests.status', SELL_REQUEST_STATUS.ACCEPTED);
 }
 
+// The status changes of one request. No name leaves here: the customer sees what and when.
+export function findRequestLog(sellRequestId) {
+  return db('activityLogs')
+    .select(['id', 'newValue', 'createdAt'])
+    .where({ entityType: 'sellRequest', entityId: sellRequestId, action: 'status_change' })
+    .orderBy('id');
+}
+
 export function findActiveBranch(branchId) {
   return db('branches').select(['id', 'name']).where({ id: branchId, isActive: true }).first();
 }

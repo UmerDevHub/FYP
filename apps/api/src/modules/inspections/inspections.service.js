@@ -5,6 +5,7 @@ import { assertBranchAccess } from '../../lib/assertBranchAccess.js';
 import { changeStatus } from '../../lib/changeStatus.js';
 import { findVehicleById } from '../vehicles/vehicles.repository.js';
 import {
+  findAnsweredChecklistItems,
   findChecklistItems,
   findEvents,
   findInspectionById,
@@ -28,12 +29,22 @@ export async function loadInspection(user, inspectionId) {
   return inspection;
 }
 
+// FR-IN-11: an inspection that can still change shows the checklist of today. A finished one keeps
+// the items it was answered with.
+function findChecklistOf(inspection) {
+  const isOpen =
+    inspection.status === INSPECTION_STATUS.DRAFT ||
+    inspection.status === INSPECTION_STATUS.RETURNED;
+  if (isOpen) return findChecklistItems();
+  return findAnsweredChecklistItems(inspection.id);
+}
+
 // Everything the inspection form and the manager's review need.
 export async function getInspection(user, inspectionId) {
   const inspection = await loadInspection(user, inspectionId);
   return {
     ...inspection,
-    checklist: await findChecklistItems(),
+    checklist: await findChecklistOf(inspection),
     results: await findResults(inspectionId),
     photos: await findPhotos(inspectionId),
     events: await findEvents(inspectionId),
