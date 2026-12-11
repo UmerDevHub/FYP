@@ -1,11 +1,10 @@
 import { Building2, CarFront, ClipboardCheck, Handshake, MapPin } from 'lucide-react';
 import branchShowroom2 from '../../assets/branch-showroom-2.jpg';
 import branchShowroom3 from '../../assets/branch-showroom-3.jpg';
+import sellCar from '../../assets/hero-crown.webp';
 import { Link } from 'react-router';
 import ScrollReveal from '../../components/ScrollReveal.jsx';
 import { useBranches } from '../sell/sellHooks.js';
-
-const SELL_STEP_ICONS = [CarFront, ClipboardCheck, Handshake];
 
 const BRANCH_PHOTOS = [
   { src: branchShowroom3, pos: 'object-center' },
@@ -13,49 +12,68 @@ const BRANCH_PHOTOS = [
   { src: branchShowroom3, pos: 'object-[15%_50%]' },
 ];
 
-// Selling really is a sequence, so the steps sit inside a clean tinted banner.
-export function SellSteps() {
-  const steps = [
-    'Tell us about the car and the price you expect.',
-    'If we accept, bring it to the branch.',
-    'We inspect it. If the manager approves it, we list it for sale.',
-  ];
+const SELL_STEPS = [
+  {
+    Icon: CarFront,
+    title: 'Tell us about your car',
+    text: 'Send the make, model, mileage and the price you expect.',
+  },
+  {
+    Icon: ClipboardCheck,
+    title: 'Bring it to the branch',
+    text: 'If we accept your request, drive it to the branch you chose.',
+  },
+  {
+    Icon: Handshake,
+    title: 'We inspect and list it',
+    text: 'After the manager approves it, your car goes on sale.',
+  },
+];
 
+export function SellSteps() {
   return (
-    <section className="py-6 sm:py-8">
+    <section className="py-10 sm:py-14">
       <div className="mx-auto max-w-page px-4 sm:px-8 lg:px-12">
         <ScrollReveal>
-          <div className="rounded-2xl border border-line/80 bg-[#f1efec] p-6 sm:p-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-0">
-                <h2 className="font-heading text-[22px] leading-tight font-bold text-petrol sm:text-[24px]">
-                  Sell your car to us
-                </h2>
-                <p className="mt-1 text-[14px] text-muted">Three steps from request to listing.</p>
-              </div>
+          <div className="grid overflow-hidden rounded-3xl border border-[#f6dfca] bg-white lg:grid-cols-[1fr_1.05fr]">
+            <div className="flex flex-col items-start bg-linear-to-br from-[#fff1e3] to-[#ffd9b5] p-6 sm:p-10">
+              <h2 className="text-[28px] leading-tight font-extrabold tracking-tight text-balance text-petrol sm:text-[36px]">
+                Sell your car to us
+              </h2>
+              <p className="mt-2 max-w-[38ch] text-ink">
+                It takes about two minutes, and there is nothing to pay to send a request.
+              </p>
               <Link
                 to="/sell"
-                className="inline-flex min-h-target w-full items-center justify-center rounded-lg bg-plate px-5 font-heading text-[14px] font-bold text-ink shadow-2xs transition-[filter,scale] hover:brightness-95 active:scale-[0.99] sm:w-auto"
+                className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-plate px-8 font-heading text-[15px] font-bold text-white transition-[filter] hover:brightness-95 sm:w-auto"
               >
                 Sell your car
               </Link>
+              <img
+                src={sellCar}
+                alt=""
+                loading="lazy"
+                className="mx-auto mt-6 w-full max-w-[420px] drop-shadow-[0_18px_14px_rgb(0_0_0_/_0.18)] lg:mt-auto lg:pt-6"
+              />
             </div>
 
-            <ol className="mt-6 grid gap-5 sm:grid-cols-3">
-              {steps.map((step, place) => {
-                const StepIcon = SELL_STEP_ICONS[place];
-                return (
-                  <li key={step} className="flex items-start gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-petrol">
-                      <StepIcon aria-hidden="true" className="size-[18px]" />
-                    </span>
-                    <p className="pt-1.5 text-[14.5px] leading-snug text-ink">
-                      <span className="font-semibold text-petrol">{place + 1}. </span>
-                      {step}
-                    </p>
-                  </li>
-                );
-              })}
+            <ol className="flex flex-col justify-center gap-4 p-5 sm:p-10">
+              {SELL_STEPS.map(({ Icon, title, text }, index) => (
+                <li
+                  key={title}
+                  className="flex items-start gap-4 rounded-2xl border border-[#f6dfca] bg-[#fffaf5] p-4 sm:p-5"
+                >
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-plate text-white">
+                    <Icon aria-hidden="true" className="size-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-[17px] font-bold text-petrol">
+                      {index + 1}. {title}
+                    </h3>
+                    <p className="mt-1 text-[14.5px] leading-snug text-muted">{text}</p>
+                  </div>
+                </li>
+              ))}
             </ol>
           </div>
         </ScrollReveal>
