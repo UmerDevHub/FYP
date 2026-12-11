@@ -1,5 +1,8 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
+import { addDemoPhotos } from './lib/demoPhotos.js';
+
+await addDemoPhotos();
 
 const app = createApp();
 

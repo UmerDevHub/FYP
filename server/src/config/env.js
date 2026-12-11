@@ -2,9 +2,13 @@ const requiredVars = [
   'PORT',
   'WEB_ORIGIN',
   'DATABASE_URL',
-  'TEST_DATABASE_URL',
   'JWT_ACCESS_SECRET',
 ];
+
+// The test database is only needed on a developer's laptop
+if (process.env.NODE_ENV !== 'production') {
+  requiredVars.push('TEST_DATABASE_URL');
+}
 
 const missingVars = [];
 for (const name of requiredVars) {

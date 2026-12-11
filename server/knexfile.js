@@ -11,4 +11,5 @@ const shared = {
 export default {
   development: { ...shared, connection: env.databaseUrl },
   test: { ...shared, connection: env.testDatabaseUrl },
+  production: { ...shared, connection: env.databaseUrl },
 };

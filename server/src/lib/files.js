@@ -3,8 +3,11 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ApiError } from './ApiError.js';
 
-export const UPLOADS_DIR = path.resolve(import.meta.dirname, '../../../uploads');
-const DOCUMENTS_DIR = path.resolve(import.meta.dirname, '../../../documents');
+// On a host, DATA_DIR points at a disk that survives a new deploy. On a laptop it is the project folder.
+const DATA_DIR = process.env.DATA_DIR || path.resolve(import.meta.dirname, '../../..');
+
+export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const DOCUMENTS_DIR = path.join(DATA_DIR, 'documents');
 
 // Check the file's magic bytes so fake file extensions cannot pass
 function findImageType(buffer) {
