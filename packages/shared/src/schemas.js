@@ -1,6 +1,7 @@
 // Zod schemas for request bodies, query strings and forms, shared by the server and the screens.
 import { z } from 'zod';
 import {
+  ACQUISITION_TYPES,
   FUEL_TYPES,
   INSPECTION_RESULTS,
   INSPECTION_STATUSES,
@@ -20,11 +21,18 @@ import {
   nameSchema,
   optionalCarDetails,
   phoneSchema,
+  upperCaseText,
   wholeNumber,
 } from './schemaParts.js';
+import {
+  commissionPercentField,
+  purchasePriceField,
+  withAcquisitionTermRules,
+} from './vehicleSchemas.js';
 
 export { emailSchema, nameSchema, pagingSchema, phoneSchema } from './schemaParts.js';
 export * from './adminSchemas.js';
+export * from './appointmentSchemas.js';
 export * from './publicSchemas.js';
 export * from './vehicleSchemas.js';
 
@@ -102,12 +110,6 @@ export const sellRequestListSchema = z.object({
   status: z.enum(SELL_REQUEST_STATUSES, { error: 'Choose a status from the list.' }).optional(),
 });
 
-// Registration and chassis numbers are saved in one form (upper case, no spaces at the ends),
-// so "lea-123" and "LEA-123" count as the same car (a common mistake in the book).
-function upperCaseText(min, max, message) {
-  return z.string().trim().toUpperCase().min(min, message).max(max, message);
-}
-
 // FR-SS-01: the arrival of a car, from an accepted sell request or as a walk-in (no request).
 export const arrivalSchema = z.object({
   sellRequestId: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).optional()),
@@ -124,12 +126,40 @@ export const arrivalSchema = z.object({
   description: descriptionSchema,
 });
 
+// FR-SS-01: a car that was in the showroom before the system. It has an arrival date and its
+// acquisition terms, and it skips the inspection. It never comes from a sell request.
+export const existingStockSchema = withAcquisitionTermRules(
+  arrivalSchema.omit({ sellRequestId: true }).extend({
+    arrivedOn: z.iso
+      .date('Choose the date the car arrived.')
+      .refine(
+        (date) => new Date(`${date}T00:00:00`) <= new Date(),
+        'The date cannot be in the future.',
+      ),
+    acquisitionType: z.enum(ACQUISITION_TYPES, { error: 'Choose purchase or consignment.' }),
+    purchasePrice: purchasePriceField,
+    commissionPercent: commissionPercentField,
+  }),
+);
+
 // ---------- S4: inspections ----------
 
-// POST /api/inspections: start the inspection of a received car.
-export const startInspectionSchema = z.object({
-  vehicleId: wholeNumber('Choose a car.', 1, Number.MAX_SAFE_INTEGER),
-});
+// POST /api/inspections: start the inspection of a received car, or of the own car of a customer
+// who booked it (FR-INS-01). Exactly one of the two.
+export const startInspectionSchema = z
+  .object({
+    vehicleId: z.preprocess(
+      emptyToUndefined,
+      wholeNumber('Choose a car.', 1, Number.MAX_SAFE_INTEGER).optional(),
+    ),
+    appointmentId: z.preprocess(
+      emptyToUndefined,
+      wholeNumber('Choose a booking.', 1, Number.MAX_SAFE_INTEGER).optional(),
+    ),
+  })
+  .refine((form) => (form.vehicleId === undefined) !== (form.appointmentId === undefined), {
+    message: 'Choose a car or a booking.',
+  });
 
 // ?status=submitted on the inspection queue. No status means every status.
 export const inspectionListSchema = z.object({

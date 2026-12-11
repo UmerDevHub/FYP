@@ -11,11 +11,11 @@ export default [
     },
   },
   {
-    files: ['apps/api/**/*.js', 'packages/shared/**/*.js', '*.js'],
+    files: ['server/**/*.js', 'packages/shared/**/*.js', '*.js'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['apps/web/**/*.{js,jsx}'],
+    files: ['client/**/*.{js,jsx}'],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },

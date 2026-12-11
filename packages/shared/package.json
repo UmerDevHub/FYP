@@ -8,12 +8,7 @@
     "./constants": "./src/constants.js",
     "./schemas": "./src/schemas.js"
   },
-  "scripts": {
-    "test": "vitest run"
-  },
-  "devDependencies": {
-    "vitest": "^5.1.2"
-  },
+  "scripts": {},
   "dependencies": {
     "zod": "^4.6.7"
   }

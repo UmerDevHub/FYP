@@ -30,44 +30,60 @@ function hasForm(payload) {
   return payload.value !== null && typeof payload.value === 'object';
 }
 
+export const purchasePriceField = z.preprocess(
+  emptyToUndefined,
+  rupeesSchema('Enter the purchase price in rupees.').optional(),
+);
+
+export const commissionPercentField = z.preprocess(
+  emptyToUndefined,
+  z.coerce
+    .number({ error: 'Enter the commission, for example 5.' })
+    .min(0.01, 'Enter a commission above 0.')
+    .max(100, 'Enter a commission of at most 100.')
+    .optional(),
+);
+
+// A purchase needs the purchase price; a consignment needs the commission percentage.
+export function withAcquisitionTermRules(schema) {
+  return schema
+    .refine(
+      (form) =>
+        form.acquisitionType !== ACQUISITION_TYPE.PURCHASE || form.purchasePrice !== undefined,
+      {
+        path: ['purchasePrice'],
+        when: hasForm,
+        message: 'Enter the purchase price in rupees.',
+      },
+    )
+    .refine(
+      (form) =>
+        form.acquisitionType !== ACQUISITION_TYPE.CONSIGNMENT ||
+        form.commissionPercent !== undefined,
+      {
+        path: ['commissionPercent'],
+        when: hasForm,
+        message: 'Enter the commission, for example 5.',
+      },
+    );
+}
+
 // FR-BM-02, FR-BM-03 and A-20: the manager approves with the acquisition terms, the selling price,
 // and whether the car needs repairs first.
-export const approveInspectionSchema = z
-  .object({
+export const approveInspectionSchema = withAcquisitionTermRules(
+  z.object({
     acquisitionType: z.enum(ACQUISITION_TYPES, { error: 'Choose purchase or consignment.' }),
-    purchasePrice: z.preprocess(
-      emptyToUndefined,
-      rupeesSchema('Enter the purchase price in rupees.').optional(),
-    ),
-    commissionPercent: z.preprocess(
-      emptyToUndefined,
-      z.coerce
-        .number({ error: 'Enter the commission, for example 5.' })
-        .min(0.01, 'Enter a commission above 0.')
-        .max(100, 'Enter a commission of at most 100.')
-        .optional(),
-    ),
+    purchasePrice: purchasePriceField,
+    commissionPercent: commissionPercentField,
     sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),
     needsRepairs: z.boolean().default(false),
-  })
-  .refine(
-    (form) =>
-      form.acquisitionType !== ACQUISITION_TYPE.PURCHASE || form.purchasePrice !== undefined,
-    {
-      path: ['purchasePrice'],
-      when: hasForm,
-      message: 'Enter the purchase price in rupees.',
-    },
-  )
-  .refine(
-    (form) =>
-      form.acquisitionType !== ACQUISITION_TYPE.CONSIGNMENT || form.commissionPercent !== undefined,
-    {
-      path: ['commissionPercent'],
-      when: hasForm,
-      message: 'Enter the commission, for example 5.',
-    },
-  );
+  }),
+);
+
+// FR-SS-01 and UC-26: the manager confirms existing stock and sets its price.
+export const confirmExistingStockSchema = z.object({
+  sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),
+});
 
 // FR-BM-02: returning needs remarks; rejecting needs a reason. Both are kept (FR-IN-08).
 export const decisionRemarksSchema = z.object({

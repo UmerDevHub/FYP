@@ -16,7 +16,6 @@ export const SELL_REQUEST_STATUS = {
   PENDING: 'pending',
   ACCEPTED: 'accepted',
   REJECTED: 'rejected',
-  EXPIRED: 'expired',
   COMPLETED: 'completed',
 };
 export const SELL_REQUEST_STATUSES = Object.values(SELL_REQUEST_STATUS);
@@ -80,9 +79,27 @@ export const CAR_SORT = {
 };
 export const CAR_SORTS = Object.values(CAR_SORT);
 
+// UC-11, UC-12 and section 5.5.5: the two kinds of appointment and the states of an appointment.
+export const APPOINTMENT_TYPE = {
+  TEST_DRIVE: 'test_drive',
+  INSPECTION: 'inspection',
+};
+export const APPOINTMENT_TYPES = Object.values(APPOINTMENT_TYPE);
+
+export const APPOINTMENT_STATUS = {
+  REQUESTED: 'requested',
+  CONFIRMED: 'confirmed',
+  CANCELLED: 'cancelled',
+  COMPLETED: 'completed',
+};
+export const APPOINTMENT_STATUSES = Object.values(APPOINTMENT_STATUS);
+
+// Assumption: the SRDS lets the Admin set the slot length (FR-ADM-04), which is not built yet.
+// Until then a slot is one hour and the day has seven slots. Times are Pakistan time.
+export const APPOINTMENT_SLOTS = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
+
 export const LIMITS = {
-  // A-03: an accepted sell request expires if the seller does not arrive within 7 days.
-  SELL_REQUEST_EXPIRY_DAYS: 7,
+  APPOINTMENT_SLOT_MINUTES: 60,
   // A-06: at least 4 inspection photos are needed to submit an inspection.
   MIN_INSPECTION_PHOTOS: 4,
   // A-18: a user is locked for a short time after five failed logins.

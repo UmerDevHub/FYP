@@ -89,3 +89,9 @@ export const optionalCarDetails = {
   bodyType: z.preprocess(emptyToNull, bodyTypeSchema.nullish()),
   engineCc: z.preprocess(emptyToNull, engineSchema.nullish()),
 };
+
+// Registration and chassis numbers are saved in one form (upper case, no spaces at the ends),
+// so "lea-123" and "LEA-123" count as the same car (a common mistake in the book).
+export function upperCaseText(min, max, message) {
+  return z.string().trim().toUpperCase().min(min, message).max(max, message);
+}
