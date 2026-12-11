@@ -8,7 +8,7 @@ import { Spinner } from '../../components/ui.jsx';
 import { getStartPage, showServerFieldErrors, useLogIn } from './authHooks.js';
 import { AuthField } from './AuthShell.jsx';
 
-// Demo logins from the seed data. Shown only in development, never in a production build.
+// Demo logins from the seed data. They are on the live site too, so the project can be shown.
 const DEMO_PASSWORD = 'Vehicle360demo';
 const DEMO_LOGINS = [
   { label: 'Admin', email: 'admin@vehicle360.test' },
@@ -134,27 +134,25 @@ export default function LoginForm({ onDone }) {
         </button>
       </form>
 
-      {import.meta.env.DEV && (
-        <div className="mt-5 border-t border-line pt-4">
-          <p className="text-[12px] font-semibold text-muted">Demo accounts</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {DEMO_LOGINS.map((demo) => (
-              <button
-                key={demo.email}
-                type="button"
-                title={demo.email}
-                onClick={() => {
-                  setValue('email', demo.email, { shouldValidate: true });
-                  setValue('password', DEMO_PASSWORD, { shouldValidate: true });
-                }}
-                className="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-[12.5px] font-semibold text-petrol transition-colors hover:bg-petrol-tint"
-              >
-                {demo.label}
-              </button>
-            ))}
-          </div>
+      <div className="mt-5 border-t border-line pt-4">
+        <p className="text-[12px] font-semibold text-muted">Demo accounts</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {DEMO_LOGINS.map((demo) => (
+            <button
+              key={demo.email}
+              type="button"
+              title={demo.email}
+              onClick={() => {
+                setValue('email', demo.email, { shouldValidate: true });
+                setValue('password', DEMO_PASSWORD, { shouldValidate: true });
+              }}
+              className="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-[12.5px] font-semibold text-petrol transition-colors hover:bg-petrol-tint"
+            >
+              {demo.label}
+            </button>
+          ))}
         </div>
-      )}
+      </div>
     </>
   );
 }
