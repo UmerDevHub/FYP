@@ -1,5 +1,5 @@
 import { ArrowRight, Pause, Play, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import civic from '../../assets/hero-civic.webp';
 import crown from '../../assets/hero-crown.webp';
@@ -8,6 +8,9 @@ import { useCars } from './publicHooks.js';
 
 // How long one slide stays.
 const SLIDE_MS = 6000;
+
+// A finger must move this far sideways to change the slide.
+const SWIPE_PX = 40;
 
 // The two headlines read as one sentence: find the car you love, then buy it with trust.
 // Keep them about the same length. To add a car, cut its picture out and add an entry here.
@@ -39,17 +42,22 @@ function Numbers() {
   const total = useCars({ page: 1, limit: 1 }).data?.meta.total;
   const branches = useBranches().data?.length;
   const numbers = [
-    { value: total, label: 'Cars for sale' },
-    { value: 24, label: 'Point inspection' },
-    { value: branches, label: 'Branches' },
+    { value: total, label: 'cars for sale' },
+    { value: 24, label: 'point inspection' },
+    { value: branches, label: 'branches' },
   ];
 
   return (
-    <dl className="mt-10 flex divide-x divide-petrol/15">
+    <dl className="order-3 mt-6 flex justify-between divide-x sm:justify-start lg:mt-8 divide-petrol/20">
       {numbers.map(({ value, label }) => (
-        <div key={label} className="flex flex-col-reverse px-5 first:pl-0 last:pr-0 sm:px-9">
-          <dt className="text-[13px] text-muted sm:text-[14px]">{label}</dt>
-          <dd className="font-heading text-[28px] font-extrabold text-petrol sm:text-[34px]">
+        <div
+          key={label}
+          className="flex flex-col-reverse pr-4 pl-4 first:pl-0 last:pr-0 sm:pr-9 sm:pl-7"
+        >
+          <dt className="text-[13px] leading-snug whitespace-nowrap text-muted sm:text-[14px]">
+            {label}
+          </dt>
+          <dd className="text-[23px] leading-[1.15] font-bold text-petrol sm:text-[26px]">
             {value ?? '–'}
           </dd>
         </div>
@@ -68,6 +76,13 @@ export default function HeroSlides() {
     if (index !== current) setSlide({ current: index, previous: current });
   }
 
+  const touchX = useRef(0);
+  function endSwipe(event) {
+    const moved = event.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(moved) < SWIPE_PX) return;
+    show((current + (moved < 0 ? 1 : -1) + SLIDES.length) % SLIDES.length);
+  }
+
   useEffect(() => {
     if (!isPlaying) return undefined;
     const timer = setTimeout(
@@ -78,11 +93,16 @@ export default function HeroSlides() {
   }, [current, isPlaying]);
 
   return (
-    <div className="hero-motion grid items-center gap-6 lg:min-h-[600px] lg:grid-cols-[5fr_6fr] lg:gap-0">
-      <div className="relative z-10">
+    // Fills the first screen below the 72px header, so the search box starts after a scroll. On a
+    // phone the car comes between the text and the buttons: "contents" lets them share one column.
+    <div className="hero-motion relative isolate flex min-h-[calc(100svh-96px)] flex-col justify-center lg:min-h-[max(min(37.5vw,540px),calc(100svh-72px))] lg:flex-row lg:items-center lg:justify-start">
+      <div className="contents lg:relative lg:z-10 lg:block lg:w-[40%] lg:py-6">
         <h1 className="sr-only">AK Motors: inspected used cars</h1>
-        <p className="mb-6 inline-flex items-center gap-2.5 rounded-lg bg-[#fde4d1] px-4 py-2.5 text-[14px] font-semibold text-petrol sm:text-[15px]">
-          <ShieldCheck aria-hidden="true" className="size-5 fill-plate text-white" />
+        <p className="mb-5 inline-flex items-center self-start gap-3 rounded-xl bg-[#fbe2cb] py-2 pr-5 pl-4 text-[14px] font-semibold text-petrol sm:text-[15px]">
+          <ShieldCheck
+            aria-hidden="true"
+            className="size-5 fill-plate text-plate [&>path:last-child]:fill-none [&>path:last-child]:stroke-white"
+          />
           24-point inspected used cars
         </p>
         {/* All texts share one cell, so nothing below moves when they change. */}
@@ -93,32 +113,32 @@ export default function HeroSlides() {
               aria-hidden={index !== current}
               className={`slide-text col-start-1 row-start-1 ${stateOf(index, current, previous)}`}
             >
-              <p className="font-heading text-[42px] leading-[1.08] font-extrabold tracking-[-0.03em] text-petrol sm:text-[64px] xl:text-[72px]">
+              <p className="font-heading text-[min(11vw,62px)] leading-[0.99] font-extrabold tracking-[-0.03em] whitespace-nowrap text-petrol lg:text-[min(5vw,72px)]">
                 {item.lines.map((line) => (
-                  // The line slides up from behind this box.
-                  <span key={line} className="block overflow-hidden pb-1">
+                  // The line slides up from behind this box. The extra room below is for "y".
+                  <span key={line} className="-mb-[0.2em] block overflow-hidden pb-[0.2em]">
                     <span className="slide-line block">{line}</span>
                   </span>
                 ))}
               </p>
-              <p className="slide-sub mt-5 max-w-[440px] text-[18px] leading-relaxed text-muted sm:text-[21px]">
+              <p className="slide-sub mt-6 max-w-[18.5em] text-[17px] leading-[1.25] text-muted sm:text-[20px] lg:text-[clamp(17px,1.4vw,20px)]">
                 {item.text}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="order-2 grid grid-cols-2 gap-3 sm:flex sm:gap-[18px] lg:mt-7">
           <Link
             to="/cars"
-            className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-plate px-8 text-[16px] font-bold text-white transition-[filter] hover:brightness-95"
+            className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap sm:gap-3.5 rounded-[10px] bg-plate px-4 sm:px-6 text-[15px] font-semibold text-white transition-[filter] hover:brightness-95"
           >
             Browse cars
             <ArrowRight aria-hidden="true" className="size-5" />
           </Link>
           <Link
             to="/sell"
-            className="inline-flex min-h-14 items-center rounded-lg border border-plate bg-white px-8 text-[16px] font-bold text-petrol transition-colors hover:bg-plate hover:text-white"
+            className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-[10px] border border-plate bg-white px-4 sm:px-6 text-[15px] font-semibold text-petrol transition-colors hover:bg-plate hover:text-white"
           >
             Sell your car
           </Link>
@@ -127,31 +147,53 @@ export default function HeroSlides() {
         <Numbers />
       </div>
 
-      <div className="relative flex min-h-[260px] flex-col justify-center sm:min-h-[380px] mt-10 lg:mt-0 lg:min-h-[600px] xl:-mr-14">
-        {/* The orange circle gives both a black and a white car something to stand out from. The
-            two shadows are the soft rings around it. */}
+      {/* The size of this box is the size of the car picture. The rings, the circle and the dots
+          are placed in percent of it, so the whole drawing scales as one. */}
+      <div
+        onTouchStart={(event) => {
+          touchX.current = event.touches[0].clientX;
+        }}
+        onTouchEnd={endSwipe}
+        className="relative -z-10 order-1 mx-auto mt-[9vw] mb-[17vw] w-full touch-pan-y sm:w-[85%] lg:absolute lg:z-0 lg:top-1/2 lg:right-0 lg:m-0 lg:w-[54%] lg:-translate-y-1/2"
+      >
         <div
           aria-hidden="true"
-          className="hero-circle absolute top-1/2 left-1/2 aspect-square w-[82%] max-w-[540px] -translate-x-[45%] -translate-y-[49%] rounded-full bg-linear-to-b from-[#f9700f] to-[#ffa759] shadow-[0_0_0_20px_rgb(249_112_15_/_0.13),0_0_0_40px_rgb(249_112_15_/_0.06)] sm:shadow-[0_0_0_44px_rgb(249_112_15_/_0.13),0_0_0_92px_rgb(249_112_15_/_0.06)]"
+          className="absolute top-[39%] left-[56.6%] aspect-square w-[95%] -translate-1/2 rounded-full bg-linear-110 from-[#fd7f1f]/9 from-30% to-[#fd7f1f]/0 to-80%"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute top-[55.6%] left-[56.6%] aspect-square w-[77%] -translate-1/2 rounded-full bg-[#fd7f1f]/10"
+        />
+        {/* The orange circle gives both a black and a white car something to stand out from. */}
+        <div
+          aria-hidden="true"
+          className="absolute top-[55%] left-[53.7%] aspect-square w-[67.1%] -translate-1/2 rounded-full bg-linear-to-b from-[#fd7c1a] via-[#fe8a31] via-75% to-[#fdac68]"
         />
         <div className="relative grid">
           {SLIDES.map((item, index) => (
             <div
               key={item.name}
               aria-hidden={index !== current}
-              className={`slide-car col-start-1 row-start-1 ${stateOf(index, current, previous)}`}
+              className={`slide-car relative col-start-1 row-start-1 ${stateOf(index, current, previous)}`}
             >
+              {/* The soft shadow on the ground. */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-[5%] left-0 h-[9%] w-[97%] rounded-[50%] bg-[#3a1a00]/35 blur-lg"
+              />
               <img
                 src={item.image}
                 alt={`${item.colour} ${item.name}`}
+                width="1200"
+                height="526"
                 fetchPriority={index === 0 ? 'high' : 'auto'}
-                className="w-full max-w-[800px]"
+                className="relative w-full mask-[linear-gradient(#000_95%,transparent)]"
               />
             </div>
           ))}
         </div>
 
-        <div className="relative mt-4 flex items-center justify-center gap-1">
+        <div className="absolute top-[115%] left-[52.9%] flex -translate-1/2 items-center">
           {SLIDES.map((item, index) => (
             <button
               key={item.name}
@@ -159,31 +201,19 @@ export default function HeroSlides() {
               aria-label={`Show ${item.name}`}
               aria-current={index === current}
               onClick={() => show(index)}
-              className="flex h-8 min-w-6 cursor-pointer items-center justify-center"
+              className="flex h-11 min-w-8 cursor-pointer lg:h-8 lg:min-w-7 items-center justify-center"
             >
               <span
-                className={`block h-2.5 overflow-hidden rounded-full ${
-                  index === current ? 'w-7 bg-plate/30' : 'w-2.5 bg-petrol/20'
-                }`}
-              >
-                {/* Fills while the slide is on the screen. */}
-                {index === current && (
-                  <span
-                    className="slide-progress block h-full bg-plate"
-                    style={{
-                      animationDuration: `${SLIDE_MS}ms`,
-                      animationPlayState: isPlaying ? 'running' : 'paused',
-                    }}
-                  />
-                )}
-              </span>
+                className={`block h-3 rounded-full ${index === current ? 'w-[18px] bg-plate' : 'w-3 bg-[#e3d3c3]'}`}
+              />
             </button>
           ))}
+          {/* Shows only when reached with the keyboard. */}
           <button
             type="button"
             aria-label={isPlaying ? 'Pause the slides' : 'Play the slides'}
             onClick={() => setIsPlaying(!isPlaying)}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted hover:text-petrol"
+            className="sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:left-full focus-visible:p-2"
           >
             {isPlaying ? (
               <Pause aria-hidden="true" className="size-4" />
