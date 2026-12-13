@@ -111,14 +111,14 @@ function QuickSearch() {
 // The large slides, with the search box across the bottom edge.
 export default function HomeHero() {
   return (
-    <section className="relative overflow-x-clip">
+    <section className="relative overflow-clip">
       {/* The tinted background stops above the bottom of the search box. */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-16 bg-paper" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-16 bg-[#fdf5ee]" />
 
       <div className="relative mx-auto max-w-page px-4 sm:px-8 lg:px-12 pt-6 lg:pt-0">
         <HeroSlides />
 
-        <div className="mt-6 rounded-2xl bg-white shadow-[0_24px_60px_rgb(0_0_0_/_0.12)] lg:mt-2">
+        <div className="relative z-10 mt-6 rounded-2xl bg-white shadow-[0_24px_60px_rgb(0_0_0_/_0.12)] lg:mt-2">
           <h2 className="px-5 pt-5 text-[20px] font-bold text-petrol lg:px-6">
             Which one is yours?
           </h2>

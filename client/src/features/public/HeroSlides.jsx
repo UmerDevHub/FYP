@@ -1,4 +1,4 @@
-import { Pause, Play } from 'lucide-react';
+import { ArrowRight, Pause, Play, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import civic from '../../assets/hero-civic.webp';
@@ -14,12 +14,10 @@ const SLIDE_MS = 6000;
 const SLIDES = [
   {
     lines: ['Find the car', 'you love.'],
-    text: 'Quality used cars, ready for you at our branches.',
+    text: 'Read the full inspection report before you visit.',
     image: civic,
     name: 'Honda Civic',
     colour: 'Black',
-    link: '/cars?make=Honda',
-    linkText: 'See Honda cars',
   },
   {
     lines: ['Then buy it', 'with trust.'],
@@ -27,8 +25,6 @@ const SLIDES = [
     image: crown,
     name: 'Toyota Crown',
     colour: 'White',
-    link: '/cars?make=Toyota',
-    linkText: 'See Toyota cars',
   },
 ];
 
@@ -49,9 +45,9 @@ function Numbers() {
   ];
 
   return (
-    <dl className="mt-10 flex gap-8 sm:gap-12">
+    <dl className="mt-10 flex divide-x divide-petrol/15">
       {numbers.map(({ value, label }) => (
-        <div key={label} className="flex flex-col-reverse">
+        <div key={label} className="flex flex-col-reverse px-5 first:pl-0 last:pr-0 sm:px-9">
           <dt className="text-[13px] text-muted sm:text-[14px]">{label}</dt>
           <dd className="font-heading text-[28px] font-extrabold text-petrol sm:text-[34px]">
             {value ?? '–'}
@@ -85,6 +81,10 @@ export default function HeroSlides() {
     <div className="hero-motion grid items-center gap-6 lg:min-h-[600px] lg:grid-cols-[5fr_6fr] lg:gap-0">
       <div className="relative z-10">
         <h1 className="sr-only">AK Motors: inspected used cars</h1>
+        <p className="mb-6 inline-flex items-center gap-2.5 rounded-lg bg-[#fde4d1] px-4 py-2.5 text-[14px] font-semibold text-petrol sm:text-[15px]">
+          <ShieldCheck aria-hidden="true" className="size-5 fill-plate text-white" />
+          24-point inspected used cars
+        </p>
         {/* All texts share one cell, so nothing below moves when they change. */}
         <div className="grid">
           {SLIDES.map((item, index) => (
@@ -111,13 +111,14 @@ export default function HeroSlides() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
             to="/cars"
-            className="inline-flex min-h-12 items-center rounded-lg bg-plate px-8 text-[16px] font-bold text-white transition-[filter] hover:brightness-95"
+            className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-plate px-8 text-[16px] font-bold text-white transition-[filter] hover:brightness-95"
           >
             Browse cars
+            <ArrowRight aria-hidden="true" className="size-5" />
           </Link>
           <Link
             to="/sell"
-            className="inline-flex min-h-12 items-center rounded-lg border border-petrol/35 bg-white px-8 text-[16px] font-bold text-petrol transition-colors hover:border-petrol hover:bg-petrol hover:text-white"
+            className="inline-flex min-h-14 items-center rounded-lg border border-plate bg-white px-8 text-[16px] font-bold text-petrol transition-colors hover:bg-plate hover:text-white"
           >
             Sell your car
           </Link>
@@ -127,10 +128,11 @@ export default function HeroSlides() {
       </div>
 
       <div className="relative flex min-h-[260px] flex-col justify-center sm:min-h-[380px] mt-10 lg:mt-0 lg:min-h-[600px] xl:-mr-14">
-        {/* The orange circle gives both a black and a white car something to stand out from. */}
+        {/* The orange circle gives both a black and a white car something to stand out from. The
+            two shadows are the soft rings around it. */}
         <div
           aria-hidden="true"
-          className="hero-circle absolute top-1/2 left-1/2 aspect-square w-[80%] max-w-[530px] -translate-x-[48%] -translate-y-[54%] rounded-full bg-[#f26f16]"
+          className="hero-circle absolute top-1/2 left-1/2 aspect-square w-[82%] max-w-[540px] -translate-x-[45%] -translate-y-[49%] rounded-full bg-linear-to-b from-[#f9700f] to-[#ffa759] shadow-[0_0_0_20px_rgb(249_112_15_/_0.13),0_0_0_40px_rgb(249_112_15_/_0.06)] sm:shadow-[0_0_0_44px_rgb(249_112_15_/_0.13),0_0_0_92px_rgb(249_112_15_/_0.06)]"
         />
         <div className="relative grid">
           {SLIDES.map((item, index) => (
@@ -143,23 +145,13 @@ export default function HeroSlides() {
                 src={item.image}
                 alt={`${item.colour} ${item.name}`}
                 fetchPriority={index === 0 ? 'high' : 'auto'}
-                className="w-full max-w-[760px]"
+                className="w-full max-w-[800px]"
               />
-              <Link
-                to={item.link}
-                tabIndex={index === current ? 0 : -1}
-                className="slide-tag mx-auto mt-3 flex w-fit items-center gap-4 rounded-lg border border-line bg-white py-2 pr-5 pl-6 shadow-lg"
-              >
-                <span className="text-[15px] font-bold text-petrol">{item.name}</span>
-                <span className="text-[14px] font-semibold text-plate underline-offset-4 hover:underline">
-                  {item.linkText}
-                </span>
-              </Link>
             </div>
           ))}
         </div>
 
-        <div className="relative mt-4 flex items-center justify-center gap-3">
+        <div className="relative mt-4 flex items-center justify-center gap-1">
           {SLIDES.map((item, index) => (
             <button
               key={item.name}
@@ -167,9 +159,13 @@ export default function HeroSlides() {
               aria-label={`Show ${item.name}`}
               aria-current={index === current}
               onClick={() => show(index)}
-              className="flex h-8 cursor-pointer items-center"
+              className="flex h-8 min-w-6 cursor-pointer items-center justify-center"
             >
-              <span className="block h-1.5 w-14 overflow-hidden rounded-full bg-petrol/15">
+              <span
+                className={`block h-2.5 overflow-hidden rounded-full ${
+                  index === current ? 'w-7 bg-plate/30' : 'w-2.5 bg-petrol/20'
+                }`}
+              >
                 {/* Fills while the slide is on the screen. */}
                 {index === current && (
                   <span
