@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./ageing": "./src/ageing.js",
+    "./carDiagram": "./src/carDiagram.js",
     "./constants": "./src/constants.js",
+    "./inspectionScore": "./src/inspectionScore.js",
     "./schemas": "./src/schemas.js"
   },
   "scripts": {},

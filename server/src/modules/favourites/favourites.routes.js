@@ -5,14 +5,15 @@ import { db } from '../../config/db.js';
 import { ApiError } from '../../lib/ApiError.js';
 import { authenticate, requireRole } from '../../middleware/authenticate.js';
 import { validate } from '../../middleware/validate.js';
+import { countPhotos, findRatings } from '../public-cars/publicCars.service.js';
 
 export const favouritesRouter = Router();
 favouritesRouter.use(authenticate, requireRole(ROLE.CUSTOMER));
 
 const readId = validate(idParamSchema, 'params');
 
-function findFavourites(userId) {
-  return db('favourites')
+async function findFavourites(userId) {
+  const cars = await db('favourites')
     .join('vehicles', 'vehicles.id', 'favourites.vehicleId')
     .join('branches', 'branches.id', 'vehicles.branchId')
     .leftJoin('vehiclePhotos', (join) => {
@@ -23,11 +24,14 @@ function findFavourites(userId) {
       'vehicles.id',
       'vehicles.make',
       'vehicles.model',
+      'vehicles.variant',
       'vehicles.year',
       'vehicles.mileageKm',
       'vehicles.fuelType',
       'vehicles.transmission',
+      'vehicles.engineCc',
       'vehicles.sellingPrice',
+      'vehicles.listedAt',
       'branches.name as branchName',
       'branches.city as branchCity',
       'vehiclePhotos.filePath as coverPhoto',
@@ -36,6 +40,15 @@ function findFavourites(userId) {
       ]),
     ])
     .orderBy('favourites.createdAt', 'desc');
+
+  const carIds = cars.map((car) => car.id);
+  const ratings = await findRatings(carIds);
+  const photoCounts = await countPhotos(carIds);
+  return cars.map((car) => ({
+    ...car,
+    rating: ratings[car.id] ?? null,
+    photoCount: photoCounts[car.id] ?? 0,
+  }));
 }
 
 favouritesRouter.get('/', async (req, res) => {

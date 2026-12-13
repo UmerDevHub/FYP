@@ -14,7 +14,13 @@ const STEPS = {
   ready_for_sale: ['received', 'under_inspection', 'ready_for_sale'],
 };
 
-const PHOTO_CAPTIONS = ['Left side', 'Front', 'Rear', 'Front wheel and tyre'];
+// The report shows a photo beside a check when the name of the check is in the caption.
+const PHOTO_CAPTIONS = [
+  'Left side: Front Left Door, Rear Left Door',
+  'Front: Front Bumper, Bonnet',
+  'Rear: Rear Bumper, Boot Lid',
+  'Front wheel: Front Left Tyre Tread',
+];
 
 function addDays(date, days) {
   return new Date(date.getTime() + days * ONE_DAY);
@@ -94,7 +100,30 @@ async function insertHistory(trx, vehicleId, status, receivedAt, staffId) {
   }
 }
 
-// An approved inspection with an answer for every checklist item
+// An answer for every check: good, except the ones the template lists
+function makeResults(inspectionId, template, checklist) {
+  const rows = [];
+
+  for (const item of checklist) {
+    let result = 'good';
+    let remarks = null;
+
+    if (template.findings[item.name]) {
+      [result, remarks] = template.findings[item.name];
+    }
+
+    rows.push({
+      inspection_id: inspectionId,
+      checklist_item_id: item.id,
+      result: result,
+      remarks: remarks,
+    });
+  }
+
+  return rows;
+}
+
+// An approved inspection with an answer for every check
 async function insertInspection(trx, vehicle, people, template, checklist, receivedAt) {
   const inspections = await trx('inspections')
     .insert({
@@ -111,28 +140,7 @@ async function insertInspection(trx, vehicle, people, template, checklist, recei
     .returning('id');
   const inspection = inspections[0];
 
-  // Every item is Good, except the ones the template lists
-  let place = 0;
-  for (const item of checklist) {
-    let result = 'good';
-    let remarks = null;
-
-    for (const finding of template.findings) {
-      if (finding.place === place) {
-        result = finding.result;
-        remarks = finding.remarks;
-      }
-    }
-
-    await trx('inspection_results').insert({
-      inspection_id: inspection.id,
-      checklist_item_id: item.id,
-      result: result,
-      remarks: remarks,
-    });
-
-    place = place + 1;
-  }
+  await trx('inspection_results').insert(makeResults(inspection.id, template, checklist));
 
   return inspection;
 }

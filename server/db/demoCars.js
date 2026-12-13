@@ -277,28 +277,58 @@ export const DEMO_CARS = [
   },
 ];
 
-// The answers of an approved demo inspection that are not Good. The place in the checklist starts
-// at 0, and every third car gets the same list.
+// What the inspector found on the demo cars. Every other check is good. A damage code at the start
+// of a body panel's remark (A1, B2, P...) is drawn on the car picture of the report.
 export const DEMO_FINDINGS = [
   {
-    damageNotes: 'Small scratch on the rear bumper. Left front door repainted.',
-    findings: [
-      { place: 1, result: 'fair', remarks: 'Left front door repainted.' },
-      { place: 4, result: 'fair', remarks: 'Rear tyres have about half of their life left.' },
-      { place: 23, result: 'poor', remarks: 'Rear speaker on the right does not work.' },
-    ],
+    damageNotes:
+      'Small scratch on the rear bumper. Left front door repainted. Brake pads need changing soon. The rest of the body is original.',
+    findings: {
+      'Rear Bumper': ['fair', 'A1 small scratch near the right corner'],
+      'Front Left Door': ['poor', 'P repainted'],
+      'Rear Right Fender': ['fair', 'U1 small dent above the wheel'],
+      'Engine Oil Level': ['fair', null],
+      'Front Right Disc': ['fair', null],
+      'Front Left Disc': ['fair', null],
+      'Front Right Brake Pad': ['poor', 'Change at the next service'],
+      'Rear Right Bushes': ['fair', null],
+      'Steering Wheel Condition': ['fair', null],
+      'Dashboard Condition': ['fair', null],
+      'Audio / Video': ['poor', 'Rear right speaker does not work'],
+      'Rear Right Tyre Tread': ['fair', '4.1 mm left'],
+      'Rear Left Tyre Tread': ['fair', '4.0 mm left'],
+      'Rear Right Rim': ['fair', null],
+      'Front Right Tyre Tread': ['good', '6.4 mm left'],
+      'Front Left Tyre Tread': ['good', '6.2 mm left'],
+      'Right Taillight (Condition)': ['fair', null],
+      'Car Underside': ['fair', null],
+    },
   },
   {
-    damageNotes: 'Stone chips on the front edge of the bonnet. No repaint found.',
-    findings: [
-      { place: 0, result: 'fair', remarks: 'Stone chips on the bonnet.' },
-      { place: 16, result: 'poor', remarks: 'Wheels need alignment.' },
-    ],
+    damageNotes:
+      'Stone chips on the front edge of the bonnet. No repaint found. The steering wheel is not centred on a straight road: the wheels need alignment.',
+    findings: {
+      Bonnet: ['fair', 'A2 stone chips on the front edge'],
+      'Front Bumper': ['fair', 'A1 small scratch'],
+      'Left Side Skirt': ['poor', 'B2 dent with scratch'],
+      'Steering Wheel Alignment (While Driving)': ['poor', 'Wheels need alignment'],
+      'Rear Left Bushes': ['poor', null],
+      'Windscreen Wiper': ['fair', null],
+      'Front Right Seat Cover': ['fair', null],
+      'Front Left Disc': ['fair', null],
+      'Front Left Tyre Wall': ['fair', null],
+      'Battery Terminals': ['fair', null],
+      'ABS Warning Light': ['fair', null],
+      Rust: ['fair', 'Under the left side skirt'],
+    },
   },
   {
     damageNotes: 'No damage found. Original paint on every panel.',
-    findings: [
-      { place: 9, result: 'fair', remarks: 'Belt is worn, change it at the next service.' },
-    ],
+    findings: {
+      'Fan Belts': ['fair', 'Change at the next service'],
+      'Rear Left Door': ['fair', 'A1 small scratch at the handle'],
+      'Front Right Rim': ['fair', null],
+      'Car Underside': ['fair', null],
+    },
   },
 ];

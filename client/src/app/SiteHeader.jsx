@@ -1,78 +1,92 @@
 import { ROLE } from '@v360/shared/constants';
-import {
-  Bell,
-  CalendarClock,
-  ChevronDown,
-  Heart,
-  Inbox,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  User,
-  X,
-} from 'lucide-react';
+import { ClipboardCheck, Mail, Menu, Phone, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { useUnreadCount } from '../features/account/accountHooks.js';
+import { useCarFacets } from '../features/public/publicHooks.js';
+import { useBranches } from '../features/sell/sellHooks.js';
 import { useAuth } from './AuthProvider.jsx';
 
-const NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/cars', label: 'Buy a car' },
-  { to: '/sell', label: 'Sell your car' },
+const CUSTOMER_LINKS = [
+  { to: '/account', label: 'Profile' },
+  { to: '/my-requests', label: 'My Sell Requests' },
+  { to: '/my-bookings', label: 'My Bookings' },
+  { to: '/favourites', label: 'My Saved Cars' },
+  { to: '/notifications', label: 'Notifications' },
+  { to: '/account#password', label: 'Change Password' },
 ];
 
-const CUSTOMER_PAGES = [
-  { to: '/account', label: 'My profile', Icon: User },
-  { to: '/my-requests', label: 'My sell requests', Icon: Inbox },
-  { to: '/my-bookings', label: 'My bookings', Icon: CalendarClock },
-  { to: '/favourites', label: 'Saved cars', Icon: Heart },
+const STAFF_LINKS = [
+  { to: '/staff', label: 'Staff Dashboard' },
+  { to: '/account', label: 'Profile' },
+  { to: '/notifications', label: 'Notifications' },
 ];
 
-const STAFF_PAGES = [
-  { to: '/staff', label: 'Staff dashboard', Icon: LayoutDashboard },
-  { to: '/account', label: 'My profile', Icon: User },
+const SELL_LINKS = [
+  { to: '/sell', label: 'Sell Your Car' },
+  { to: '/book-inspection', label: 'Book an Inspection' },
 ];
 
-const ICON_BUTTON =
-  'relative inline-flex size-target items-center justify-center rounded-full text-petrol transition-colors hover:bg-petrol-tint';
-
-function navClasses({ isActive }) {
-  const mark = isActive ? 'border-plate text-petrol' : 'border-transparent text-muted';
-  return `flex h-full items-center border-b-2 text-[15px] font-semibold transition-colors hover:text-petrol ${mark}`;
+// The menus. paths: the addresses that underline the menu.
+function makeMenus(makes) {
+  return [
+    {
+      label: 'Used Cars',
+      paths: ['/used-cars', '/cars'],
+      links: [
+        { to: '/used-cars', label: 'Find Used Cars' },
+        { to: '/cars', label: 'All Cars for Sale' },
+        ...makes.slice(0, 5).map((make) => ({
+          to: `/cars?make=${encodeURIComponent(make.value)}`,
+          label: `${make.value} Cars`,
+        })),
+      ],
+    },
+    {
+      label: 'Sell Car',
+      paths: ['/sell', '/my-requests'],
+      links: [
+        { to: '/sell', label: 'Sell Your Car' },
+        { to: '/my-requests', label: 'My Sell Requests' },
+      ],
+    },
+    {
+      label: 'Car Inspection',
+      paths: ['/book-inspection', '/my-bookings'],
+      links: [
+        { to: '/book-inspection', label: 'Schedule an Inspection' },
+        { to: '/my-bookings', label: 'My Bookings' },
+      ],
+    },
+    { label: 'Branches', to: '/#branches', paths: [] },
+  ];
 }
 
-function initials(name = '') {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
+// The small solid triangle beside a menu name
+function Caret({ className = '' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block border-x-4 border-t-4 border-x-transparent border-t-current ${className}`}
+    />
+  );
 }
 
-function menuRow({ isActive }) {
-  return `flex min-h-target w-full items-center gap-3 px-4 text-[14px] font-medium hover:bg-paper ${
-    isActive ? 'text-plate' : 'text-petrol'
-  }`;
-}
-
-// The person's own pages, behind their picture.
-function AccountMenu() {
-  const { user, logOut } = useAuth();
-  const { pathname } = useLocation();
+// A name with a plain white menu under it. It opens with a click, with the keyboard and, where
+// there is a mouse, by pointing at it.
+function MenuButton({ label, links, buttonClassName, align = 'left', onLogOut }) {
   const [isOpen, setIsOpen] = useState(false);
-  const ref = useRef(null);
-  const pages = user.role === ROLE.CUSTOMER ? CUSTOMER_PAGES : STAFF_PAGES;
+  const location = useLocation();
+  const box = useRef(null);
 
-  useEffect(() => setIsOpen(false), [pathname]);
+  useEffect(() => setIsOpen(false), [location]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     function close(event) {
-      if (event.key === 'Escape' || !ref.current?.contains(event.target)) setIsOpen(false);
+      if (event.key === 'Escape') setIsOpen(false);
+      if (event.type === 'pointerdown' && !box.current?.contains(event.target)) setIsOpen(false);
     }
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', close);
@@ -82,150 +96,225 @@ function AccountMenu() {
     };
   }, [isOpen]);
 
+  function handlePointer(event, willOpen) {
+    if (event.pointerType === 'mouse') setIsOpen(willOpen);
+  }
+
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={box}
+      className="relative flex h-full items-center"
+      onPointerEnter={(event) => handlePointer(event, true)}
+      onPointerLeave={(event) => handlePointer(event, false)}
+    >
       <button
         type="button"
         aria-expanded={isOpen}
-        aria-label="My account menu"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex min-h-target cursor-pointer items-center gap-2 rounded-lg border border-line bg-white py-1 pr-3 pl-1 hover:border-petrol/30"
+        onClick={() => setIsOpen(true)}
+        className={`cursor-pointer ${buttonClassName}`}
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-petrol text-[12px] font-bold text-white">
-          {initials(user.name)}
-        </span>
-        <span className="hidden max-w-[130px] truncate text-[14px] font-semibold text-petrol sm:block">
-          {user.name}
-        </span>
-        <ChevronDown aria-hidden="true" className="size-4 text-muted" />
+        {label}
+        <Caret />
       </button>
-
       {isOpen && (
-        <div className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-xl border border-line bg-white shadow-xl">
-          <div className="border-b border-line px-4 py-3">
-            <p className="truncate text-[14px] font-bold text-petrol">{user.name}</p>
-            <p className="truncate text-[13px] text-muted">{user.email}</p>
-          </div>
-          <ul className="py-1">
-            {pages.map(({ to, label, Icon }) => (
-              <li key={to}>
-                <NavLink to={to} className={menuRow}>
-                  <Icon aria-hidden="true" className="size-4 text-muted" />
-                  {label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            onClick={logOut}
-            className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-t border-line px-4 text-[14px] font-medium text-fail hover:bg-fail/5"
+        <ul
+          className={`absolute top-full z-40 min-w-[200px] border border-line bg-white py-2 text-[14px] text-ink shadow-[0_3px_8px_rgb(0_0_0/0.18)] ${
+            align === 'right' ? 'right-0' : 'left-0'
+          }`}
+        >
+          {links.map((link) => (
+            <li key={link.label}>
+              <Link
+                to={link.to}
+                className="block px-5 py-1.5 whitespace-nowrap hover:bg-paper hover:text-plate"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+          {onLogOut && (
+            <li className="mt-2 border-t border-line pt-2">
+              <button
+                type="button"
+                onClick={onLogOut}
+                className="block w-full cursor-pointer px-5 py-1.5 text-left hover:bg-paper hover:text-plate"
+              >
+                Sign Out
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// The thin strip above the logo: the phone number, and who is logged in.
+function TopStrip({ isDark }) {
+  const { user, logOut } = useAuth();
+  const unread = useUnreadCount(Boolean(user)).data ?? 0;
+  const phone = useBranches().data?.find((branch) => branch.phone)?.phone;
+  const links = user?.role === ROLE.CUSTOMER ? CUSTOMER_LINKS : STAFF_LINKS;
+
+  return (
+    <div
+      className={`flex h-[35px] items-center justify-between border-b text-[14px] max-sm:text-[13px] ${
+        isDark ? 'border-white/20' : 'border-line'
+      }`}
+    >
+      {phone ? (
+        <a href={`tel:${phone}`} className="inline-flex items-center gap-1.5 hover:text-plate">
+          <Phone aria-hidden="true" className="size-4 fill-plate text-plate" />
+          <span className="max-sm:hidden">Call Us:</span> {phone}
+        </a>
+      ) : (
+        <Link to="/book-inspection" className="inline-flex items-center gap-1.5 hover:text-plate">
+          <ClipboardCheck aria-hidden="true" className="size-4 text-plate" />
+          Book a Car Inspection
+        </Link>
+      )}
+
+      {user ? (
+        <div className="flex h-full items-center gap-2.5">
+          <MenuButton
+            align="right"
+            links={links}
+            onLogOut={logOut}
+            buttonClassName="inline-flex h-full items-center gap-1.5"
+            label={
+              <span className="max-w-[220px] truncate max-sm:max-w-[150px]">
+                <span className="max-sm:hidden">Welcome </span>
+                <b className="font-heading">{user.name}</b>!
+              </span>
+            }
+          />
+          <span aria-hidden="true" className="opacity-40">
+            |
+          </span>
+          <Link
+            to="/notifications"
+            aria-label={unread > 0 ? `Notifications (${unread} unread)` : 'Notifications'}
+            className="relative inline-flex h-full min-w-8 items-center justify-center hover:text-plate"
           >
-            <LogOut aria-hidden="true" className="size-4" />
-            Log out
-          </button>
+            <Mail aria-hidden="true" className="size-4" />
+            {unread > 0 && (
+              <span className="absolute top-0.5 right-0 min-w-4 rounded-full bg-plate px-1 text-center text-[10px] leading-4 font-bold text-white">
+                {unread > 99 ? '99+' : unread}
+              </span>
+            )}
+          </Link>
+        </div>
+      ) : (
+        <div className="flex h-full items-center gap-2.5">
+          <Link to="/register" className="flex h-full items-center hover:text-plate">
+            Sign Up
+          </Link>
+          <span aria-hidden="true" className="opacity-40">
+            |
+          </span>
+          <Link to="/login" className="flex h-full items-center hover:text-plate">
+            Sign In
+          </Link>
         </div>
       )}
     </div>
   );
 }
 
-// The one header of the home page, the public pages and the customer's pages.
-export default function SiteHeader() {
-  const { user } = useAuth();
-  const { pathname } = useLocation();
-  const unread = useUnreadCount(Boolean(user)).data ?? 0;
-  const [menuOpen, setMenuOpen] = useState(false);
-  const isCustomer = user?.role === ROLE.CUSTOMER;
-
-  useEffect(() => setMenuOpen(false), [pathname]);
-
+// Every menu as one open list, for a phone
+function MobileMenu({ menus }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white print:hidden">
-      <div className="mx-auto flex h-[72px] max-w-page items-center gap-3 px-4 sm:px-8 lg:px-12">
-        <Link to="/" className="flex min-h-target shrink-0 items-center">
-          <BrandLogo tone="dark" />
-        </Link>
-
-        <nav aria-label="Main menu" className="ml-10 hidden h-full md:block">
-          <ul className="flex h-full gap-8">
-            {NAV.map((link) => (
-              <li key={link.to}>
-                <NavLink to={link.to} end className={navClasses}>
+    <nav
+      aria-label="Mobile menu"
+      className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-96px)] overflow-y-auto border-t border-line bg-white text-ink shadow-lg lg:hidden"
+    >
+      {menus.map((menu) => (
+        <div key={menu.label} className="border-b border-line px-4 py-2">
+          <p className="py-1.5 font-heading text-[14px] font-bold text-petrol uppercase">
+            {menu.label}
+          </p>
+          <ul>
+            {(menu.links ?? [{ to: menu.to, label: 'See our branches' }]).map((link) => (
+              <li key={link.label}>
+                <Link to={link.to} className="flex min-h-11 items-center pl-3 text-[15px]">
                   {link.label}
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
+      ))}
+    </nav>
+  );
+}
 
-        <div className="ml-auto flex items-center gap-2">
-          {isCustomer && (
-            <Link
-              to="/favourites"
-              aria-label="Saved cars"
-              className={`${ICON_BUTTON} max-sm:hidden`}
-            >
-              <Heart aria-hidden="true" className="size-5" />
-            </Link>
-          )}
-          {user && (
-            <Link
-              to="/notifications"
-              aria-label={unread > 0 ? `Notifications (${unread} unread)` : 'Notifications'}
-              className={ICON_BUTTON}
-            >
-              <Bell aria-hidden="true" className="size-5" />
-              {unread > 0 && (
-                <span className="absolute top-1 right-1 min-w-[18px] rounded-full bg-plate px-1 text-center text-[11px] leading-[18px] font-bold text-white">
-                  {unread > 99 ? '99+' : unread}
-                </span>
-              )}
-            </Link>
-          )}
-          {user ? (
-            <AccountMenu />
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="hidden min-h-target items-center px-4 text-[15px] font-semibold text-petrol hover:text-plate sm:flex"
-              >
-                Log in
-              </Link>
-              <Link
-                to="/register"
-                className="inline-flex min-h-target items-center rounded-lg bg-plate px-5 text-[14px] font-semibold text-white hover:brightness-95"
-              >
-                Register
-              </Link>
-            </>
-          )}
+// The header of every customer page. On the home page it lies on the dark picture.
+export default function SiteHeader({ isDark = false }) {
+  const location = useLocation();
+  const makes = useCarFacets().data?.make ?? [];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menus = makeMenus(makes);
+
+  useEffect(() => setMenuOpen(false), [location]);
+
+  return (
+    <header
+      className={`relative z-30 text-[16px] print:hidden ${
+        isDark ? 'text-white' : 'bg-white text-ink'
+      }`}
+    >
+      <div className="site-wide">
+        <TopStrip isDark={isDark} />
+
+        <div className="flex h-[66px] items-center">
+          <Link to="/" className="flex shrink-0 items-center">
+            <BrandLogo tone={isDark ? 'light' : 'dark'} className="h-[52px] w-auto" />
+          </Link>
+
+          <nav aria-label="Main menu" className="ml-auto h-full max-lg:hidden">
+            <ul className="flex h-full">
+              {menus.map((menu) => {
+                const isActive = menu.paths.some((path) => location.pathname.startsWith(path));
+                const classes = `inline-flex h-full items-center gap-1.5 border-b-4 px-4 pt-1 hover:text-plate ${
+                  isActive ? 'border-plate' : 'border-transparent'
+                }`;
+                return (
+                  <li key={menu.label}>
+                    {menu.links ? (
+                      <MenuButton label={menu.label} links={menu.links} buttonClassName={classes} />
+                    ) : (
+                      <Link to={menu.to} className={classes}>
+                        {menu.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="ml-4 h-10 max-lg:ml-auto">
+            <MenuButton
+              align="right"
+              label="Sell Your Car"
+              links={SELL_LINKS}
+              buttonClassName="inline-flex h-10 items-center gap-2 rounded-lg bg-plate px-4 font-heading text-[16px] font-bold text-white hover:bg-[#a14000] max-sm:px-3 max-sm:text-[14px]"
+            />
+          </div>
+
           <button
             type="button"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMenuOpen(!menuOpen)}
-            className={`${ICON_BUTTON} cursor-pointer md:hidden`}
+            className="ml-2 inline-flex size-11 cursor-pointer items-center justify-center lg:hidden"
           >
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <nav aria-label="Mobile menu" className="border-t border-line py-2 md:hidden">
-          <ul>
-            {[...NAV, ...(user ? [] : [{ to: '/login', label: 'Log in' }])].map((link) => (
-              <li key={link.to}>
-                <NavLink to={link.to} end className={menuRow}>
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      {menuOpen && <MobileMenu menus={menus} />}
     </header>
   );
 }

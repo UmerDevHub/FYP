@@ -8,6 +8,8 @@ import { createRandomToken, hashToken, signAccessToken } from '../../lib/tokens.
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 const PUBLIC_USER_COLUMNS = ['id', 'name', 'email', 'phone', 'role', 'branchId'];
+// The profile page also shows since when the person has an account.
+const MY_DETAILS_COLUMNS = [...PUBLIC_USER_COLUMNS, 'createdAt'];
 const WRONG_LOGIN_MESSAGE = 'The e-mail or password is not right.';
 
 // Used when an email is not found so login timing stays consistent
@@ -166,7 +168,9 @@ async function rotateRefreshToken(trx, refreshToken, now) {
     return null;
   }
 
-  await trx('refreshTokens').where({ id: stored.id }).update({ revokedAt: new Date(now) });
+  await trx('refreshTokens')
+    .where({ id: stored.id })
+    .update({ revokedAt: new Date(now) });
 
   return startSession(trx, user, now, stored.familyId);
 }
@@ -197,13 +201,15 @@ export async function logOut(refreshToken, now = Date.now()) {
     const stored = await trx('refreshTokens').where({ tokenHash: tokenHash }).forUpdate().first();
 
     if (stored && stored.revokedAt === null) {
-      await trx('refreshTokens').where({ id: stored.id }).update({ revokedAt: new Date(now) });
+      await trx('refreshTokens')
+        .where({ id: stored.id })
+        .update({ revokedAt: new Date(now) });
     }
   });
 }
 
 export function getMyDetails(userId) {
-  return db('users').select(PUBLIC_USER_COLUMNS).where({ id: userId }).first();
+  return db('users').select(MY_DETAILS_COLUMNS).where({ id: userId }).first();
 }
 
 export async function updateMyDetails(userId, details) {
@@ -214,7 +220,7 @@ export async function updateMyDetails(userId, details) {
       phone: details.phone,
       updatedAt: db.fn.now(),
     })
-    .returning(PUBLIC_USER_COLUMNS);
+    .returning(MY_DETAILS_COLUMNS);
 
   return user;
 }

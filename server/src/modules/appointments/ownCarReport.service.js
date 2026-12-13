@@ -2,10 +2,7 @@ import { APPOINTMENT_TYPE, INSPECTION_STATUS, ROLE } from '@v360/shared/constant
 import { ApiError } from '../../lib/ApiError.js';
 import { assertBranchAccess } from '../../lib/assertBranchAccess.js';
 import { formatDateForPeople } from '../../lib/formatForPeople.js';
-import {
-  findInspectionByAppointmentId,
-  findPhotos,
-} from '../inspections/inspections.service.js';
+import { findInspectionByAppointmentId, findPhotos } from '../inspections/inspections.service.js';
 import { findReportResults } from '../public-cars/publicCars.service.js';
 import { findAppointmentById } from './appointments.service.js';
 
@@ -62,12 +59,13 @@ export async function getOwnCarReportPdf(user, appointmentId) {
   return {
     fileName: `inspection-booking-${appointmentId}.pdf`,
     title: report.car,
+    inspectedAt: report.inspectedAt,
     facts: [
       ['Registration number', report.registrationNo],
       ['Branch', report.branchName],
       ['Inspector', report.inspectorName],
       ['Inspected on', formatDateForPeople(report.inspectedAt)],
-      ['Mileage', `${report.mileageKm} km`],
+      ['Mileage', `${report.mileageKm.toLocaleString('en-US')} km`],
       ['Documents verified', docsVerifiedText],
     ],
     documentNotes: null,

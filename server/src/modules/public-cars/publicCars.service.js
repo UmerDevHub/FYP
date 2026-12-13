@@ -1,7 +1,8 @@
 import { CAR_SORT, INSPECTION_STATUS, VEHICLE_STATUS } from '@v360/shared/constants';
+import { getRating } from '@v360/shared/inspectionScore';
 import { db } from '../../config/db.js';
 import { ApiError } from '../../lib/ApiError.js';
-import { formatDateForPeople } from '../../lib/formatForPeople.js';
+import { carWord, formatDateForPeople, maskNumber } from '../../lib/formatForPeople.js';
 import { findPhotos } from '../inspections/inspections.service.js';
 import { findVehiclePhotos } from '../vehicles/vehicles.service.js';
 
@@ -16,6 +17,7 @@ const LIST_COLUMNS = [
   'vehicles.fuelType',
   'vehicles.transmission',
   'vehicles.colour',
+  'vehicles.engineCc',
   'vehicles.sellingPrice',
   'vehicles.listedAt',
   'branches.name as branchName',
@@ -122,11 +124,97 @@ export function findReportResults(inspectionId) {
     .select([
       'checklistItems.id',
       'checklistItems.category',
+      'checklistItems.groupName',
       'checklistItems.name',
+      'checklistItems.goodLabel',
+      'checklistItems.fairLabel',
+      'checklistItems.poorLabel',
       'inspectionResults.result',
       'inspectionResults.remarks',
     ])
     .orderBy('checklistItems.sortOrder');
+}
+
+// The rating of each car, by car id. A car without an approved inspection is not in the answer.
+export async function findRatings(vehicleIds) {
+  const answers = await db('inspections')
+    .join('inspectionResults', 'inspectionResults.inspectionId', 'inspections.id')
+    .join('checklistItems', 'checklistItems.id', 'inspectionResults.checklistItemId')
+    .whereIn('inspections.vehicleId', vehicleIds)
+    .where('inspections.status', INSPECTION_STATUS.APPROVED)
+    .select([
+      'inspections.vehicleId',
+      'inspections.id as inspectionId',
+      'checklistItems.category',
+      'inspectionResults.result',
+    ])
+    .orderBy('inspections.id', 'desc');
+
+  // The newest inspection of a car comes first; answers of an older one are left out.
+  const reports = {};
+  for (const answer of answers) {
+    const report = (reports[answer.vehicleId] ??= {
+      inspectionId: answer.inspectionId,
+      results: [],
+    });
+    if (report.inspectionId === answer.inspectionId) {
+      report.results.push(answer);
+    }
+  }
+
+  const ratings = {};
+  for (const [vehicleId, report] of Object.entries(reports)) {
+    ratings[vehicleId] = getRating(report.results);
+  }
+  return ratings;
+}
+
+export async function countPhotos(vehicleIds) {
+  const rows = await db('vehiclePhotos')
+    .whereIn('vehicleId', vehicleIds)
+    .groupBy('vehicleId')
+    .select('vehicleId')
+    .count('id as total');
+
+  const counts = {};
+  for (const row of rows) {
+    counts[row.vehicleId] = Number(row.total);
+  }
+  return counts;
+}
+
+const FACETS = ['make', 'model', 'city', 'fuelType', 'transmission', 'bodyType', 'colour'];
+
+// How many cars are for sale per make, city and so on, for the filter list. Biggest first.
+export async function getCarFacets() {
+  const cars = await selectListedCars().select([
+    'vehicles.make',
+    'vehicles.model',
+    'vehicles.fuelType',
+    'vehicles.transmission',
+    'vehicles.bodyType',
+    'vehicles.colour',
+    'vehicles.year',
+    'branches.city',
+  ]);
+
+  const facets = { total: cars.length };
+  for (const name of FACETS) {
+    const counts = new Map();
+    for (const car of cars) {
+      if (!car[name]) continue;
+      const entry = counts.get(car[name]) ?? { value: car[name], count: 0 };
+      // A model is only useful together with its make.
+      if (name === 'model') entry.make = car.make;
+      entry.count += 1;
+      counts.set(car[name], entry);
+    }
+    facets[name] = [...counts.values()].sort(
+      (a, b) => b.count - a.count || a.value.localeCompare(b.value),
+    );
+  }
+  facets.year = [...new Set(cars.map((car) => car.year))].sort((a, b) => b - a);
+  return facets;
 }
 
 export async function listCars(filters) {
@@ -148,8 +236,16 @@ export async function listCars(filters) {
 
   const totalPages = Math.ceil(total / filters.limit);
 
+  const vehicleIds = cars.map((car) => car.id);
+  const ratings = await findRatings(vehicleIds);
+  const photoCounts = await countPhotos(vehicleIds);
+
   return {
-    data: cars,
+    data: cars.map((car) => ({
+      ...car,
+      rating: ratings[car.id] ?? null,
+      photoCount: photoCounts[car.id] ?? 0,
+    })),
     meta: {
       page: filters.page,
       limit: filters.limit,
@@ -165,8 +261,9 @@ export async function loadListedCar(vehicleId) {
     .select([
       ...LIST_COLUMNS,
       'vehicles.bodyType',
-      'vehicles.engineCc',
       'vehicles.description',
+      'branches.phone as branchPhone',
+      'branches.address as branchAddress',
     ])
     .first();
 
@@ -181,6 +278,19 @@ export async function getCar(vehicleId) {
   const car = await loadListedCar(vehicleId);
   const photos = await findVehiclePhotos(vehicleId);
   return { ...car, photos: photos };
+}
+
+// The numbers that identify a car are masked here, so the full ones never leave the server.
+async function findMaskedNumbers(vehicleId) {
+  const car = await db('vehicles')
+    .where({ id: vehicleId })
+    .select(['chassisNo', 'registrationNo'])
+    .first();
+
+  return {
+    chassisNo: maskNumber(car.chassisNo),
+    registrationNo: maskNumber(car.registrationNo),
+  };
 }
 
 export async function getCarReport(vehicleId) {
@@ -198,8 +308,10 @@ export async function getCarReport(vehicleId) {
 
   const results = await findReportResults(inspection.id);
   const photos = await findPhotos(inspection.id);
+  const numbers = await findMaskedNumbers(vehicleId);
 
   return {
+    ...numbers,
     inspectedAt: inspection.submittedAt,
     mileageKm: inspection.mileageKm,
     documentsVerified: inspection.documentsVerified,
@@ -220,11 +332,19 @@ export async function getCarReportPdf(vehicleId) {
 
   return {
     fileName: `inspection-report-${vehicleId}.pdf`,
-    title: `${car.year} ${car.make} ${car.model}`,
+    title: `${car.make} ${car.model} ${car.year}`,
+    inspectedAt: report.inspectedAt,
     facts: [
-      ['Branch', `${car.branchName}, ${car.branchCity}`],
-      ['Inspected on', formatDateForPeople(report.inspectedAt)],
-      ['Mileage', `${report.mileageKm} km`],
+      ['Dealer', `AK Motors ${car.branchName}`],
+      ['Engine capacity', car.engineCc ? `${car.engineCc} cc` : 'Not recorded'],
+      ['Mileage', `${report.mileageKm.toLocaleString('en-US')} km`],
+      ['Transmission', carWord(car.transmission)],
+      ['Inspection date', formatDateForPeople(report.inspectedAt)],
+      ['Chassis no', report.chassisNo],
+      ['Registration no', report.registrationNo],
+      ['Fuel type', carWord(car.fuelType)],
+      ['Colour', car.colour],
+      ['Location', car.branchCity],
       ['Documents verified', docsVerifiedText],
     ],
     documentNotes: null,

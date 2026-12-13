@@ -1,58 +1,110 @@
-import { ArrowLeft, Download } from 'lucide-react';
+import {
+  CalendarDays,
+  ClipboardList,
+  Download,
+  Eye,
+  FileCheck2,
+  Gauge,
+  MapPin,
+  Tags,
+  UserRound,
+} from 'lucide-react';
 import { Link, useParams } from 'react-router';
-import LoadError from '../../components/LoadError.jsx';
-import LoadingText from '../../components/LoadingText.jsx';
-import { Button } from '../../components/ui.jsx';
-import InspectionReport from '../inspections/InspectionReport.jsx';
+import { Notice, PageError, PageLoading } from '../../components/site/parts.jsx';
+import { formatDate, formatMileage } from '../../lib/format.js';
+import { useBranchPhone } from '../public/PhoneButton.jsx';
+import ReportView from '../report/ReportView.jsx';
 import { useDownloadOwnCarReport, useOwnCarReport } from './appointmentHooks.js';
+
+const NEXT_STEPS = {
+  title: "Thinking about selling this car? Here's what's next.",
+  cards: [
+    {
+      Icon: Tags,
+      name: 'Sell Your Car',
+      text: 'Tell us the price you expect',
+      to: '/sell',
+    },
+    {
+      Icon: ClipboardList,
+      name: 'Inspect It Again',
+      text: 'Book a new inspection after a repair',
+      to: '/book-inspection',
+    },
+    {
+      Icon: MapPin,
+      name: 'Visit the Branch',
+      text: 'See where our branches are',
+      to: '/#branches',
+    },
+  ],
+};
 
 // FR-CUS-10: the approved report of the own car. Only this customer and the staff of the branch.
 export default function OwnCarReportPage() {
   const { appointmentId } = useParams();
-  const report = useOwnCarReport(appointmentId);
+  const query = useOwnCarReport(appointmentId);
   const download = useDownloadOwnCarReport(appointmentId);
+  const phone = useBranchPhone(query.data?.branchName);
 
-  if (report.isPending) return <LoadingText>Loading the report.</LoadingText>;
-  if (report.isError) {
-    return <LoadError message={report.error.message} onRetry={report.refetch} />;
+  if (query.isPending) return <PageLoading />;
+  if (query.isError) {
+    return (
+      <PageError
+        query={query}
+        missing={query.error.message}
+        to="/my-bookings"
+        linkLabel="My Bookings"
+      />
+    );
   }
 
-  const data = report.data;
+  const report = query.data;
+  const facts = [
+    { Icon: ClipboardList, label: 'Registration No', value: report.registrationNo },
+    { Icon: Gauge, label: 'Mileage', value: formatMileage(report.mileageKm) },
+    { Icon: CalendarDays, label: 'Inspection Date', value: formatDate(report.inspectedAt) },
+    { Icon: UserRound, label: 'Inspector', value: report.inspectorName },
+    { Icon: MapPin, label: 'Branch', value: report.branchName },
+    {
+      Icon: FileCheck2,
+      label: 'Documents',
+      value: report.documentsVerified ? 'Checked' : 'Not checked',
+    },
+  ];
+
   return (
-    <div>
-      <title>{`Inspection report: ${data.car} | AK Motors`}</title>
-      <Link
-        to="/my-bookings"
-        className="inline-flex min-h-[32px] items-center gap-1.5 text-[13px] font-semibold text-petrol hover:underline print:hidden"
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        Back to my bookings
-      </Link>
-      <div className="mt-1 mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-[26px] font-extrabold tracking-tight text-petrol sm:text-title">
-            Inspection report: {data.car}
-          </h1>
-          <p className="mt-1 text-[14px] text-muted">
-            {data.registrationNo} at {data.branchName}
-          </p>
-        </div>
-        <Button
-          variant="accent"
-          isBusy={download.isPending}
-          onClick={() => download.mutate()}
-          className="print:hidden"
-        >
-          <Download aria-hidden="true" className="size-4 shrink-0" />
-          <span>{download.isPending ? 'Preparing…' : 'Download PDF'}</span>
-        </Button>
-      </div>
+    <>
+      <title>{`Inspection report: ${report.car} | AK Motors`}</title>
       {download.isError && (
-        <p role="alert" className="mb-4 text-[13px] font-semibold text-fail">
-          {download.error.message}
-        </p>
+        <div className="site-container pt-6 print:hidden">
+          <Notice>{download.error.message}</Notice>
+        </div>
       )}
-      <InspectionReport report={data} />
-    </div>
+      <ReportView
+        title={report.car}
+        report={report}
+        facts={facts}
+        phone={phone}
+        nextSteps={NEXT_STEPS}
+        renderButtons={(className) => (
+          <>
+            <button
+              type="button"
+              disabled={download.isPending}
+              onClick={() => download.mutate()}
+              className={`${className} site-btn-dark`}
+            >
+              <Download aria-hidden="true" className="size-4" />
+              {download.isPending ? 'Preparing…' : 'Download PDF'}
+            </button>
+            <Link to="/my-bookings" className={`${className} site-btn-accent`}>
+              <Eye aria-hidden="true" className="size-4" />
+              My Bookings
+            </Link>
+          </>
+        )}
+      />
+    </>
   );
 }

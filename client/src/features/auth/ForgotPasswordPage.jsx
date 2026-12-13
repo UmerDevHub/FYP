@@ -26,9 +26,7 @@ export default function ForgotPasswordPage() {
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-pass/12 text-pass">
             <Mail aria-hidden="true" className="size-7" />
           </div>
-          <h1 className="mt-4 font-heading text-[24px] font-extrabold text-petrol">
-            Check your e-mail
-          </h1>
+          <h1 className="mt-4 site-title">Check your e-mail</h1>
           <p className="mt-2 text-[14px] text-ink" role="status">
             {forgotPassword.data.data.message}
           </p>
@@ -37,7 +35,7 @@ export default function ForgotPasswordPage() {
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-plate px-5 font-heading text-[15px] font-bold text-ink shadow-xs transition-[filter,scale] hover:brightness-95"
+            className="mt-6 site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
           >
             Back to log in
           </Link>
@@ -50,10 +48,8 @@ export default function ForgotPasswordPage() {
     <AuthShell backTo="/login" backLabel="Back to log in">
       <title>Forgot password | AK Motors</title>
 
-      <h1 className="font-heading text-[26px] leading-tight font-extrabold tracking-tight text-petrol">
-        Forgot your password?
-      </h1>
-      <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+      <h1 className="site-title">Forgot your password?</h1>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
         Enter your e-mail and we will send you a link to set a new one.
       </p>
 
@@ -86,7 +82,7 @@ export default function ForgotPasswordPage() {
           type="submit"
           disabled={forgotPassword.isPending}
           aria-busy={forgotPassword.isPending}
-          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-plate px-5 font-heading text-[15px] font-bold text-ink shadow-xs transition-[filter,scale] hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
         >
           {forgotPassword.isPending && <Spinner />}
           {forgotPassword.isPending ? 'Sending link…' : 'Send link'}

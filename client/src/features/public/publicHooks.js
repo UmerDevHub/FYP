@@ -12,6 +12,14 @@ export function useCars(filters) {
   });
 }
 
+// How many cars there are per make, city and so on.
+export function useCarFacets() {
+  return useQuery({
+    queryKey: ['cars', 'facets'],
+    queryFn: () => api('/vehicles/facets').then((answer) => answer.data),
+  });
+}
+
 // A wrong address or a car that is not for sale: asking again cannot help.
 function shouldRetry(failureCount, error) {
   if (error.status === 400 || error.status === 404) return false;

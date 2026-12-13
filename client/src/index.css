@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './app/workspace.css';
+@import './app/site.css';
 
 /*
   The colours, fonts and sizes of our design. Change them here and the whole site changes.
@@ -124,12 +125,6 @@
   .auth-enter {
     animation: auth-rise 0.9s ease-out;
   }
-
-  /* The car page keeps a price bar at the bottom of a phone screen. The footer gets
-     the same room, so the bar never covers its last line. */
-  body:has([data-buy-bar]) footer {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
 }
 
 @keyframes auth-rise {
@@ -163,90 +158,6 @@
   }
 }
 
-/*
-  The home slides. The old car leaves completely before the new one arrives, so the two never
-  overlap. Entrances slow down as they land; exits speed up as they go.
-*/
-.slide-text,
-.slide-car {
-  visibility: hidden;
-}
-
-.slide-text.is-active,
-.slide-car.is-active {
-  visibility: visible;
-}
-
-.slide-car.is-active {
-  animation: car-in 1.2s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.slide-car.is-leaving {
-  animation: car-out 0.5s cubic-bezier(0.55, 0, 1, 0.45) both;
-}
-
-.is-active .slide-line {
-  animation: line-in 0.9s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* The second line, then the sentence, each a moment later. */
-.is-active span + span .slide-line {
-  animation-delay: 0.57s;
-}
-
-.is-active .slide-sub {
-  animation: fade-up 0.8s 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.slide-text.is-leaving {
-  animation: text-out 0.4s ease-in both;
-}
-
-@keyframes car-in {
-  from {
-    opacity: 0;
-    transform: translateX(35%);
-  }
-  40% {
-    opacity: 1;
-  }
-}
-
-@keyframes car-out {
-  from {
-    visibility: visible;
-  }
-  to {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateX(-22%);
-  }
-}
-
-@keyframes line-in {
-  from {
-    transform: translateY(125%);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-}
-
-@keyframes text-out {
-  from {
-    visibility: visible;
-  }
-  to {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(-18px);
-  }
-}
-
 @layer base {
   html {
     scrollbar-gutter: stable;
@@ -276,10 +187,10 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    /* The login card and the home slides keep moving (asked for by Umer); the rest stays still. */
-    *:not(.auth-card, .auth-card *, .hero-motion *),
-    *:not(.auth-card, .auth-card *, .hero-motion *)::before,
-    *:not(.auth-card, .auth-card *, .hero-motion *)::after {
+    /* The login card keeps moving (asked for by Umer); the rest stays still. */
+    *:not(.auth-card, .auth-card *),
+    *:not(.auth-card, .auth-card *)::before,
+    *:not(.auth-card, .auth-card *)::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }

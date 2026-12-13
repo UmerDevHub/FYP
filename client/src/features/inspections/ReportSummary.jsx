@@ -1,7 +1,7 @@
 import { INSPECTION_RESULTS } from '@v360/shared/constants';
 import { RESULT_LOOKS } from '../../components/ResultMark.jsx';
 
-// "24 checks: 21 good, 2 fair, 1 poor"
+// "175 checks: 159 good, 13 fair, 3 poor"
 function describeResults(results) {
   const parts = [];
   for (const result of INSPECTION_RESULTS) {

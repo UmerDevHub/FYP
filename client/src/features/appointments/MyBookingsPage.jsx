@@ -1,22 +1,22 @@
 import { APPOINTMENT_STATUS, APPOINTMENT_TYPE, INSPECTION_STATUS } from '@v360/shared/constants';
-import { CalendarClock, ClipboardList, FileText, MapPin } from 'lucide-react';
+import { CalendarClock, ClipboardCheck, KeyRound, MapPin } from 'lucide-react';
 import { Link } from 'react-router';
-import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
-import { EmptyState } from '../../components/feedback.jsx';
+import { EmptyBox } from '../../components/site/parts.jsx';
 import { AppointmentStatusBadge } from '../../components/statusBadges.jsx';
 import { formatDateTime } from '../../lib/format.js';
+import { AccountHeading } from '../account/MyAccountShell.jsx';
 import { useMyAppointments } from './appointmentHooks.js';
 import CancelAppointment from './CancelAppointment.jsx';
 
 function describe(appointment) {
   if (appointment.type === APPOINTMENT_TYPE.TEST_DRIVE) {
-    return `Test drive: ${appointment.vehicleYear} ${appointment.vehicleMake} ${appointment.vehicleModel}`;
+    return `Test Drive: ${appointment.vehicleMake} ${appointment.vehicleModel} ${appointment.vehicleYear}`;
   }
-  return `Inspection of your ${appointment.carYear} ${appointment.carMake} ${appointment.carModel}`;
+  return `Inspection: ${appointment.carMake} ${appointment.carModel} ${appointment.carYear}`;
 }
 
-function AppointmentCard({ appointment }) {
+function BookingRow({ appointment }) {
   const isOpen =
     appointment.status === APPOINTMENT_STATUS.REQUESTED ||
     appointment.status === APPOINTMENT_STATUS.CONFIRMED;
@@ -24,47 +24,51 @@ function AppointmentCard({ appointment }) {
   const canCancel =
     isOpen && !appointment.inspectionId && new Date(appointment.slotStart) > new Date();
   const isReportReady = appointment.inspectionStatus === INSPECTION_STATUS.APPROVED;
+  const Icon = appointment.type === APPOINTMENT_TYPE.TEST_DRIVE ? KeyRound : ClipboardCheck;
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-5">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="font-heading text-[17px] font-bold text-petrol">
-            {describe(appointment)}
-          </h2>
+    <li className="site-box flex items-center gap-5 px-5 py-5 max-sm:flex-col max-sm:items-stretch max-sm:gap-3 max-sm:px-4">
+      <span
+        aria-hidden="true"
+        className="flex size-14 shrink-0 items-center justify-center rounded-full bg-plate-tint text-plate max-sm:hidden"
+      >
+        <Icon className="size-7" strokeWidth={1.5} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <h2 className="font-heading text-[16px] leading-[22px]">{describe(appointment)}</h2>
           <AppointmentStatusBadge status={appointment.status} />
         </div>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-muted">
+        <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarClock aria-hidden="true" className="size-4 shrink-0" />
+            <CalendarClock aria-hidden="true" className="size-4 shrink-0 text-muted" />
             {formatDateTime(appointment.slotStart)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <MapPin aria-hidden="true" className="size-4 shrink-0" />
+            <MapPin aria-hidden="true" className="size-4 shrink-0 text-muted" />
             {appointment.branchName}
           </span>
         </p>
-        {appointment.cancelReason && (
-          <p className="mt-1.5 text-[13.5px] text-ink">Reason: {appointment.cancelReason}</p>
-        )}
+        {appointment.cancelReason && <p className="mt-1.5">Reason: {appointment.cancelReason}</p>}
         {appointment.inspectionId && !isReportReady && (
-          <p className="mt-1.5 text-[13.5px] text-muted">
+          <p className="mt-1.5 text-muted">
             The inspection has started. The report appears here after the manager approves it.
           </p>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {isReportReady && (
-          <Link
-            to={`/my-bookings/${appointment.id}/report`}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-plate px-3.5 font-heading text-[13px] font-bold text-white hover:brightness-95"
-          >
-            <FileText aria-hidden="true" className="size-4" />
-            Read the report
-          </Link>
-        )}
-        {canCancel && <CancelAppointment appointment={appointment} needsReason={false} />}
-      </div>
+      {(isReportReady || canCancel) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {isReportReady && (
+            <Link
+              to={`/my-bookings/${appointment.id}/report`}
+              className="site-btn site-btn-accent min-h-9 px-3.5 text-[14px] max-sm:w-full"
+            >
+              View Inspection Report
+            </Link>
+          )}
+          {canCancel && <CancelAppointment appointment={appointment} needsReason={false} />}
+        </div>
+      )}
     </li>
   );
 }
@@ -74,45 +78,34 @@ export default function MyBookingsPage() {
   const bookings = useMyAppointments();
 
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <>
       <title>My bookings | AK Motors</title>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-[28px] leading-tight font-extrabold tracking-tight text-petrol sm:text-[34px]">
-            My bookings
-          </h1>
-          <p className="mt-1 text-[14px] text-muted">
-            Your test drives and the inspections of your own car.
-          </p>
-        </div>
-        <Link
-          to="/book-inspection"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-plate px-5 font-heading text-[14px] font-bold text-white hover:brightness-95"
-        >
-          <ClipboardList aria-hidden="true" className="size-4" />
-          Book an inspection
+      <AccountHeading title="My Bookings">
+        <Link to="/book-inspection" className="site-btn site-btn-accent min-h-9 text-[14px]">
+          Schedule Inspection
         </Link>
-      </div>
+      </AccountHeading>
 
-      <div className="mt-6">
-        {bookings.isPending && <LoadingText>Loading your bookings.</LoadingText>}
-        {bookings.isError && (
-          <LoadError message={bookings.error.message} onRetry={bookings.refetch} />
-        )}
-        {bookings.isSuccess && bookings.data.length === 0 && (
-          <EmptyState
-            icon={CalendarClock}
-            message="You have no bookings yet. Open a car and choose Book a test drive, or book an inspection of your own car."
-          />
-        )}
-        {bookings.isSuccess && bookings.data.length > 0 && (
-          <ul className="space-y-3">
-            {bookings.data.map((appointment) => (
-              <AppointmentCard key={appointment.id} appointment={appointment} />
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+      {bookings.isPending && <LoadingText>Loading your bookings.</LoadingText>}
+      {bookings.isError && (
+        <EmptyBox message="We could not load your bookings.">
+          <button
+            type="button"
+            onClick={() => bookings.refetch()}
+            className="site-btn site-btn-accent"
+          >
+            Try Again
+          </button>
+        </EmptyBox>
+      )}
+      {bookings.data?.length === 0 && <EmptyBox message="No bookings found." />}
+      {bookings.data?.length > 0 && (
+        <ul className="space-y-5 max-sm:space-y-3">
+          {bookings.data.map((appointment) => (
+            <BookingRow key={appointment.id} appointment={appointment} />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

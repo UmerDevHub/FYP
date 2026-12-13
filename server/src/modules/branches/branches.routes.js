@@ -44,9 +44,10 @@ async function updateBranchWithLog(trx, admin, branchId, changes, action) {
   return saved;
 }
 
+// Anyone may read these: the website shows where a branch is and how to call it.
 branchesRouter.get('/', async (req, res) => {
   const branches = await db('branches')
-    .select(['id', 'name', 'city'])
+    .select(['id', 'name', 'city', 'address', 'phone'])
     .where({ isActive: true })
     .orderBy('id');
 

@@ -1,97 +1,118 @@
 import { MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router';
-import { useAuth } from './AuthProvider.jsx';
-import BrandLogo from '../components/BrandLogo.jsx';
+import {
+  BODY_TYPE_LINKS,
+  BUDGET_LINKS,
+  CATEGORY_LINKS,
+  makeFacetLinks,
+} from '../features/public/browseLinks.js';
+import { useCarFacets } from '../features/public/publicHooks.js';
 import { useBranches } from '../features/sell/sellHooks.js';
+import { useAuth } from './AuthProvider.jsx';
 
-const COLUMNS = [
-  {
-    title: 'Buy',
-    links: [
-      { to: '/cars', label: 'All cars' },
-      { to: '/cars?transmission=automatic', label: 'Automatic cars' },
-      { to: '/cars?maxPrice=3000000', label: 'Under Rs 30 lakh' },
-    ],
-  },
-  {
-    title: 'Sell',
-    links: [
-      { to: '/sell', label: 'Sell your car' },
-      { to: '/book-inspection', label: 'Book an inspection' },
-    ],
-  },
+const EXPLORE_LINKS = [
+  { to: '/used-cars', label: 'Used Cars' },
+  { to: '/cars', label: 'All Cars for Sale' },
+  { to: '/book-inspection', label: 'Car Inspection' },
+  { to: '/#branches', label: 'Our Branches' },
 ];
 
-// The last column depends on whether the person is logged in.
 const GUEST_LINKS = [
-  { to: '/login', label: 'Log in' },
-  { to: '/register', label: 'Register' },
+  { to: '/login', label: 'Sign In' },
+  { to: '/register', label: 'Sign Up' },
+  { to: '/forgot-password', label: 'Forgot Password' },
 ];
 
 const USER_LINKS = [
-  { to: '/account', label: 'My profile' },
+  { to: '/account', label: 'My Profile' },
   { to: '/notifications', label: 'Notifications' },
 ];
 
+const SELL_LINKS = [
+  { to: '/sell', label: 'Sell Your Car' },
+  { to: '/my-requests', label: 'My Sell Requests' },
+  { to: '/my-bookings', label: 'My Bookings' },
+];
+
+function addEnding(links, start, end) {
+  return links.map((link) => ({ ...link, label: `${start}${link.label}${end}` }));
+}
+
+function LinkColumn({ title, links }) {
+  if (links.length === 0) return null;
+  return (
+    <nav aria-label={title}>
+      <h2 className="font-body text-[16px] font-normal text-white">{title}</h2>
+      <ul className="mt-3">
+        {links.slice(0, 9).map((link) => (
+          <li key={link.label}>
+            <Link
+              to={link.to}
+              className="block py-[3px] text-[12.5px] leading-[16px] text-[#a9a9a9] hover:text-white max-sm:py-2 max-sm:text-[14px]"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function BranchColumn({ branches }) {
+  return (
+    <div>
+      <h2 className="font-body text-[16px] font-normal text-white">Visit Our Branches</h2>
+      <ul className="mt-3 space-y-3 text-[12.5px] text-[#a9a9a9] max-sm:text-[14px]">
+        {branches.map((branch) => (
+          <li key={branch.id}>
+            <p className="flex items-start gap-1.5 text-white">
+              <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#f08a4b]" />
+              {branch.name}, {branch.city}
+            </p>
+            {branch.phone && (
+              <a
+                href={`tel:${branch.phone}`}
+                className="mt-0.5 inline-flex items-center gap-1.5 py-1 hover:text-white"
+              >
+                <Phone aria-hidden="true" className="size-3.5" />
+                {branch.phone}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function Footer() {
   const { user } = useAuth();
-  const columns = [...COLUMNS, { title: 'Account', links: user ? USER_LINKS : GUEST_LINKS }];
+  const facets = useCarFacets().data;
   const branches = useBranches().data ?? [];
 
+  const makes = addEnding(makeFacetLinks(facets?.make, 'make'), '', ' Cars for Sale');
+  const cities = addEnding(makeFacetLinks(facets?.city, 'city'), 'Cars in ', '');
+  const colours = addEnding(makeFacetLinks(facets?.colour, 'colour'), '', ' Cars');
+
   return (
-    <footer className="mt-auto w-full shrink-0 bg-petrol text-white print:hidden">
-      <div className="mx-auto max-w-page px-4 py-12 sm:px-8 lg:px-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.4fr]">
-          <div>
-            <Link to="/" className="inline-flex">
-              <BrandLogo tone="light" className="h-14 w-auto" />
-            </Link>
-            <p className="mt-3 max-w-[240px] text-[14px] text-white/70">
-              Used cars with an inspection report you can read before you visit.
-            </p>
-          </div>
-
-          {columns.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
-              <h2 className="text-[14px] font-bold text-white">{column.title}</h2>
-              <ul className="mt-3 space-y-2">
-                {column.links.map((link) => (
-                  <li key={link.label}>
-                    <Link to={link.to} className="text-[14px] text-white/70 hover:text-plate">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-
-          <div>
-            <h2 className="text-[14px] font-bold text-white">Our branches</h2>
-            <ul className="mt-3 space-y-2">
-              {branches.map((branch) => (
-                <li key={branch.id} className="flex flex-wrap items-center gap-x-3 text-[14px]">
-                  <span className="inline-flex items-center gap-1.5 text-white/90">
-                    <MapPin aria-hidden="true" className="size-4 text-plate" />
-                    {branch.city}
-                  </span>
-                  {branch.phone && (
-                    <a
-                      href={`tel:${branch.phone}`}
-                      className="inline-flex items-center gap-1 text-white/60 hover:text-white"
-                    >
-                      <Phone aria-hidden="true" className="size-3.5" />
-                      {branch.phone}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+    <footer className="w-full shrink-0 border-t border-black bg-[#222222] pt-9 print:hidden">
+      <div className="site-container">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[repeat(4,1fr)_1.25fr]">
+          <LinkColumn title="Cars By Make" links={makes} />
+          <LinkColumn title="Cars By City" links={cities} />
+          <LinkColumn title="Explore AK Motors" links={EXPLORE_LINKS} />
+          <LinkColumn title="My Account" links={user ? USER_LINKS : GUEST_LINKS} />
+          <LinkColumn title="Sell On AK Motors" links={SELL_LINKS} />
+          <LinkColumn title="Cars by Category" links={CATEGORY_LINKS} />
+          <LinkColumn title="Cars by Body Type" links={BODY_TYPE_LINKS} />
+          <LinkColumn title="Cars by Color" links={colours} />
+          <LinkColumn title="Cars by Budget" links={BUDGET_LINKS} />
+          <BranchColumn branches={branches} />
         </div>
 
-        <p className="mt-10 border-t border-white/10 pt-5 text-[13px] text-white/50">
-          © {new Date().getFullYear()} AK Motors. All rights reserved.
+        <p className="mt-8 border-t border-white/20 py-6 text-center text-[12.5px] text-[#a9a9a9]">
+          Copyright © {new Date().getFullYear()} AK Motors. All Rights Reserved.
         </p>
       </div>
     </footer>

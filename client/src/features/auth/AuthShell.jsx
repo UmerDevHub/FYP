@@ -80,19 +80,21 @@ export function AuthField({
 // A single card for the password pages.
 export default function AuthShell({ backTo = '/cars', backLabel = 'Back to cars', children }) {
   return (
-    <div className="auth-card mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-line bg-white text-ink shadow-[0_30px_70px_rgb(0_0_0_/_0.12)]">
-      <div className="flex justify-center bg-petrol py-6">
-        <BrandLogo tone="light" className="h-16 w-auto" />
-      </div>
-      <div className="p-6 sm:p-8">
-        <Link
-          to={backTo}
-          className="mb-3 inline-flex min-h-target items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-plate"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          {backLabel}
-        </Link>
-        {children}
+    <div className="px-4 py-12 max-sm:py-6">
+      <div className="auth-card mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-line bg-white text-ink">
+        <div className="flex justify-center bg-petrol py-6">
+          <BrandLogo tone="light" className="h-16 w-auto" />
+        </div>
+        <div className="p-6 sm:p-8">
+          <Link
+            to={backTo}
+            className="mb-3 inline-flex min-h-target items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-plate"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {backLabel}
+          </Link>
+          {children}
+        </div>
       </div>
     </div>
   );

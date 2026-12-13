@@ -111,14 +111,12 @@ async function insertReturnedInspection(trx, staff, manager) {
   const inspection = inspections[0];
 
   // It was submitted once, so it has every answer, four photos and its history.
-  const checklist = await trx('checklist_items');
+  const checklist = await trx('checklist_items').orderBy('sort_order');
+  const results = [];
   for (const item of checklist) {
-    await trx('inspection_results').insert({
-      inspection_id: inspection.id,
-      checklist_item_id: item.id,
-      result: 'good',
-    });
+    results.push({ inspection_id: inspection.id, checklist_item_id: item.id, result: 'good' });
   }
+  await trx('inspection_results').insert(results);
 
   const fileNames = await copyPictures('sedan-white', 'inspection-returned-toyota-corolla-xli');
   for (const fileName of fileNames) {

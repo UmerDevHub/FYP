@@ -1,56 +1,48 @@
-import { CarFront, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
+import CarOutline from '../components/site/CarOutline.jsx';
+
+function MessageBox({ title, text, children }) {
+  return (
+    <div className="site-container py-12">
+      <div className="site-box flex flex-col items-center px-6 py-14 text-center">
+        <CarOutline className="h-20 w-44" />
+        <h1 className="site-title mt-6">{title}</h1>
+        <p className="mt-2 mb-6">{text}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 // Shown inside the public layout, so the menu is there.
 export function NotFoundPage() {
   return (
-    <div className="mx-auto mt-6 flex max-w-lg flex-col items-center rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-2xs">
-      <span
-        aria-hidden="true"
-        className="inline-flex size-14 items-center justify-center rounded-full bg-petrol-tint text-petrol"
+    <>
+      <title>Page not found | AK Motors</title>
+      <MessageBox
+        title="This page does not exist"
+        text="Check the address, or go back to the list of cars."
       >
-        <CarFront className="size-7" />
-      </span>
-      <h1 className="mt-4 font-heading text-[24px] font-bold text-petrol">
-        This page does not exist
-      </h1>
-      <p className="mt-2 text-[14.5px] text-muted">
-        Check the address, or go back to the list of cars.
-      </p>
-      <Link
-        to="/cars"
-        className="mt-5 inline-flex min-h-target items-center justify-center rounded-xl bg-plate px-5 font-heading text-[14px] font-bold text-ink shadow-2xs transition-[background-color,color,filter,scale] hover:brightness-95"
-      >
-        Go to the cars
-      </Link>
-    </div>
+        <Link to="/cars" className="site-btn site-btn-accent">
+          See All Cars
+        </Link>
+      </MessageBox>
+    </>
   );
 }
 
 // Shown when a page breaks while loading. The details stay in the browser console.
 export function ErrorPage() {
   return (
-    <main className="mx-auto max-w-page px-4 py-12">
-      <div className="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-2xs">
-        <span
-          aria-hidden="true"
-          className="inline-flex size-14 items-center justify-center rounded-full bg-fail/10 text-fail"
-        >
-          <TriangleAlert className="size-7" />
-        </span>
-        <h1 className="mt-4 font-heading text-[24px] font-bold text-petrol">
-          This page could not load
-        </h1>
-        <p className="mt-2 text-[14.5px] text-muted">
-          Reload the page. If it happens again, try again in a few minutes.
-        </p>
-        <a
-          href="/"
-          className="mt-5 inline-flex min-h-target items-center justify-center rounded-xl bg-plate px-5 font-heading text-[14px] font-bold text-ink shadow-2xs transition-[background-color,color,filter,scale] hover:brightness-95"
-        >
-          Go to the cars
+    <main className="site min-h-screen">
+      <MessageBox
+        title="This page could not load"
+        text="Reload the page. If it happens again, try again in a few minutes."
+      >
+        <a href="/" className="site-btn site-btn-accent">
+          Go to the Home Page
         </a>
-      </div>
+      </MessageBox>
     </main>
   );
 }

@@ -31,7 +31,7 @@ function AskForNewLink({ message }) {
       </div>
       <Link
         to="/forgot-password"
-        className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-plate px-5 font-heading text-[14px] font-bold text-ink shadow-2xs transition-[filter,scale] hover:brightness-95"
+        className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
       >
         Ask for a new link
       </Link>
@@ -73,15 +73,13 @@ export default function ResetPasswordPage() {
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-pass/12 text-pass">
             <CheckCircle2 aria-hidden="true" className="size-7" />
           </div>
-          <h1 className="mt-4 font-heading text-[24px] font-extrabold text-petrol">
-            Your password is changed
-          </h1>
+          <h1 className="mt-4 site-title">Your password is changed</h1>
           <p className="mt-2 text-[14px] text-muted" role="status">
             {successMessage}
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-plate px-5 font-heading text-[15px] font-bold text-ink shadow-xs transition-[filter,scale] hover:brightness-95"
+            className="mt-6 site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
           >
             Log in
           </Link>
@@ -94,9 +92,7 @@ export default function ResetPasswordPage() {
     <AuthShell backTo="/login" backLabel="Back to log in">
       <title>Set a new password | AK Motors</title>
 
-      <h1 className="font-heading text-[26px] leading-tight font-extrabold tracking-tight text-petrol">
-        Set a new password
-      </h1>
+      <h1 className="site-title">Set a new password</h1>
 
       {!token ? (
         <AskForNewLink message="This link is not complete. Open the link from the e-mail again." />
@@ -126,7 +122,7 @@ export default function ResetPasswordPage() {
             type="submit"
             disabled={resetPassword.isPending}
             aria-busy={resetPassword.isPending}
-            className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-plate px-5 font-heading text-[15px] font-bold text-ink shadow-xs transition-[filter,scale] hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+            className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
           >
             {resetPassword.isPending && <Spinner />}
             {resetPassword.isPending ? 'Saving password…' : 'Save new password'}

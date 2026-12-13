@@ -6,6 +6,8 @@ import BranchesPage from '../features/admin/BranchesPage.jsx';
 import ChecklistPage from '../features/admin/ChecklistPage.jsx';
 import UsersPage from '../features/admin/UsersPage.jsx';
 import AccountPage from '../features/account/AccountPage.jsx';
+import MyNotificationsPage from '../features/account/MyNotificationsPage.jsx';
+import MyProfilePage from '../features/account/MyProfilePage.jsx';
 import NotificationsPage from '../features/account/NotificationsPage.jsx';
 import FavouritesPage from '../features/favourites/FavouritesPage.jsx';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage.jsx';
@@ -18,6 +20,8 @@ import DashboardPage from '../features/dashboard/DashboardPage.jsx';
 import CarPage from '../features/public/CarPage.jsx';
 import CarsPage from '../features/public/CarsPage.jsx';
 import HomePage from '../features/public/HomePage.jsx';
+import CarReportPage from '../features/report/CarReportPage.jsx';
+import UsedCarsPage from '../features/public/UsedCarsPage.jsx';
 import MyRequestPage from '../features/sell/MyRequestPage.jsx';
 import MyRequestsPage from '../features/sell/MyRequestsPage.jsx';
 import SellYourCarPage from '../features/sell/SellYourCarPage.jsx';
@@ -33,7 +37,7 @@ import StockPage from '../features/vehicles/StockPage.jsx';
 import VehicleHistoryPage from '../features/vehicles/VehicleHistoryPage.jsx';
 import VehiclePage from '../features/vehicles/VehiclePage.jsx';
 import VehiclesPage from '../features/vehicles/VehiclesPage.jsx';
-import { AuthProvider } from './AuthProvider.jsx';
+import { AuthProvider, useAuth } from './AuthProvider.jsx';
 import { RequireLogin, RequireRole } from './guards.jsx';
 import { AccountLayout, HomeLayout, PublicLayout, StaffLayout } from './layouts.jsx';
 import { ErrorPage, NotFoundPage } from './pages.jsx';
@@ -69,6 +73,12 @@ function guard(page, roles) {
   );
 }
 
+// Two pages share an address: customers see the look of the website, staff that of the workspace.
+function ByRole({ customer, staff }) {
+  const { user } = useAuth();
+  return user.role === ROLE.CUSTOMER ? customer : staff;
+}
+
 // Every address of the app. A layout route has no path: it only wraps the pages inside it.
 const router = createBrowserRouter([
   {
@@ -79,8 +89,10 @@ const router = createBrowserRouter([
       {
         Component: PublicLayout,
         children: [
+          { path: 'used-cars', Component: UsedCarsPage },
           { path: 'cars', Component: CarsPage },
           { path: 'cars/:carId', Component: CarPage },
+          { path: 'cars/:carId/inspection-report', Component: CarReportPage },
           // One component for both addresses, so it stays on the screen and can animate.
           {
             Component: AuthSlider,
@@ -92,11 +104,7 @@ const router = createBrowserRouter([
           { path: 'forgot-password', Component: ForgotPasswordPage },
           { path: 'reset-password', Component: ResetPasswordPage },
           { path: 'sell', element: guard(<SellYourCarPage />, [ROLE.CUSTOMER]) },
-          { path: 'my-requests', element: guard(<MyRequestsPage />, [ROLE.CUSTOMER]) },
-          { path: 'my-requests/:requestId', element: guard(<MyRequestPage />, [ROLE.CUSTOMER]) },
-          { path: 'favourites', element: guard(<FavouritesPage />, [ROLE.CUSTOMER]) },
           { path: 'book-inspection', element: guard(<BookInspectionPage />, [ROLE.CUSTOMER]) },
-          { path: 'my-bookings', element: guard(<MyBookingsPage />, [ROLE.CUSTOMER]) },
           {
             path: 'my-bookings/:appointmentId/report',
             element: guard(<OwnCarReportPage />, [ROLE.CUSTOMER]),
@@ -107,8 +115,20 @@ const router = createBrowserRouter([
       {
         Component: AccountLayout,
         children: [
-          { path: 'account', element: guard(<AccountPage />) },
-          { path: 'notifications', element: guard(<NotificationsPage />) },
+          {
+            path: 'account',
+            element: guard(<ByRole customer={<MyProfilePage />} staff={<AccountPage />} />),
+          },
+          {
+            path: 'notifications',
+            element: guard(
+              <ByRole customer={<MyNotificationsPage />} staff={<NotificationsPage />} />,
+            ),
+          },
+          { path: 'my-requests', element: guard(<MyRequestsPage />, [ROLE.CUSTOMER]) },
+          { path: 'my-requests/:requestId', element: guard(<MyRequestPage />, [ROLE.CUSTOMER]) },
+          { path: 'favourites', element: guard(<FavouritesPage />, [ROLE.CUSTOMER]) },
+          { path: 'my-bookings', element: guard(<MyBookingsPage />, [ROLE.CUSTOMER]) },
         ],
       },
       {

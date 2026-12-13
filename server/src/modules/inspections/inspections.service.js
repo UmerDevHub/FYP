@@ -112,7 +112,15 @@ function findChecklistOf(inspection) {
 
   return db('checklistItems')
     .join('inspectionResults', 'inspectionResults.checklistItemId', 'checklistItems.id')
-    .select(['checklistItems.id', 'checklistItems.category', 'checklistItems.name'])
+    .select([
+      'checklistItems.id',
+      'checklistItems.category',
+      'checklistItems.groupName',
+      'checklistItems.name',
+      'checklistItems.goodLabel',
+      'checklistItems.fairLabel',
+      'checklistItems.poorLabel',
+    ])
     .where('inspectionResults.inspectionId', inspection.id)
     .orderBy('checklistItems.sortOrder');
 }
@@ -120,7 +128,10 @@ function findChecklistOf(inspection) {
 export async function getInspection(user, inspectionId) {
   const inspection = await loadInspection(user, inspectionId);
   const checklist = await findChecklistOf(inspection);
-  const results = await findResults(inspectionId);
+  const savedResults = await findResults(inspectionId);
+  // A draft that was started with the older, shorter checklist is answered again from the start.
+  const itemIds = new Set(checklist.map((item) => item.id));
+  const results = savedResults.filter((result) => itemIds.has(result.checklistItemId));
   const photos = await findPhotos(inspectionId);
   const events = await db('inspectionEvents')
     .join('users', 'users.id', 'inspectionEvents.userId')
@@ -162,8 +173,7 @@ export async function getInspectionPdf(user, inspectionId) {
     }
 
     results.push({
-      category: item.category,
-      name: item.name,
+      ...item,
       result: resultValue,
       remarks: remarksValue,
     });

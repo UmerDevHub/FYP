@@ -4,8 +4,34 @@ import LoadingText from '../../components/LoadingText.jsx';
 import { useFreeSlots } from './appointmentHooks.js';
 
 // Today in Pakistan time, as the date box wants it (2026-12-09).
-function getToday() {
+export function getToday() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+}
+
+export function SlotButtons({ slots, chosenSlot, onChoose }) {
+  return (
+    <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {slots.map((slot) => {
+        const isChosen = chosenSlot === slot.time;
+        let classes = 'border-line bg-white text-ink hover:border-petrol/50';
+        if (isChosen) classes = 'border-petrol bg-petrol text-paper';
+        if (slot.isTaken)
+          classes = 'cursor-not-allowed border-line bg-paper text-muted line-through';
+        return (
+          <button
+            key={slot.time}
+            type="button"
+            disabled={slot.isTaken}
+            aria-pressed={isChosen}
+            onClick={() => onChoose(slot.time)}
+            className={`min-h-target rounded-xl border px-2 text-[14px] font-semibold in-[.site]:rounded-[3px] in-[.site]:font-normal transition-colors ${classes}`}
+          >
+            {slot.time}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 // FR-CUS-08 and FR-CUS-09: the date and the time slot. A slot that is taken or has passed cannot be
@@ -52,27 +78,7 @@ export default function SlotPicker({
           </p>
         )}
         {slots.isSuccess && (
-          <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {slots.data.map((slot) => {
-              const isChosen = chosenSlot === slot.time;
-              let classes = 'border-line bg-white text-ink hover:border-petrol/50';
-              if (isChosen) classes = 'border-petrol bg-petrol text-paper';
-              if (slot.isTaken)
-                classes = 'cursor-not-allowed border-line bg-paper text-muted line-through';
-              return (
-                <button
-                  key={slot.time}
-                  type="button"
-                  disabled={slot.isTaken}
-                  aria-pressed={isChosen}
-                  onClick={() => chooseSlot(slot.time)}
-                  className={`min-h-target rounded-xl border px-2 text-[14px] font-semibold transition-colors ${classes}`}
-                >
-                  {slot.time}
-                </button>
-              );
-            })}
-          </div>
+          <SlotButtons slots={slots.data} chosenSlot={chosenSlot} onChoose={chooseSlot} />
         )}
         {formState.errors.slot?.message && (
           <p className="mt-1 text-[12px] font-semibold text-fail">

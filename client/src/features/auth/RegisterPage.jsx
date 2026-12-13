@@ -55,10 +55,8 @@ export default function RegisterForm({ onDone }) {
 
   return (
     <>
-      <h1 className="font-heading text-[26px] leading-tight font-extrabold tracking-tight text-petrol">
-        Create your account
-      </h1>
-      <p className="mt-1 text-[13.5px] text-muted">Save cars you like and sell your car to us</p>
+      <h1 className="site-title">Create your account</h1>
+      <p className="mt-1 text-[14px] text-muted">Save cars you like and sell your car to us</p>
 
       {formError && (
         <div
@@ -129,7 +127,7 @@ export default function RegisterForm({ onDone }) {
           type="submit"
           disabled={registerAccount.isPending}
           aria-busy={registerAccount.isPending}
-          className="mt-1 inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-plate px-5 font-heading text-[15px] font-bold text-ink shadow-xs transition-[filter,scale] hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          className="mt-1 site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
         >
           {registerAccount.isPending && <Spinner />}
           {registerAccount.isPending ? 'Creating account…' : 'Create account'}

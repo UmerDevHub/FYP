@@ -87,10 +87,8 @@ export default function LoginForm({ onDone }) {
         </div>
       )}
 
-      <h1 className="font-heading text-[26px] leading-tight font-extrabold tracking-tight text-petrol">
-        Welcome back
-      </h1>
-      <p className="mt-1 text-[13.5px] text-muted">
+      <h1 className="site-title">Welcome back</h1>
+      <p className="mt-1 text-[14px] text-muted">
         Log in to save cars and follow your sell requests
       </p>
 
@@ -117,7 +115,7 @@ export default function LoginForm({ onDone }) {
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
-            className="inline-flex min-h-6 items-center text-[13px] font-semibold text-petrol hover:underline"
+            className="inline-flex min-h-6 items-center text-[13px] site-link"
           >
             Forgot password?
           </Link>
@@ -127,7 +125,7 @@ export default function LoginForm({ onDone }) {
           type="submit"
           disabled={logIn.isPending}
           aria-busy={logIn.isPending}
-          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-plate px-5 font-heading text-[15px] font-bold text-ink shadow-xs transition-[filter,scale] hover:brightness-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+          className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
         >
           {logIn.isPending && <Spinner />}
           {logIn.isPending ? 'Logging in…' : 'Log in'}

@@ -78,7 +78,7 @@ function SlidingPanel({ isLogin }) {
             }`}
           >
             <BrandLogo tone="light" className="h-20 w-auto" />
-            <p className="mt-8 font-heading text-[32px] font-extrabold">{panel.title}</p>
+            <p className="mt-8 font-heading text-[28px] font-bold">{panel.title}</p>
             <p className="mt-3 max-w-[290px] text-[15px] leading-relaxed text-white/75">
               {panel.text}
             </p>
@@ -132,7 +132,7 @@ function SuccessScreen({ message }) {
       <span className="auth-pop flex size-24 items-center justify-center rounded-full bg-plate">
         <Check aria-hidden="true" className="size-12" strokeWidth={3} />
       </span>
-      <p className="mt-6 font-heading text-[26px] font-extrabold">{message}</p>
+      <p className="mt-6 font-heading text-[24px] font-bold">{message}</p>
       <p className="mt-2 text-[15px] text-white/70">Taking you in…</p>
     </div>
   );
@@ -150,19 +150,21 @@ export default function AuthSlider() {
   }
 
   return (
-    <div className="auth-card relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-line bg-white text-ink shadow-[0_30px_70px_rgb(0_0_0_/_0.12)]">
-      <title>{isLogin ? 'Log in | AK Motors' : 'Create account | AK Motors'}</title>
-      <MobileTabs isLogin={isLogin} />
-      <div className="grid md:min-h-[660px] md:grid-cols-2">
-        <Pane isActive={isLogin} from="md:-translate-x-16">
-          <LoginForm onDone={finish} />
-        </Pane>
-        <Pane isActive={!isLogin} from="md:translate-x-16">
-          <RegisterForm onDone={finish} />
-        </Pane>
+    <div className="px-4 py-12 max-sm:py-6">
+      <div className="auth-card relative mx-auto w-full max-w-[1000px] overflow-hidden rounded-2xl border border-line bg-white text-ink">
+        <title>{isLogin ? 'Log in | AK Motors' : 'Create account | AK Motors'}</title>
+        <MobileTabs isLogin={isLogin} />
+        <div className="grid md:min-h-[660px] md:grid-cols-2">
+          <Pane isActive={isLogin} from="md:-translate-x-16">
+            <LoginForm onDone={finish} />
+          </Pane>
+          <Pane isActive={!isLogin} from="md:translate-x-16">
+            <RegisterForm onDone={finish} />
+          </Pane>
+        </div>
+        <SlidingPanel isLogin={isLogin} />
+        {success && <SuccessScreen message={success} />}
       </div>
-      <SlidingPanel isLogin={isLogin} />
-      {success && <SuccessScreen message={success} />}
     </div>
   );
 }

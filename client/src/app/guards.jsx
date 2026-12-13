@@ -7,7 +7,11 @@ import { useAuth } from './AuthProvider.jsx';
 // request (FR-AU-06): hiding a page is never the only protection (NFR-SC-02).
 
 function CheckingLogin() {
-  return <LoadingText>Checking your login.</LoadingText>;
+  return (
+    <div className="guard-page">
+      <LoadingText>Checking your login.</LoadingText>
+    </div>
+  );
 }
 
 // Not logged in: go to the login page, and come back here after logging in.
@@ -26,19 +30,21 @@ export function RequireRole({ roles, children }) {
 
   if (!roles.includes(user.role)) {
     return (
-      <div className="mx-auto mt-6 flex max-w-lg flex-col items-center rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-2xs">
-        <span
-          aria-hidden="true"
-          className="inline-flex size-12 items-center justify-center rounded-full bg-fail/10 text-fail"
-        >
-          <ShieldAlert className="size-6" />
-        </span>
-        <h1 className="mt-4 font-heading text-[24px] font-bold text-petrol">
-          This page is not for your account
-        </h1>
-        <p className="mt-2 text-[14.5px] text-muted">
-          You are logged in, but your account cannot open this page.
-        </p>
+      <div className="guard-page">
+        <div className="mx-auto mt-6 flex max-w-lg flex-col items-center rounded-2xl border border-line bg-white px-6 py-12 text-center shadow-2xs">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-12 items-center justify-center rounded-full bg-fail/10 text-fail"
+          >
+            <ShieldAlert className="size-6" />
+          </span>
+          <h1 className="mt-4 font-heading text-[24px] font-bold text-petrol">
+            This page is not for your account
+          </h1>
+          <p className="mt-2 text-[14.5px] text-muted">
+            You are logged in, but your account cannot open this page.
+          </p>
+        </div>
       </div>
     );
   }
