@@ -1,0 +1,270 @@
+/*
+  The look of the staff screens (admin, branch manager and sales staff): soft grey surfaces, white
+  cards, and orange only as the accent. Everything is inside .workspace, so the public website keeps
+  its own look.
+*/
+.workspace {
+  --color-petrol: #17171a;
+  --color-ink: #26262b;
+  --color-muted: #62626b;
+  --color-paper: #f7f7f8;
+  --color-line: #ececef;
+  --color-petrol-tint: #f1f1f3;
+  --color-plate: #e8590c;
+  --color-plate-tint: #fff1e8;
+  /* Colours only the staff screens use. */
+  --ws-page: #fcfcfd;
+  --ws-side: #f5f5f6;
+  --ws-card: #ffffff;
+  --ws-active: #eaeaed;
+  --ws-orange: #f76b15;
+  /* Words and icons on a soft coloured tag: 4.5:1 or more on both themes. */
+  --tone-orange: #b8470d;
+  --tone-amber: #a35a04;
+  --tone-green: #1f7a4d;
+  --tone-red: #c42b30;
+
+  --radius-control: 10px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 16px;
+  /* A mouse needs less room than a finger: 40 px controls here, 44 px on touch screens below. */
+  --spacing-target: 40px;
+
+  background: var(--ws-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+.workspace[data-theme='dark'] {
+  --color-petrol: #f4f4f5;
+  --color-ink: #e4e4e7;
+  --color-muted: #a1a1aa;
+  --color-paper: #222226;
+  --color-line: #2c2c31;
+  --color-petrol-tint: #27272b;
+  --color-plate-tint: #3a2314;
+  --color-amber-tint: #39300f;
+  --color-warn: #f0b45a;
+  --color-pass: #4cc38a;
+  --color-fail: #ff7b72;
+  --color-info: #6cb8e6;
+  --ws-page: #111113;
+  --ws-side: #18181b;
+  --ws-card: #1b1b1e;
+  --ws-active: #2a2a2f;
+  --tone-orange: #ffa057;
+  --tone-amber: #f0b45a;
+  --tone-green: #4cc38a;
+  --tone-red: #ff7b72;
+  color-scheme: dark;
+}
+
+.workspace[data-theme='dark'] .bg-white {
+  background-color: var(--ws-card);
+}
+
+/* A dark button turns light in the dark theme, so its words turn dark. */
+.workspace[data-theme='dark'] .bg-petrol {
+  color: #17171a;
+}
+
+/* The shared table sets its white with other class names. */
+.workspace[data-theme='dark'] [class*='md:bg-white'],
+.workspace[data-theme='dark'] main tbody tr {
+  background-color: var(--ws-card);
+}
+
+.workspace[data-theme='dark'] main tbody tr:hover {
+  background-color: var(--color-paper);
+}
+
+.workspace[data-theme='dark'] .bg-sky-50 {
+  background-color: #12293a;
+}
+
+.workspace h1,
+.workspace h2,
+.workspace h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The page headings of the work screens, a size that fits under the top bar. */
+.workspace main h1 {
+  font-size: 22px;
+}
+
+.workspace main button,
+.workspace main .font-heading {
+  font-family: var(--font-body);
+}
+
+.workspace main button {
+  font-weight: 500;
+}
+
+/* A solid orange button takes a deeper orange, so its white words read at 4.5:1 or more. The bright
+   brand orange stays for icons, bars, borders and tints. */
+.workspace .bg-plate,
+.workspace button.bg-plate {
+  background-color: #c94a0c;
+  color: #fff;
+}
+
+@layer components {
+  .ws-card {
+    background: var(--ws-card);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    box-shadow:
+      0 1px 2px rgb(16 16 24 / 0.03),
+      0 4px 16px rgb(16 16 24 / 0.02);
+  }
+
+  /* The small white buttons: See all, Sort, Filter. */
+  .ws-button {
+    display: inline-flex;
+    min-height: 34px;
+    cursor: pointer;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: var(--ws-card);
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-petrol);
+    box-shadow: 0 1px 2px rgb(16 16 24 / 0.05);
+    transition: background-color 0.15s;
+  }
+
+  .ws-button:hover {
+    background: var(--color-paper);
+  }
+}
+
+/* Status words sit on a soft tint, like the tags of the dashboard lists. */
+.workspace .ui-badge {
+  border-color: transparent;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* Every card on a staff page has the same soft edge and shadow. */
+.workspace main .rounded-2xl.border-line {
+  box-shadow:
+    0 1px 2px rgb(16 16 24 / 0.03),
+    0 4px 16px rgb(16 16 24 / 0.02);
+}
+
+/* Form labels read as labels, not headings. */
+.workspace label.font-semibold,
+.workspace main label .font-semibold {
+  font-weight: 500;
+}
+
+/* In a table a car name reads as a name: no underline until pointed at, and a row of normal height. */
+.workspace main td .ui-textlink {
+  min-height: 28px;
+  font-weight: 500;
+  text-decoration-color: transparent;
+}
+
+.workspace main td .ui-textlink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* On a touch screen every control is at least 44 px tall, so a finger can hit it. */
+@media (pointer: coarse) {
+  .workspace {
+    --spacing-target: 44px;
+  }
+
+  .workspace .ws-button,
+  .workspace .ws-row,
+  .workspace main td .ui-textlink {
+    min-height: 44px;
+  }
+}
+
+/* Numbers in tables line up digit under digit. */
+.workspace main td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A heading that wraps splits into even lines, never one word alone. */
+.workspace main :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* A tap acts at once (no wait for a double-tap zoom), and the pressed look comes from the control
+   itself, not the browser's grey flash. */
+.workspace {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.workspace :is(a, button, input, select, textarea, label, summary) {
+  touch-action: manipulation;
+}
+
+/* A drop-down list in the dark theme stays dark on every system, Windows included. */
+.workspace[data-theme='dark'] :is(select, option) {
+  background-color: var(--ws-card);
+  color: var(--color-ink);
+}
+
+/* Phones zoom in on a field whose text is smaller than 16 px, so on a touch screen it is 16 px. */
+@media (pointer: coarse) {
+  .workspace :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* A page that is a narrow column on the public site uses the full width here, like every staff page. */
+.workspace main .ui-page {
+  max-width: none;
+  margin-inline: 0;
+}
+
+/* Buttons inside a table row stay quiet with a mouse: no outline until pointed at, a lower height. */
+@media (pointer: fine) and (min-width: 768px) {
+  .workspace main .ws-row-actions > button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding-inline: 10px;
+    white-space: nowrap;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* "Nothing here" is one quiet line in a card, with its next step on the right, not a tall box.
+   For every page, staff and customer, so it is not limited to .workspace. */
+main .ui-empty {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: 12px 14px;
+  padding: 18px 20px;
+  text-align: left;
+}
+
+main .ui-empty > span {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+main .ui-empty > span svg {
+  width: 20px;
+  height: 20px;
+}
+
+main .ui-empty > p {
+  flex: 1 1 14rem;
+  max-width: none;
+  color: var(--color-ink);
+}
