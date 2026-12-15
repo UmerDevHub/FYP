@@ -1,5 +1,5 @@
 import { ACQUISITION_TYPE } from '@v360/shared/constants';
-import { Wallet } from 'lucide-react';
+import { HandCoinsIcon } from '@phosphor-icons/react';
 import { Field, Select } from '../../components/ui.jsx';
 import FormSection from './FormSection.jsx';
 
@@ -9,18 +9,17 @@ const TYPE_OPTIONS = [
   { value: ACQUISITION_TYPE.CONSIGNMENT, label: 'Consignment' },
 ];
 
-// FR-SS-01: the arrival date and the acquisition of a car that was in the showroom before the system.
 export default function AcquisitionSection({ register, errors, acquisitionType }) {
   return (
-    <FormSection icon={Wallet} title="Arrival and acquisition">
+    <FormSection title="Arrival and acquisition" Icon={HandCoinsIcon}>
       <Field
-        label="Date the car arrived"
+        label="Date the vehicle arrived"
         type="date"
         error={errors.arrivedOn?.message}
         {...register('arrivedOn')}
       />
       <Select
-        label="How did we get the car?"
+        label="How did we get the vehicle?"
         options={TYPE_OPTIONS}
         error={errors.acquisitionType?.message}
         {...register('acquisitionType')}

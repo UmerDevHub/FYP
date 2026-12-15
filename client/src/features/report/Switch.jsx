@@ -1,4 +1,3 @@
-// An on-off switch with its name on the left. The whole row can be clicked.
 export default function Switch({ label, isOn, onChange, className = '' }) {
   return (
     <button

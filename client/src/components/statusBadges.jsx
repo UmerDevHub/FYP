@@ -6,9 +6,8 @@ import {
 } from '@v360/shared/constants';
 import { Badge } from './ui.jsx';
 
-// NFR-US-03: a status is always shown as a word; the colour only supports it.
 const SELL_REQUEST_BADGES = {
-  [SELL_REQUEST_STATUS.PENDING]: { label: 'Pending', tone: 'neutral' },
+  [SELL_REQUEST_STATUS.PENDING]: { label: 'Pending', tone: 'warn' },
   [SELL_REQUEST_STATUS.ACCEPTED]: { label: 'Accepted', tone: 'info' },
   [SELL_REQUEST_STATUS.REJECTED]: { label: 'Not accepted', tone: 'fail' },
   [SELL_REQUEST_STATUS.COMPLETED]: { label: 'Car arrived', tone: 'pass' },
@@ -26,9 +25,11 @@ const APPOINTMENT_BADGES = {
   [APPOINTMENT_STATUS.COMPLETED]: { label: 'Completed', tone: 'pass' },
 };
 
-export function AppointmentStatusBadge({ status }) {
+// isStaff: a new booking waits for the staff, so they see it in amber. The customer only waits.
+export function AppointmentStatusBadge({ status, isStaff = false }) {
   const badge = APPOINTMENT_BADGES[status];
-  return <Badge tone={badge.tone}>{badge.label}</Badge>;
+  const needsStaff = isStaff && status === APPOINTMENT_STATUS.REQUESTED;
+  return <Badge tone={needsStaff ? 'warn' : badge.tone}>{badge.label}</Badge>;
 }
 
 const INSPECTION_BADGES = {
@@ -55,7 +56,6 @@ const VEHICLE_BADGES = {
   [VEHICLE_STATUS.REJECTED]: { label: 'Rejected', tone: 'fail' },
 };
 
-// The same words for the badge and for the status filter.
 export function getVehicleStatusLabel(status) {
   return VEHICLE_BADGES[status].label;
 }

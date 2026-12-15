@@ -1,4 +1,3 @@
-// A name, a percent and a bar. The bar only repeats the number, so a screen reader skips it.
 export default function PercentBar({ name, percent, nameClassName = '' }) {
   return (
     <>

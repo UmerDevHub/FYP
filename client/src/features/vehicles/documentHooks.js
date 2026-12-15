@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, fetchFile, uploadWithProgress } from '../../lib/api.js';
+import { repairsKey } from './repairHooks.js';
 
 export function useDocuments(vehicleId) {
   return useQuery({
@@ -8,7 +9,6 @@ export function useDocuments(vehicleId) {
   });
 }
 
-// The server answers with the new list of documents.
 function useDocumentChange(vehicleId, mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -41,7 +41,7 @@ export function useOpenDocument(vehicleId) {
 
 export function useAcquisitionCost(vehicleId) {
   return useQuery({
-    queryKey: ['repairs', vehicleId, 'cost'],
+    queryKey: [...repairsKey(vehicleId), 'cost'],
     queryFn: () => api(`/vehicles/${vehicleId}/repairs/cost`).then((answer) => answer.data),
   });
 }

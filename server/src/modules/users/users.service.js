@@ -8,11 +8,26 @@ import { requestPasswordReset } from '../auth/password.service.js';
 
 const USER_COLUMNS = ['id', 'name', 'email', 'phone', 'role', 'branchId', 'isActive'];
 
+const SORT_COLUMNS = {
+  name: 'users.name',
+  role: 'users.role',
+  branch: 'branches.name',
+  status: 'users.isActive',
+};
+
 function buildUserFilterQuery(filters) {
   const query = db('users');
 
   if (filters.role) {
     query.where('users.role', filters.role);
+  }
+
+  if (filters.branchId) {
+    query.where('users.branchId', filters.branchId);
+  }
+
+  if (filters.active) {
+    query.where('users.isActive', filters.active === 'yes');
   }
 
   if (filters.search) {
@@ -36,10 +51,20 @@ export async function listUsers(filters) {
   }
   selectedColumns.push('branches.name as branchName');
 
+  // The id comes last, so people with the same role or branch keep the same order on every page.
+  const order = [{ column: 'users.id' }];
+  if (filters.sort) {
+    order.unshift({
+      column: SORT_COLUMNS[filters.sort],
+      order: filters.dir ?? 'asc',
+      nulls: 'last',
+    });
+  }
+
   const users = await buildUserFilterQuery(filters)
     .leftJoin('branches', 'branches.id', 'users.branchId')
     .select(selectedColumns)
-    .orderBy('users.id')
+    .orderBy(order)
     .limit(filters.limit)
     .offset((filters.page - 1) * filters.limit);
 

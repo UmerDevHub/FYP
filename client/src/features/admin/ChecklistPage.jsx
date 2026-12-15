@@ -1,219 +1,287 @@
 import { checklistItemSchema } from '@v360/shared/schemas';
-import { ArrowDown, ArrowUp, ClipboardCheck, Folder, Pencil, Plus } from 'lucide-react';
-import { useState } from 'react';
-import LoadError from '../../components/LoadError.jsx';
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from '@phosphor-icons/react';
+import { useCallback, useState } from 'react';
 import { Dialog, Toast } from '../../components/feedback.jsx';
+import { TableEmpty, TableError, TableSkeleton } from '../../components/staff/DataTable.jsx';
+import { RowMenu } from '../../components/staff/Menu.jsx';
+import PageHeader from '../../components/staff/PageHeader.jsx';
+import SearchField from '../../components/staff/SearchField.jsx';
+import Section from '../../components/staff/Section.jsx';
+import Toolbar, { FilterSelect } from '../../components/staff/Toolbar.jsx';
+import { matches } from '../../components/staff/listTools.js';
+import { useListParams } from '../../components/staff/useListParams.js';
 import { Button } from '../../components/ui.jsx';
-import ActiveBadge from './ActiveBadge.jsx';
-import ActiveButton from './ActiveButton.jsx';
+import ActiveDialog, { ActiveBadge } from './ActiveDialog.jsx';
+import { textOf } from '../../lib/format.js';
 import { useChecklist, useMoveCheck } from './adminHooks.js';
 import RowForm from './RowForm.jsx';
 
 const FIELDS = [
-  { name: 'category', label: 'Category', icon: Folder, placeholder: 'Enter category' },
-  { name: 'name', label: 'Check', icon: ClipboardCheck, placeholder: 'Enter check name' },
+  { name: 'category', label: 'Category', hint: 'Checks of the same category stand together.' },
+  { name: 'name', label: 'Check' },
 ];
 
-const SKELETON_GROUPS = [1, 2];
-const SKELETON_ROWS = [1, 2, 3];
-
-// Walk once in backend order and start a new heading whenever category changes, so global
-// positions (place) and Up/Down neighbour swaps stay exact.
-function groupAdjacentByCategory(items) {
+// Start a new group whenever the category changes. entries: [{ item, place }], in the order of the
+// server; place is where the check stands in the whole list, also when a filter hides the others.
+function groupByCategory(entries) {
   const groups = [];
-  items.forEach((item, place) => {
-    const last = groups[groups.length - 1];
-    if (last && last.category === item.category) {
-      last.entries.push({ item, place });
+
+  for (const entry of entries) {
+    const lastGroup = groups[groups.length - 1];
+    if (lastGroup && lastGroup.category === entry.item.category) {
+      lastGroup.entries.push(entry);
     } else {
-      groups.push({
-        key: `${item.category}-${place}`,
-        category: item.category,
-        entries: [{ item, place }],
-      });
+      groups.push({ category: entry.item.category, entries: [entry] });
     }
-  });
+  }
   return groups;
 }
 
-function ChecklistSkeleton() {
-  return (
-    <div role="status" aria-label="Loading the checklist" className="mt-6 flex flex-col gap-5">
-      <span className="sr-only">Loading the checklist.</span>
-      {SKELETON_GROUPS.map((group) => (
-        <div
-          key={group}
-          className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs"
-        >
-          <div className="border-b border-line bg-paper/45 px-5 py-3.5">
-            <div className="h-4 w-36 animate-pulse rounded-lg bg-line/60" />
-          </div>
-          <div className="divide-y divide-line">
-            {SKELETON_ROWS.map((row) => (
-              <div key={row} className="flex items-center gap-4 px-5 py-3.5">
-                <div className="h-4 w-6 animate-pulse rounded bg-paper" />
-                <div className="h-4 flex-1 animate-pulse rounded-lg bg-paper" />
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function CheckRow({ item, place, isFirst, isLast, onEdit }) {
+function CheckRow({ item, place, isFirst, isLast, onEdit, onSetActive }) {
   const moveCheck = useMoveCheck();
 
   function move(direction) {
     moveCheck.mutate({ id: item.id, direction });
   }
 
-  return (
-    <li className="flex flex-col gap-3 px-4 py-3.5 md:flex-row md:items-center md:justify-between md:gap-4 md:px-5">
-      <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="w-6 shrink-0 text-[13px] font-semibold text-muted tabular-nums">
-            {place + 1}
-          </span>
-          <span className="min-w-0 font-semibold text-ink md:font-medium">{item.name}</span>
-        </div>
-        <div className="shrink-0">
-          <ActiveBadge isActive={item.isActive} />
-        </div>
-      </div>
+  let nameColor = 'text-muted';
+  let switchLabel = 'Reactivate';
+  if (item.isActive) {
+    nameColor = 'text-petrol';
+    switchLabel = 'Deactivate';
+  }
 
-      <div className="flex flex-wrap items-center gap-2 md:shrink-0">
-        <Button
-          variant="secondary"
+  return (
+    <li className="flex min-h-11 items-center gap-3 px-5 py-1 hover:bg-paper">
+      <span className="w-6 shrink-0 text-right text-(length:--ws-note) text-muted tabular-nums">
+        {place + 1}
+      </span>
+      <span className={`min-w-0 flex-1 ${nameColor}`}>
+        {item.name}
+        {moveCheck.isError && (
+          <span role="alert" className="block text-(length:--ws-note) text-fail">
+            {moveCheck.error.message}
+          </span>
+        )}
+      </span>
+      {/* Nearly every check is active, so only the others say what they are. */}
+      {!item.isActive && <ActiveBadge isActive={false} />}
+      <span className="flex shrink-0 items-center">
+        <button
+          type="button"
           aria-label={`Move ${item.name} up`}
           disabled={isFirst || moveCheck.isPending}
           onClick={() => move('up')}
-          className="min-h-[36px] min-w-[36px] px-2.5"
+          className="ws-icon-button"
         >
-          <ArrowUp aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          variant="secondary"
+          <ArrowUpIcon aria-hidden="true" className="size-4" />
+        </button>
+        <button
+          type="button"
           aria-label={`Move ${item.name} down`}
           disabled={isLast || moveCheck.isPending}
           onClick={() => move('down')}
-          className="min-h-[36px] min-w-[36px] px-2.5"
+          className="ws-icon-button"
         >
-          <ArrowDown aria-hidden="true" className="size-4" />
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => onEdit(item)}
-          className="min-h-[36px] flex-1 px-3 text-[13px] font-semibold md:flex-none"
-        >
-          <Pencil aria-hidden="true" className="size-3.5 shrink-0" />
-          <span>Edit</span>
-        </Button>
-        <div className="flex-1 md:flex-none">
-          <ActiveButton
-            listName="checklist"
-            path="/checklist-items"
-            row={item}
-            name={item.name}
-            warning="New inspections do not ask for this check. Finished inspections keep their results."
-            reactivateNote="This check will be reactivated."
-          />
-        </div>
-      </div>
+          <ArrowDownIcon aria-hidden="true" className="size-4" />
+        </button>
+        <RowMenu
+          label={`More for ${item.name}`}
+          items={[
+            { label: 'Edit', onSelect: () => onEdit(item) },
+            {
+              label: switchLabel,
+              isDanger: item.isActive,
+              onSelect: () => onSetActive(item),
+            },
+          ]}
+        />
+      </span>
     </li>
   );
 }
 
-function ChecklistGroups({ items, onEdit }) {
-  const groups = groupAdjacentByCategory(items);
-
-  return (
-    <div className="mt-6 flex flex-col gap-5">
-      {groups.map((group) => (
-        <section
-          key={group.key}
-          className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs"
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-line bg-paper/45 px-5 py-3.5">
-            <div className="flex flex-wrap items-baseline gap-2">
-              <h2 className="font-heading text-[16px] font-bold text-petrol">{group.category}</h2>
-              <span className="ui-badge rounded-md bg-petrol-tint px-2 py-0.5 text-[12px] font-medium text-muted tabular-nums">
-                {group.entries.length} {group.entries.length === 1 ? 'check' : 'checks'}
-              </span>
-            </div>
-          </div>
-          <ol className="divide-y divide-line">
-            {group.entries.map(({ item, place }) => (
-              <CheckRow
-                key={item.id}
-                item={item}
-                place={place}
-                isFirst={place === 0}
-                isLast={place === items.length - 1}
-                onEdit={onEdit}
-              />
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-// FR-IN-11: the admin adds, edits, reorders and deactivates the checks of an inspection.
 export default function ChecklistPage() {
   const checklist = useChecklist();
-  // An empty object is a new check, null means the dialog is closed.
-  const [editedItem, setEditedItem] = useState(null);
+  const { get, change } = useListParams({ key: '', isDown: false });
+  const search = useCallback((q) => change({ q }), [change]);
+  // A new check is an empty object; null means the dialog is closed.
+  const [edited, setEdited] = useState(null);
+  const [switched, setSwitched] = useState(null);
   const [message, setMessage] = useState(null);
 
-  let title = 'Add a check';
-  if (editedItem?.id) {
-    title = `Edit ${editedItem.name}`;
+  let items = [];
+  if (checklist.data) {
+    items = checklist.data;
   }
 
-  function handleSaved() {
-    setEditedItem(null);
-    setMessage('Check saved.');
+  const text = get('q');
+  const category = get('category');
+
+  // The checks that match the search and the category. place is where a check stands in the whole
+  // list, also when a filter hides the others.
+  const found = [];
+  const categories = [];
+  let activeCount = 0;
+  for (let place = 0; place < items.length; place++) {
+    const item = items[place];
+
+    if (item.isActive) {
+      activeCount += 1;
+    }
+    if (!categories.includes(item.category)) {
+      categories.push(item.category);
+    }
+
+    let isCategoryMatch = true;
+    if (category) {
+      isCategoryMatch = item.category === category;
+    }
+    let isTextMatch = true;
+    if (text) {
+      isTextMatch = matches(item.name, text);
+    }
+    if (isCategoryMatch && isTextMatch) {
+      found.push({ item, place });
+    }
+  }
+
+  const categoryOptions = [{ value: '', label: 'All categories' }];
+  for (const name of categories) {
+    categoryOptions.push({ value: name, label: name });
+  }
+
+  function clear() {
+    change({ q: '', category: '' });
+  }
+
+  let headerText = 'Inspectors answer them in this order.';
+  if (checklist.data) {
+    headerText = `${activeCount} active checks. ${headerText}`;
+  }
+
+  let onClear;
+  if (text || category) {
+    onClear = clear;
+  }
+
+  let dialogTitle = 'Add a check';
+  let saveLabel = 'Add check';
+  let savedMessage = 'Check added.';
+  if (edited && edited.id) {
+    dialogTitle = 'Edit check';
+    saveLabel = 'Save changes';
+    savedMessage = 'Check saved.';
+  }
+
+  function finish(text) {
+    setEdited(null);
+    setSwitched(null);
+    setMessage(text);
   }
 
   return (
     <div>
       <title>Inspection checklist | AK Motors</title>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-tight text-petrol sm:text-title">
-            Inspection checklist
-          </h1>
-          <p className="mt-1 text-[14px] text-muted">
-            The checks every inspector answers. The order here is the order on the inspection form.
-          </p>
+      <PageHeader
+        title="Inspection checklist"
+        text={headerText}
+        actions={
+          <Button variant="accent" onClick={() => setEdited({})}>
+            <PlusIcon weight="bold" aria-hidden="true" className="size-4" />
+            Add check
+          </Button>
+        }
+      />
+      {checklist.isPending && (
+        <div className="ws-card">
+          <TableSkeleton label="Loading the checklist." />
         </div>
-        <Button variant="accent" onClick={() => setEditedItem({})}>
-          <Plus aria-hidden="true" className="size-4 shrink-0" />
-          <span>Add check</span>
-        </Button>
-      </div>
-      {checklist.isPending && <ChecklistSkeleton />}
-      {checklist.isError && (
-        <LoadError message={checklist.error.message} onRetry={checklist.refetch} />
       )}
-      {checklist.isSuccess && <ChecklistGroups items={checklist.data} onEdit={setEditedItem} />}
-      {editedItem && (
-        <Dialog isOpen onClose={() => setEditedItem(null)} title={title}>
+      {checklist.isError && (
+        <div className="ws-card">
+          <TableError message={checklist.error.message} onRetry={checklist.refetch} />
+        </div>
+      )}
+      {checklist.isSuccess && (
+        <div className="ws-card mb-5">
+          <Toolbar onClear={onClear}>
+            <SearchField
+              label="Search checks"
+              placeholder="Name of a check"
+              value={text}
+              onSearch={search}
+            />
+            <FilterSelect
+              label="Category"
+              value={category}
+              onChange={(value) => change({ category: value })}
+              options={categoryOptions}
+            />
+          </Toolbar>
+          {found.length === 0 && <TableEmpty message="No checks match these filters." />}
+        </div>
+      )}
+      <div className="flex flex-col gap-5">
+        {groupByCategory(found).map((group) => {
+          let checkWord = 'checks';
+          if (group.entries.length === 1) {
+            checkWord = 'check';
+          }
+
+          return (
+            <Section
+              key={`${group.category}-${group.entries[0].place}`}
+              title={group.category}
+              actions={
+                <span className="text-(length:--ws-note) text-muted tabular-nums">
+                  {group.entries.length} {checkWord}
+                </span>
+              }
+              isFlush
+            >
+              <ol className="ws-rows">
+                {group.entries.map(({ item, place }) => (
+                  <CheckRow
+                    key={item.id}
+                    item={item}
+                    place={place}
+                    isFirst={place === 0}
+                    isLast={place === items.length - 1}
+                    onEdit={setEdited}
+                    onSetActive={setSwitched}
+                  />
+                ))}
+              </ol>
+            </Section>
+          );
+        })}
+      </div>
+      {edited && (
+        <Dialog isOpen onClose={() => setEdited(null)} title={dialogTitle}>
           <RowForm
             schema={checklistItemSchema}
             fields={FIELDS}
-            startValues={{ category: editedItem.category ?? '', name: editedItem.name ?? '' }}
+            startValues={{ category: textOf(edited.category), name: textOf(edited.name) }}
             listName="checklist"
             path="/checklist-items"
-            rowId={editedItem.id}
-            saveLabel="Save check"
-            onSaved={handleSaved}
-            onCancel={() => setEditedItem(null)}
+            rowId={edited.id}
+            saveLabel={saveLabel}
+            onSaved={() => finish(savedMessage)}
+            onCancel={() => setEdited(null)}
           />
         </Dialog>
+      )}
+      {switched && (
+        <ActiveDialog
+          listName="checklist"
+          path="/checklist-items"
+          row={switched}
+          warning="New inspections do not ask for this check. Finished inspections keep their results."
+          reactivateNote="New inspections ask for this check again."
+          onClose={() => setSwitched(null)}
+          onDone={finish}
+        />
       )}
       {message && <Toast message={message} onClose={() => setMessage(null)} />}
     </div>

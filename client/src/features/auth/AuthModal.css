@@ -1,0 +1,378 @@
+/*
+  The sign in popup (AuthModal.jsx). It is drawn into <body> with the .site class, so it gets the
+  colours, fonts, fields and buttons of the customer website. One white card in the middle of the
+  screen, as large websites do it: logo, title, Google, "or", the fields, one wide button, and a
+  light foot with the way to the other view.
+*/
+
+/* Only a screen too low for the card (a phone on its side) scrolls, so every field stays in reach. */
+.site.auth-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  background-color: rgb(0 0 0 / 0.55);
+  animation: auth-modal-fade 180ms ease-out;
+}
+
+.auth-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 24px 64px rgb(0 0 0 / 0.32);
+  animation: auth-modal-in 200ms ease-out;
+}
+
+.auth-modal-body {
+  padding: 32px 40px 28px;
+}
+
+.auth-modal-logo {
+  width: auto;
+  height: 44px;
+  margin: 0 auto 16px;
+}
+
+.auth-modal-title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-petrol);
+}
+
+.auth-modal-text {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+/* The foot: not part of the form, so on a light ground. */
+.auth-modal-foot {
+  border-top: 1px solid var(--color-line);
+  background: #fafafa;
+  padding: 16px 40px;
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--color-muted);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.auth-modal-close:hover {
+  background: var(--color-paper);
+  color: var(--color-petrol);
+}
+
+.auth-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+/* ---------- Continue with Google ---------- */
+
+/* White, with Google's own line and ink. */
+.auth-google {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #747775;
+  border-radius: 3px;
+  background: var(--color-white);
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f1f1f;
+  transition:
+    background-color 150ms,
+    box-shadow 150ms;
+}
+
+.auth-google:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-google:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* ---------- A field with its label on the line ---------- */
+
+.auth-field {
+  position: relative;
+}
+
+.auth-field .site-input {
+  border-color: #8c8c8c;
+  padding-inline: 14px;
+}
+
+.auth-field .site-input:hover {
+  border-color: var(--color-petrol);
+}
+
+.auth-field .site-input:focus {
+  border-color: var(--color-plate);
+  outline: 1px solid var(--color-plate);
+  outline-offset: 0;
+}
+
+.auth-field .site-input[aria-invalid='true'] {
+  border-color: var(--color-fail);
+  outline-color: var(--color-fail);
+}
+
+/* At rest the label has the look of a placeholder of the website. */
+.auth-field label {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  padding: 0 4px;
+  background: var(--color-white);
+  font-size: 14px;
+  line-height: 1;
+  color: #757575;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition:
+    top 120ms ease-out,
+    font-size 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.auth-field .site-input:is(:focus, :not(:placeholder-shown)) + label {
+  top: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+/* The browser filled the field in by itself. Apart, as an unknown name would end the rule above. */
+.auth-field .site-input:autofill + label {
+  top: 0;
+  font-size: 12px;
+}
+
+.auth-field .site-input:focus + label {
+  color: var(--color-plate);
+}
+
+.auth-field .site-input[aria-invalid='true'] + label {
+  color: var(--color-fail);
+}
+
+/* The example waits until the label is out of the way. */
+.auth-field .site-input:not(:focus)::placeholder {
+  color: transparent;
+}
+
+.auth-field-eye {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  color: var(--color-muted);
+}
+
+.auth-field-eye:hover {
+  color: var(--color-petrol);
+}
+
+/* ---------- Links, buttons and messages ---------- */
+
+.auth-modal-forgot {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  align-self: flex-end;
+  margin-top: -6px;
+  font-size: 13.5px;
+  color: var(--color-plate);
+}
+
+.auth-modal-forgot:hover {
+  text-decoration: underline;
+}
+
+.auth-modal-submit {
+  width: 100%;
+  min-height: 48px;
+}
+
+.auth-modal-switch {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.auth-modal-switch button {
+  min-height: 24px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-plate);
+}
+
+.auth-modal-switch button:hover {
+  text-decoration: underline;
+}
+
+.auth-modal-back {
+  display: inline-flex;
+  min-height: 32px;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 13.5px;
+  color: var(--color-muted);
+}
+
+.auth-modal-back:hover {
+  color: var(--color-plate);
+}
+
+.auth-modal-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-fail) 8%, var(--color-white));
+  padding: 10px 12px;
+  font-size: 13.5px;
+  color: var(--color-fail);
+}
+
+/* ---------- The demo accounts ---------- */
+
+/* One quiet line at the foot, out of the way of the real form. */
+.auth-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.auth-demo-row {
+  display: flex;
+}
+
+.auth-demo-row button {
+  display: inline-flex;
+  min-height: 28px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  padding: 0 8px;
+  color: var(--color-ink);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.auth-demo-row button:not(:disabled):hover {
+  background: var(--color-plate-tint);
+  color: var(--color-plate);
+}
+
+.auth-demo-row button:disabled {
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .auth-demo-row button,
+  .auth-modal-switch button,
+  .auth-modal-back {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 479px) {
+  .auth-modal-body {
+    padding: 24px 20px 22px;
+  }
+
+  .auth-modal-form {
+    margin-top: 18px;
+  }
+
+  .auth-modal-foot {
+    padding: 8px 20px;
+  }
+
+  .auth-demo {
+    margin-top: 0;
+  }
+}
+
+@keyframes auth-modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes auth-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -16,7 +16,7 @@ export function useInspections(status) {
   });
 }
 
-// FR-INS-06: the PDF needs the login, so it is fetched first and then saved as a file.
+// The PDF needs the login, so it is fetched first and then saved as a file.
 export function useDownloadReport(inspectionId) {
   return useMutation({
     mutationFn: async () => {
@@ -40,7 +40,6 @@ export function useBranchVehicles(status) {
   });
 }
 
-// After any change, the inspection and the lists are loaded again.
 function useInspectionChange(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -77,7 +76,6 @@ export function useUploadPhoto(inspectionId) {
   });
 }
 
-// The manager's decision: 'approve', 'return' or 'reject'.
 export function useDecideInspection(inspectionId, decision) {
   return useInspectionChange((form) =>
     api(`/inspections/${inspectionId}/${decision}`, { method: 'POST', body: form }),

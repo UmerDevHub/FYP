@@ -3,7 +3,6 @@ import { Field } from '../../components/ui.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { useFreeSlots } from './appointmentHooks.js';
 
-// Today in Pakistan time, as the date box wants it (2026-12-09).
 export function getToday() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
 }
@@ -34,8 +33,7 @@ export function SlotButtons({ slots, chosenSlot, onChoose }) {
   );
 }
 
-// FR-CUS-08 and FR-CUS-09: the date and the time slot. A slot that is taken or has passed cannot be
-// chosen. It is used inside a react-hook-form form: the form keeps date and slot.
+// A slot that is taken cannot be chosen. The form keeps date and slot.
 export default function SlotPicker({
   form,
   vehicleId,

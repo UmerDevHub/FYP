@@ -1,20 +1,29 @@
 import { ROLE } from '@v360/shared/constants';
 import { Outlet } from 'react-router';
 import { useAuth } from './AuthProvider.jsx';
+import LoadingText from '../components/LoadingText.jsx';
 import MyAccountShell from '../features/account/MyAccountShell.jsx';
 import Footer from './Footer.jsx';
 import SiteHeader from './SiteHeader.jsx';
 import WorkspaceLayout from './WorkspaceLayout.jsx';
 
-// Admins, managers and sales staff work inside the workspace. While the login is checked, or for a
-// customer who opened a staff address, the guard's message shows inside the public layout.
+// Staff work in the workspace. A customer on a staff address gets the public layout.
 export function StaffLayout() {
-  const { user } = useAuth();
+  const { user, isChecking } = useAuth();
+  if (isChecking) {
+    return (
+      <main
+        data-theme={localStorage.getItem('staffTheme') === 'dark' ? 'dark' : 'light'}
+        className="workspace flex items-center justify-center"
+      >
+        <LoadingText>Checking your login.</LoadingText>
+      </main>
+    );
+  }
   if (!user || user.role === ROLE.CUSTOMER) return <PublicLayout />;
   return <WorkspaceLayout />;
 }
 
-// The home page: the header lies on the dark top of the page.
 export function HomeLayout() {
   return (
     <div className="site relative flex min-h-screen flex-col">
@@ -29,8 +38,6 @@ export function HomeLayout() {
   );
 }
 
-// Every other public page and the pages of a logged-in customer. A page sets its own width with
-// .site-container, because some have bands over the whole screen.
 export function PublicLayout({ children }) {
   return (
     <div className="site flex min-h-screen flex-col">
@@ -41,8 +48,6 @@ export function PublicLayout({ children }) {
   );
 }
 
-// The pages of "my account". A customer sees them under the box with the name and the tabs. Staff,
-// managers and admins stay inside their workspace, so the header and sidebar never jump.
 export function AccountLayout() {
   const { user } = useAuth();
   if (!user) return <PublicLayout />;

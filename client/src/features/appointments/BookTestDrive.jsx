@@ -4,7 +4,7 @@ import { testDriveSchema } from '@v360/shared/schemas';
 import { CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { Dialog } from '../../components/feedback.jsx';
 import { Notice } from '../../components/site/parts.jsx';
@@ -12,33 +12,23 @@ import { showServerFieldErrors } from '../auth/authHooks.js';
 import { useRequestTestDrive } from './appointmentHooks.js';
 import SlotPicker from './SlotPicker.jsx';
 
-// Opens the test drive form. A visitor is asked to log in first, staff see no button.
+// A visitor is asked to log in first, staff see no button.
 export function TestDriveButton({ onOpen, className = '' }) {
-  const { user } = useAuth();
-  const location = useLocation();
+  const { user, openAuth } = useAuth();
 
   if (user && user.role !== ROLE.CUSTOMER) return null;
-  const content = (
-    <>
+  return (
+    <button
+      type="button"
+      onClick={() => (user ? onOpen() : openAuth('login'))}
+      className={`site-btn ${className}`}
+    >
       <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
       Book a Test Drive
-    </>
-  );
-  if (!user) {
-    return (
-      <Link to="/login" state={{ returnTo: location.pathname }} className={`site-btn ${className}`}>
-        {content}
-      </Link>
-    );
-  }
-  return (
-    <button type="button" onClick={onOpen} className={`site-btn ${className}`}>
-      {content}
     </button>
   );
 }
 
-// UC-11: a customer asks for a test drive from the page of a car.
 export function TestDriveDialog({ car, isOpen, onClose }) {
   const [requested, setRequested] = useState(null);
   const requestTestDrive = useRequestTestDrive();

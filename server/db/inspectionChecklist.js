@@ -1,3 +1,5 @@
+// The old 175-point checklist. Only migration 022 uses it, so keep it as it is; the checklist in use
+// is packages/shared/src/inspectionChecklist.js.
 // The checklist of a full car inspection: 9 sections, each with smaller groups of checks.
 // A check is [name, words for good, words for fair, words for poor]. The inspector chooses good,
 // fair or poor; the report shows the words of that check, such as "No leakage".

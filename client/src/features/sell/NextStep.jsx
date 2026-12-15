@@ -1,6 +1,5 @@
 import { SELL_REQUEST_STATUS } from '@v360/shared/constants';
 
-// What the customer should know about each status, in one sentence.
 export default function NextStep({ sellRequest }) {
   if (sellRequest.status === SELL_REQUEST_STATUS.PENDING) {
     return <p>We will review your request.</p>;

@@ -2,8 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, fetchFile } from '../../lib/api.js';
 import { saveFile } from '../../lib/saveFile.js';
 
-// The slots of one day for one car (test drive) or one branch (inspection). Only asks when the
-// date and the car or branch are known.
+// Only asks when the date and the car or branch are known.
 export function useFreeSlots(date, { vehicleId, branchId }) {
   const query = vehicleId ? `vehicleId=${vehicleId}` : `branchId=${branchId}`;
   return useQuery({
@@ -20,7 +19,6 @@ export function useMyAppointments() {
   });
 }
 
-// status and type are optional, for example { status: 'requested' }.
 export function useBranchAppointments(filters = {}) {
   const text = new URLSearchParams(filters).toString();
   return useQuery({
@@ -74,7 +72,6 @@ export function useCreateWalkIn() {
   );
 }
 
-// FR-CUS-10: the released report of the own car.
 export function useOwnCarReport(appointmentId) {
   return useQuery({
     queryKey: ['appointments', 'report', appointmentId],

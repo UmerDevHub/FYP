@@ -1,206 +1,262 @@
 import { ROLE } from '@v360/shared/constants';
-import { Pencil, Plus, Search, Users } from 'lucide-react';
-import { useState } from 'react';
+import { PlusIcon } from '@phosphor-icons/react';
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import LoadError from '../../components/LoadError.jsx';
-import Table from '../../components/Table.jsx';
-import { EmptyState, Toast } from '../../components/feedback.jsx';
-import { Button, Field, Select } from '../../components/ui.jsx';
-import Pager from '../public/Pager.jsx';
-import ActiveBadge from './ActiveBadge.jsx';
-import ActiveButton from './ActiveButton.jsx';
-import { useUsers } from './adminHooks.js';
+import { useAuth } from '../../app/AuthProvider.jsx';
+import { Toast } from '../../components/feedback.jsx';
+import DataTable, {
+  MainCell,
+  TableEmpty,
+  TableError,
+  TableSkeleton,
+} from '../../components/staff/DataTable.jsx';
+import { RowMenu } from '../../components/staff/Menu.jsx';
+import PageHeader from '../../components/staff/PageHeader.jsx';
+import SearchField from '../../components/staff/SearchField.jsx';
+import TableFooter from '../../components/staff/TableFooter.jsx';
+import Toolbar, { FilterSelect } from '../../components/staff/Toolbar.jsx';
+import ViewTabs from '../../components/staff/ViewTabs.jsx';
+import { useListParams } from '../../components/staff/useListParams.js';
+import { Button } from '../../components/ui.jsx';
+import ActiveDialog, { ActiveBadge } from './ActiveDialog.jsx';
+import { useAllBranches, useUserCount, useUsers } from './adminHooks.js';
+import { ROLE_LABELS } from './roleOptions.js';
 import UserDialog from './UserDialog.jsx';
-import { ROLE_LABELS, ROLE_OPTIONS } from './roleOptions.js';
 
-const ROLE_BADGE_STYLES = {
-  [ROLE.CUSTOMER]: 'border-line bg-paper text-ink',
-  [ROLE.SALES_STAFF]: 'border-info/25 bg-sky-50 text-info',
-  [ROLE.BRANCH_MANAGER]: 'border-plate/25 bg-plate-tint text-[var(--tone-orange)]',
-  [ROLE.ADMIN]: 'border-petrol/15 bg-petrol-tint text-petrol',
-};
+const DEFAULT_LIMIT = '20';
+const FILTERS = ['search', 'branchId', 'active'];
+const WARNING = 'They are logged out at once and cannot log in again. Nothing is deleted.';
+const OWN_WARNING =
+  'This is your own account. You are logged out at once, and only another admin can let you in again.';
 
-const SKELETON_ROWS = [1, 2, 3, 4, 5];
+// No branch means two things: an admin works for all of them, a customer belongs to none.
+function BranchOf({ user }) {
+  if (user.branchName) return user.branchName;
 
-function RoleBadge({ role }) {
-  const style = ROLE_BADGE_STYLES[role] ?? ROLE_BADGE_STYLES[ROLE.CUSTOMER];
-  return (
-    <span
-      className={`ui-badge inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-semibold ${style}`}
-    >
-      {ROLE_LABELS[role]}
-    </span>
-  );
+  let text = 'No branch';
+  if (user.role === ROLE.ADMIN) {
+    text = 'All branches';
+  }
+  return <span className="text-muted">{text}</span>;
 }
 
-function UsersSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading the users"
-      className="mt-6 rounded-2xl border border-line bg-white p-4 shadow-2xs"
-    >
-      <span className="sr-only">Loading the users.</span>
-      <div className="flex flex-col gap-3">
-        {SKELETON_ROWS.map((item) => (
-          <div key={item} className="flex items-center gap-4 py-2">
-            <div className="size-8 shrink-0 animate-pulse rounded-full bg-paper" />
-            <div className="h-4 flex-1 animate-pulse rounded-lg bg-paper" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+function useRoleViews() {
+  return [
+    { id: '', label: 'All', count: useUserCount('') },
+    { id: ROLE.BRANCH_MANAGER, label: 'Branch managers', count: useUserCount(ROLE.BRANCH_MANAGER) },
+    { id: ROLE.SALES_STAFF, label: 'Sales staff', count: useUserCount(ROLE.SALES_STAFF) },
+    { id: ROLE.CUSTOMER, label: 'Customers', count: useUserCount(ROLE.CUSTOMER) },
+    { id: ROLE.ADMIN, label: 'Admins', count: useUserCount(ROLE.ADMIN) },
+  ];
 }
 
-function UserTable({ users, onEdit }) {
-  return (
-    <Table
-      head={
-        <>
-          <th>Name</th>
-          <th>E-mail</th>
-          <th>Role</th>
-          <th>Branch</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </>
-      }
-    >
-      {users.map((user) => (
-        <tr key={user.id}>
-          <td className="pr-28 font-heading text-[16px] font-bold text-petrol md:pr-4 md:font-body md:text-[14px] md:font-semibold md:text-ink">
-            {user.name}
-          </td>
-          <td className="break-all text-[13.5px] text-muted md:text-[14px] md:text-ink">
-            {user.email}
-          </td>
-          <td className="mt-2 md:mt-0">
-            <RoleBadge role={user.role} />
-          </td>
-          <td className="mt-1 text-[13px] text-muted md:mt-0 md:text-[14px] md:text-ink">
-            {user.branchName ?? 'None'}
-          </td>
-          <td className="absolute top-4 right-4 md:static">
-            <ActiveBadge isActive={user.isActive} />
-          </td>
-          <td className="mt-3 border-t border-line/70 pt-3 md:mt-0 md:border-t-0 md:pt-3.5">
-            <div className="ws-row-actions grid grid-cols-2 gap-2 md:flex md:flex-wrap md:gap-1">
-              <Button
-                variant="secondary"
-                onClick={() => onEdit(user)}
-                className="min-h-[36px] w-full px-3 text-[13px] font-semibold md:w-auto"
-              >
-                <Pencil aria-hidden="true" className="size-3.5 shrink-0" />
-                <span>Edit</span>
-              </Button>
-              <ActiveButton
-                listName="users"
-                path="/users"
-                row={user}
-                name={user.name}
-                warning="This person is logged out and cannot log in any more. Nothing is deleted."
-                reactivateNote="This user can log in again."
-              />
-            </div>
-          </td>
-        </tr>
-      ))}
-    </Table>
-  );
+function makeColumns(onEdit, onSetActive) {
+  return [
+    {
+      key: 'name',
+      label: 'Name',
+      isMain: true,
+      canSort: true,
+      render: (user) => (
+        <MainCell detail={user.email}>
+          <span className="font-medium">{user.name}</span>
+        </MainCell>
+      ),
+    },
+    {
+      key: 'role',
+      label: 'Role',
+      canSort: true,
+      render: (user) => ROLE_LABELS[user.role],
+    },
+    { key: 'branch', label: 'Branch', canSort: true, render: (user) => <BranchOf user={user} /> },
+    {
+      key: 'status',
+      label: 'Status',
+      canSort: true,
+      render: (user) => <ActiveBadge isActive={user.isActive} />,
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      isActions: true,
+      render: (user) => {
+        let switchLabel = 'Reactivate';
+        if (user.isActive) {
+          switchLabel = 'Deactivate';
+        }
+
+        return (
+          <span className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={`Edit ${user.name}`}
+              onClick={() => onEdit(user)}
+              className="ws-button"
+            >
+              Edit
+            </button>
+            <RowMenu
+              label={`More for ${user.name}`}
+              items={[
+                {
+                  label: switchLabel,
+                  isDanger: user.isActive,
+                  onSelect: () => onSetActive(user),
+                },
+              ]}
+            />
+          </span>
+        );
+      },
+    },
+  ];
 }
 
-// FR-AD-01, FR-AD-02 and UC-33: the admin manages the accounts of every role.
 export default function UsersPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get('search') ?? '');
-  // The user in the dialog: an empty object is a new user, null means the dialog is closed.
-  const [editedUser, setEditedUser] = useState(null);
+  const { user: me } = useAuth();
+  const [searchParams] = useSearchParams();
+  const { get, change, sort, sortBy, setPage, setSize } = useListParams({
+    key: '',
+    isDown: false,
+  });
+  const search = useCallback((text) => change({ search: text }), [change]);
+  // The user in the dialog. A new one has only a role; null means the dialog is closed.
+  const [edited, setEdited] = useState(null);
+  const [switched, setSwitched] = useState(null);
   const [message, setMessage] = useState(null);
-  const users = useUsers(searchParams.toString());
+  const branches = useAllBranches();
+  const views = useRoleViews();
 
-  // A new filter starts again at page 1.
-  function setFilter(name, value) {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.delete('page');
-    if (value) {
-      nextParams.set(name, value);
-    } else {
-      nextParams.delete(name);
+  const filters = new URLSearchParams(searchParams);
+  if (!filters.has('limit')) filters.set('limit', DEFAULT_LIMIT);
+  const users = useUsers(filters.toString());
+
+  let isFiltered = false;
+  for (const name of FILTERS) {
+    if (get(name)) {
+      isFiltered = true;
     }
-    setSearchParams(nextParams);
   }
 
-  function goToPage(page) {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set('page', page);
-    setSearchParams(nextParams);
+  function clear() {
+    const emptyFilters = {};
+    for (const name of FILTERS) {
+      emptyFilters[name] = '';
+    }
+    change(emptyFilters);
   }
 
-  function handleSearch(event) {
-    event.preventDefault();
-    setFilter('search', search.trim());
+  const branchOptions = [{ value: '', label: 'Any branch' }];
+  if (branches.data) {
+    for (const branch of branches.data) {
+      branchOptions.push({ value: String(branch.id), label: `${branch.name}, ${branch.city}` });
+    }
   }
 
-  function handleSaved(text) {
-    setEditedUser(null);
+  let rows = [];
+  let userWord = 'users';
+  if (users.data) {
+    rows = users.data.data;
+    if (users.data.meta.total === 1) {
+      userWord = 'user';
+    }
+  }
+
+  let onClear;
+  let clearButton = null;
+  if (isFiltered) {
+    onClear = clear;
+    clearButton = (
+      <button type="button" onClick={clear} className="ws-button">
+        Clear filters
+      </button>
+    );
+  }
+
+  let switchWarning = WARNING;
+  if (switched && switched.id === me.id) {
+    switchWarning = OWN_WARNING;
+  }
+
+  function finish(text) {
+    setEdited(null);
+    setSwitched(null);
     setMessage(text);
   }
 
   return (
     <div>
       <title>Users | AK Motors</title>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-heading text-[28px] font-extrabold tracking-tight text-petrol sm:text-title">
-          Users
-        </h1>
-        <Button variant="accent" onClick={() => setEditedUser({ role: ROLE.SALES_STAFF })}>
-          <Plus aria-hidden="true" className="size-4 shrink-0" />
-          <span>Add user</span>
-        </Button>
+      <PageHeader
+        title="Users"
+        text="Everyone with an account: what they can open and which branch they work for."
+        actions={
+          <Button variant="accent" onClick={() => setEdited({ role: ROLE.SALES_STAFF })}>
+            <PlusIcon weight="bold" aria-hidden="true" className="size-4" />
+            Add user
+          </Button>
+        }
+      />
+      <div className="ws-card">
+        <ViewTabs
+          label="Roles"
+          views={views}
+          current={get('role')}
+          onChoose={(role) => change({ role })}
+        />
+        <Toolbar onClear={onClear}>
+          <SearchField
+            label="Search users"
+            placeholder="Name or email"
+            value={get('search')}
+            onSearch={search}
+          />
+          <FilterSelect
+            label="Branch"
+            value={get('branchId')}
+            onChange={(branchId) => change({ branchId })}
+            options={branchOptions}
+          />
+          <FilterSelect
+            label="Status"
+            value={get('active')}
+            onChange={(active) => change({ active })}
+            options={[
+              { value: '', label: 'Any status' },
+              { value: 'yes', label: 'Active' },
+              { value: 'no', label: 'Inactive' },
+            ]}
+          />
+        </Toolbar>
+        {users.isPending && <TableSkeleton label="Loading the users." />}
+        {users.isError && <TableError message={users.error.message} onRetry={users.refetch} />}
+        {users.isSuccess && rows.length === 0 && (
+          <TableEmpty message="No users match these filters." action={clearButton} />
+        )}
+        {rows.length > 0 && (
+          <>
+            <DataTable
+              caption="Users"
+              columns={makeColumns(setEdited, setSwitched)}
+              rows={rows}
+              sort={sort}
+              onSort={sortBy}
+            />
+            <TableFooter meta={users.data.meta} noun={userWord} onPage={setPage} onSize={setSize} />
+          </>
+        )}
       </div>
-      <form
-        onSubmit={handleSearch}
-        className="mt-5 flex flex-wrap items-center gap-2.5"
-      >
-        <Field
-          label="Name or e-mail"
-          hideLabel
-          wrapperClassName="w-full sm:w-72"
-          icon={Search}
-          placeholder="Name or e-mail…"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Role"
-          hideLabel
-          wrapperClassName="w-full sm:w-48"
-          options={[{ value: '', label: 'Every role' }, ...ROLE_OPTIONS]}
-          value={searchParams.get('role') ?? ''}
-          onChange={(event) => setFilter('role', event.target.value)}
-        />
-        <Button type="submit" variant="secondary" className="w-full sm:w-auto">
-          Search
-        </Button>
-      </form>
-      {users.isPending && <UsersSkeleton />}
-      {users.isError && <LoadError message={users.error.message} onRetry={users.refetch} />}
-      {users.isSuccess && users.data.data.length === 0 && (
-        <EmptyState icon={Users} message="No users match this search." />
-      )}
-      {users.isSuccess && users.data.data.length > 0 && (
-        <>
-          <UserTable users={users.data.data} onEdit={setEditedUser} />
-          <Pager meta={users.data.meta} onPage={goToPage} />
-        </>
-      )}
-      {editedUser && (
-        <UserDialog
-          key={editedUser.id}
-          user={editedUser}
-          onClose={() => setEditedUser(null)}
-          onSaved={handleSaved}
+      {edited && <UserDialog user={edited} onClose={() => setEdited(null)} onSaved={finish} />}
+      {switched && (
+        <ActiveDialog
+          listName="users"
+          path="/users"
+          row={switched}
+          warning={switchWarning}
+          reactivateNote="They can log in again with the password they had."
+          onClose={() => setSwitched(null)}
+          onDone={finish}
         />
       )}
       {message && <Toast message={message} onClose={() => setMessage(null)} />}

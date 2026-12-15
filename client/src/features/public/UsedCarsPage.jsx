@@ -1,3 +1,4 @@
+import { INSPECTION_POINTS } from '@v360/shared/inspectionChecklist';
 import { CAR_SORT } from '@v360/shared/constants';
 import { ClipboardCheck, Handshake, Store } from 'lucide-react';
 import { Link } from 'react-router';
@@ -19,8 +20,8 @@ const ALL_CARS = { sort: CAR_SORT.NEWEST, page: 1, limit: 50 };
 const BENEFITS = [
   {
     Icon: ClipboardCheck,
-    title: 'Inspected Cars',
-    text: 'Read the 175-point report before you visit.',
+    title: 'Inspection Reports',
+    text: `Inspected cars come with a ${INSPECTION_POINTS}-point report.`,
   },
   {
     Icon: Handshake,
@@ -30,7 +31,6 @@ const BENEFITS = [
   { Icon: Store, title: 'Visit a Branch', text: 'See the car and take a test drive with us.' },
 ];
 
-// The white box that lies half on the dark band
 function SearchBox({ cities }) {
   const { values, setValue, search } = useCarSearch();
   return (
@@ -122,7 +122,6 @@ function Benefits() {
   );
 }
 
-// "Used Cars" in the menu: search, and every way to browse the cars.
 export default function UsedCarsPage() {
   const facets = useCarFacets().data;
   const cars = useCars(ALL_CARS).data?.data ?? [];
@@ -137,7 +136,7 @@ export default function UsedCarsPage() {
           <h1 className="font-body text-[28px] leading-tight font-normal text-white">
             Find Used Cars in Pakistan
           </h1>
-          <p className="text-[16px]">Every car is inspected, so you know what you are buying</p>
+          <p className="text-[16px]">Cars from the branches of AK Motors</p>
         </div>
       </div>
       <div className="site-container">

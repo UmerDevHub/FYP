@@ -23,7 +23,6 @@ import { formatDate, formatMileage } from '../../lib/format.js';
 import { useCar, useCarReport } from '../public/publicHooks.js';
 import ReportView from './ReportView.jsx';
 
-// FR-CU-05: the full inspection report of a car that is for sale. Everyone may read it.
 export default function CarReportPage() {
   const { carId } = useParams();
   const carQuery = useCar(carId);
@@ -86,7 +85,6 @@ export default function CarReportPage() {
         title={name}
         report={report}
         facts={facts}
-        phone={car.branchPhone}
         nextSteps={nextSteps}
         renderButtons={(className) => (
           <>

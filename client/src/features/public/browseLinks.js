@@ -1,8 +1,5 @@
 import { carWord } from '../../lib/carOptions.js';
 
-// The ways to browse the cars. Each one opens the car list with a filter already chosen. They are
-// used by the home page, the used cars page and the footer.
-
 const LAC = 100000;
 const CRORE = 100 * LAC;
 
@@ -46,8 +43,6 @@ export const BODY_TYPE_LINKS = [
   { label: 'Pickup', to: '/cars?bodyType=pickup', body: 'pickup' },
 ];
 
-// The links of one filter, made from the cars that are really for sale.
-// makeFacetLinks(facets.make, 'make') gives [{ label: 'Toyota', to: '/cars?make=Toyota', count }]
 export function makeFacetLinks(values = [], filterName) {
   return values.map(({ value, count }) => ({
     label: carWord(value),

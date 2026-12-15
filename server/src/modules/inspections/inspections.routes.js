@@ -1,5 +1,6 @@
 import { ROLE } from '@v360/shared/constants';
 import {
+  approveExistingStockInspectionSchema,
   approveInspectionSchema,
   decisionRemarksSchema,
   idParamSchema,
@@ -15,6 +16,7 @@ import { uploadPhoto } from '../../middleware/uploadPhoto.js';
 import { validate } from '../../middleware/validate.js';
 import { addPhoto, saveDraft, submitInspection } from './inspectionDraft.service.js';
 import {
+  approveExistingStockInspection,
   approveInspection,
   approveOwnCarInspection,
   rejectInspection,
@@ -97,6 +99,21 @@ inspectionsRouter.post(
   validate(approveInspectionSchema),
   async (req, res) => {
     const updated = await approveInspection(req.user, req.valid.params.id, req.valid.body);
+    res.json({ data: updated });
+  },
+);
+
+inspectionsRouter.post(
+  '/:id/approve-existing-stock',
+  onlyManager,
+  readId,
+  validate(approveExistingStockInspectionSchema),
+  async (req, res) => {
+    const updated = await approveExistingStockInspection(
+      req.user,
+      req.valid.params.id,
+      req.valid.body,
+    );
     res.json({ data: updated });
   },
 );

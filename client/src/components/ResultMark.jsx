@@ -1,7 +1,6 @@
 import { INSPECTION_RESULT } from '@v360/shared/constants';
 import { CircleAlert, CircleCheck, CircleMinus, CircleX } from 'lucide-react';
 
-// A result is a word with an icon. The colour only supports the word.
 export const RESULT_LOOKS = {
   [INSPECTION_RESULT.GOOD]: {
     label: 'Good',

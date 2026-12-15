@@ -1,22 +1,29 @@
+import { randomInt } from 'node:crypto';
 import { LIMITS } from '@v360/shared/constants';
 import { db } from '../../config/db.js';
-import { env } from '../../config/env.js';
 import { ApiError } from '../../lib/ApiError.js';
 import { sendEmail } from '../../lib/mailer.js';
 import { hashPassword, isPasswordCorrect } from '../../lib/password.js';
-import { createRandomToken, hashToken } from '../../lib/tokens.js';
+import { hashToken } from '../../lib/tokens.js';
 
 const MINUTE = 60 * 1000;
-const LINK_SENT_MESSAGE = 'If this e-mail is registered, a link has been sent.';
-const LINK_EXPIRED_MESSAGE = 'This link has expired. Ask for a new one.';
+const SECOND = 1000;
+const CODE_SENT_MESSAGE = 'If this e-mail is registered, a code has been sent.';
+const WRONG_CODE_MESSAGE = 'This code is not right or has expired. Ask for a new one.';
+const TOO_MANY_TRIES_MESSAGE = 'Too many wrong codes. Ask for a new one.';
 
-function writeResetEmail(link) {
+function writeResetEmail(code) {
   return [
     'Someone asked to reset the password of your Vehicle 360 account.',
-    `To choose a new password, open this link within ${LIMITS.RESET_LINK_MINUTES} minutes:`,
-    link,
+    `Your code is: ${code}`,
+    `It works for ${LIMITS.RESET_CODE_MINUTES} minutes. Do not share it with anyone.`,
     'If you did not ask for this, you can ignore this e-mail.',
   ].join('\n');
+}
+
+// The code is saved as a hash, together with the user, so two users can have the same code.
+function hashCode(userId, code) {
+  return hashToken(`${userId}:${code}`);
 }
 
 export async function requestPasswordReset(email, now = Date.now()) {
@@ -25,67 +32,103 @@ export async function requestPasswordReset(email, now = Date.now()) {
     .where({ email: email, isActive: true })
     .first();
 
-  if (user) {
-    const token = createRandomToken();
-    await db('passwordResets').insert({
-      userId: user.id,
-      tokenHash: hashToken(token),
-      expiresAt: new Date(now + LIMITS.RESET_LINK_MINUTES * MINUTE),
-    });
+  if (!user) {
+    return CODE_SENT_MESSAGE;
+  }
 
-    const link = `${env.webOrigin}/reset-password?token=${token}`;
-    try {
-      await sendEmail({
-        to: user.email,
-        subject: 'Reset your Vehicle 360 password',
-        text: writeResetEmail(link),
-      });
-    } catch (error) {
-      console.error('The reset e-mail could not be sent.', error);
+  // A second code within a minute is not sent: nobody can use this to fill a mailbox.
+  const lastReset = await db('passwordResets')
+    .where({ userId: user.id })
+    .orderBy('createdAt', 'desc')
+    .first();
+  if (lastReset) {
+    const secondsAgo = (now - new Date(lastReset.createdAt).getTime()) / SECOND;
+    if (secondsAgo < LIMITS.RESET_CODE_RESEND_SECONDS) {
+      return CODE_SENT_MESSAGE;
     }
   }
 
-  return LINK_SENT_MESSAGE;
+  const code = String(randomInt(100000, 1000000));
+
+  await db.transaction(async (trx) => {
+    // Only the newest code works
+    await trx('passwordResets')
+      .where({ userId: user.id, usedAt: null })
+      .update({ usedAt: new Date(now) });
+
+    await trx('passwordResets').insert({
+      userId: user.id,
+      tokenHash: hashCode(user.id, code),
+      expiresAt: new Date(now + LIMITS.RESET_CODE_MINUTES * MINUTE),
+    });
+  });
+
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: 'Your Vehicle 360 password reset code',
+      text: writeResetEmail(code),
+    });
+  } catch (error) {
+    console.error('The reset e-mail could not be sent.', error);
+  }
+
+  return CODE_SENT_MESSAGE;
 }
 
 export async function resetPassword(form, now = Date.now()) {
-  const passwordHash = await hashPassword(form.password);
-  const tokenHash = hashToken(form.token);
+  const user = await db('users')
+    .select(['id'])
+    .where({ email: form.email, isActive: true })
+    .first();
 
-  const isReset = await db.transaction(async (trx) => {
+  if (!user) {
+    throw new ApiError(400, WRONG_CODE_MESSAGE);
+  }
+
+  const passwordHash = await hashPassword(form.password);
+
+  const result = await db.transaction(async (trx) => {
+    // The newest code of this user that is still open
     const passwordReset = await trx('passwordResets')
-      .where({ tokenHash: tokenHash })
+      .where({ userId: user.id, usedAt: null })
+      .orderBy('createdAt', 'desc')
       .forUpdate()
       .first();
 
-    if (!passwordReset) {
-      return false;
+    if (!passwordReset || new Date(passwordReset.expiresAt).getTime() <= now) {
+      return WRONG_CODE_MESSAGE;
     }
 
-    if (passwordReset.usedAt !== null) {
-      return false;
+    if (passwordReset.attempts >= LIMITS.RESET_CODE_TRIES) {
+      return TOO_MANY_TRIES_MESSAGE;
     }
 
-    if (new Date(passwordReset.expiresAt).getTime() <= now) {
-      return false;
+    if (passwordReset.tokenHash !== hashCode(user.id, form.code)) {
+      await trx('passwordResets')
+        .where({ id: passwordReset.id })
+        .update({ attempts: passwordReset.attempts + 1 });
+      return WRONG_CODE_MESSAGE;
     }
 
     await trx('users')
-      .where({ id: passwordReset.userId })
+      .where({ id: user.id })
       .update({ passwordHash: passwordHash, updatedAt: trx.fn.now() });
 
-    await trx('passwordResets').where({ id: passwordReset.id }).update({ usedAt: new Date(now) });
+    await trx('passwordResets')
+      .where({ id: passwordReset.id })
+      .update({ usedAt: new Date(now) });
 
     // Log out every active session of this user
     await trx('refreshTokens')
-      .where({ userId: passwordReset.userId, revokedAt: null })
+      .where({ userId: user.id, revokedAt: null })
       .update({ revokedAt: new Date(now) });
 
-    return true;
+    return null;
   });
 
-  if (!isReset) {
-    throw new ApiError(400, LINK_EXPIRED_MESSAGE);
+  if (result) {
+    throw new ApiError(400, result);
   }
 
   return 'Your password has been changed. Log in with your new password.';

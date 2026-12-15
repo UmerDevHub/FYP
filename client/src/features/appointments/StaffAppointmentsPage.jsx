@@ -1,12 +1,11 @@
 import { APPOINTMENT_STATUS, APPOINTMENT_TYPE, ROLE } from '@v360/shared/constants';
-import { CalendarClock, Check, CheckCheck, Phone } from 'lucide-react';
-import { NavLink, useSearchParams } from 'react-router';
+import { useState } from 'react';
 import { useAuth } from '../../app/AuthProvider.jsx';
-import LoadError from '../../components/LoadError.jsx';
-import LoadingText from '../../components/LoadingText.jsx';
-import { EmptyState } from '../../components/feedback.jsx';
+import { Toast } from '../../components/feedback.jsx';
+import { MainCell } from '../../components/staff/DataTable.jsx';
+import PageHeader from '../../components/staff/PageHeader.jsx';
+import StatusList, { ALL_VIEW } from '../../components/staff/StatusList.jsx';
 import { AppointmentStatusBadge } from '../../components/statusBadges.jsx';
-import { Button } from '../../components/ui.jsx';
 import { formatDateTime } from '../../lib/format.js';
 import {
   useBranchAppointments,
@@ -15,140 +14,165 @@ import {
 } from './appointmentHooks.js';
 import CancelAppointment from './CancelAppointment.jsx';
 import WalkInDialog from './WalkInDialog.jsx';
-import { TAB_LIST, tabClass } from '../../components/tabs.js';
 
-const TABS = [
-  { status: APPOINTMENT_STATUS.REQUESTED, label: 'Requested' },
-  { status: APPOINTMENT_STATUS.CONFIRMED, label: 'Confirmed' },
-  { status: '', label: 'All' },
+const { REQUESTED, CONFIRMED, COMPLETED, CANCELLED } = APPOINTMENT_STATUS;
+
+const VIEWS = [
+  { id: REQUESTED, label: 'Requested', statuses: [REQUESTED] },
+  { id: CONFIRMED, label: 'Confirmed', statuses: [CONFIRMED] },
+  { id: COMPLETED, label: 'Completed', statuses: [COMPLETED] },
+  { id: CANCELLED, label: 'Cancelled', statuses: [CANCELLED] },
+  ALL_VIEW,
 ];
 
-function describe(appointment) {
-  if (appointment.type === APPOINTMENT_TYPE.TEST_DRIVE) {
-    return `Test drive: ${appointment.vehicleYear} ${appointment.vehicleMake} ${appointment.vehicleModel} (${appointment.vehiclePlate})`;
+const isTestDrive = (item) => item.type === APPOINTMENT_TYPE.TEST_DRIVE;
+const kindOf = (item) => (isTestDrive(item) ? 'Test drive' : 'Inspection');
+
+function carOf(item) {
+  if (isTestDrive(item)) {
+    return {
+      name: `${item.vehicleYear} ${item.vehicleMake} ${item.vehicleModel}`,
+      plate: item.vehiclePlate,
+    };
   }
-  return `Inspection: ${appointment.carYear} ${appointment.carMake} ${appointment.carModel} (${appointment.carRegistrationNo})`;
+  return {
+    name: `${item.carYear} ${item.carMake} ${item.carModel}`,
+    plate: item.carRegistrationNo,
+  };
 }
 
-function AppointmentRow({ appointment, canAct }) {
-  const confirm = useConfirmAppointment();
-  const complete = useCompleteAppointment();
-  const isRequested = appointment.status === APPOINTMENT_STATUS.REQUESTED;
-  const isConfirmed = appointment.status === APPOINTMENT_STATUS.CONFIRMED;
-  const error = confirm.error ?? complete.error;
+const SEARCH = {
+  label: 'Search appointments',
+  placeholder: 'Car, registration or customer',
+  read: (item) =>
+    `${kindOf(item)} ${carOf(item).name} ${carOf(item).plate} ${item.contactName} ${item.contactPhone}`,
+};
 
-  return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 shadow-2xs lg:flex-row lg:items-center lg:justify-between">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="font-heading text-[15.5px] font-bold text-petrol">
-            {describe(appointment)}
-          </h2>
-          <AppointmentStatusBadge status={appointment.status} />
-        </div>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <CalendarClock aria-hidden="true" className="size-4 shrink-0" />
-            {formatDateTime(appointment.slotStart)}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Phone aria-hidden="true" className="size-4 shrink-0" />
-            {appointment.contactName}, {appointment.contactPhone}
-          </span>
-        </p>
-        {appointment.cancelReason && (
-          <p className="mt-1 text-[13px] text-ink">Reason: {appointment.cancelReason}</p>
-        )}
-        {error && (
-          <p role="alert" className="mt-1 text-[13px] font-semibold text-fail">
-            {error.message}
-          </p>
-        )}
-      </div>
-      {canAct && (isRequested || isConfirmed) && (
-        <div className="flex flex-wrap items-center gap-2">
-          {isRequested && (
-            <Button
-              variant="accent"
-              isBusy={confirm.isPending}
-              onClick={() => confirm.mutate(appointment.id)}
-              className="min-h-[36px] px-3.5 text-[13px]"
-            >
-              <Check aria-hidden="true" className="size-4 shrink-0" />
-              <span>Confirm</span>
-            </Button>
-          )}
-          {isConfirmed && (
-            <Button
-              variant="primary"
-              isBusy={complete.isPending}
-              onClick={() => complete.mutate(appointment.id)}
-              className="min-h-[36px] px-3.5 text-[13px]"
-            >
-              <CheckCheck aria-hidden="true" className="size-4 shrink-0" />
-              <span>Mark completed</span>
-            </Button>
-          )}
-          {!appointment.inspectionId && <CancelAppointment appointment={appointment} needsReason />}
-        </div>
-      )}
-    </li>
-  );
-}
+const SORT_BY = {
+  when: (item) => item.slotStart,
+  kind: kindOf,
+  car: (item) => carOf(item).name,
+  customer: (item) => item.contactName,
+  status: (item) => item.status,
+};
 
-// FR-SS-05 and UC-18: the test drives and the inspection bookings of the branch. Sales staff act;
-// the manager reads.
+const COLUMNS = [
+  {
+    key: 'when',
+    label: 'Time',
+    isMain: true,
+    canSort: true,
+    render: (item) => (
+      <span className="font-medium text-petrol">{formatDateTime(item.slotStart)}</span>
+    ),
+  },
+  { key: 'kind', label: 'Kind', canSort: true, render: kindOf },
+  {
+    key: 'car',
+    label: 'Car',
+    canSort: true,
+    render: (item) => <MainCell detail={carOf(item).plate}>{carOf(item).name}</MainCell>,
+  },
+  {
+    key: 'customer',
+    label: 'Customer',
+    canSort: true,
+    render: (item) => <MainCell detail={item.contactPhone}>{item.contactName}</MainCell>,
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    canSort: true,
+    render: (item) => (
+      <>
+        <AppointmentStatusBadge status={item.status} isStaff />
+        {item.cancelReason && (
+          <span className="block max-w-xs text-(length:--ws-note) text-muted">
+            Reason: {item.cancelReason}
+          </span>
+        )}
+      </>
+    ),
+  },
+];
+
+const isOpen = (item) => item.status === REQUESTED || item.status === CONFIRMED;
+
 export default function StaffAppointmentsPage() {
   const { user } = useAuth();
-  const [searchParams] = useSearchParams();
-  const status = searchParams.get('status') ?? APPOINTMENT_STATUS.REQUESTED;
-  const appointments = useBranchAppointments(status ? { status } : {});
+  const appointments = useBranchAppointments();
+  const confirm = useConfirmAppointment();
+  const complete = useCompleteAppointment();
+  const [message, setMessage] = useState(null);
   const canAct = user.role === ROLE.SALES_STAFF;
+  const isBusy = confirm.isPending || complete.isPending;
+
+  function renderActions(item) {
+    if (!isOpen(item)) return null;
+    const isRequested = item.status === REQUESTED;
+    const step = isRequested ? confirm : complete;
+    const label = isRequested ? 'Confirm' : 'Mark completed';
+    const done = isRequested
+      ? 'Appointment confirmed. The customer is told.'
+      : 'Appointment marked completed.';
+    const isThisOne = step.variables === item.id;
+    return (
+      <>
+        <span className="inline-flex gap-2">
+          <button
+            type="button"
+            aria-label={`${label}: ${item.contactName}, ${formatDateTime(item.slotStart)}`}
+            disabled={isBusy}
+            onClick={() => step.mutate(item.id, { onSuccess: () => setMessage(done) })}
+            className="ws-button"
+          >
+            {step.isPending && isThisOne ? 'Saving…' : label}
+          </button>
+          {!item.inspectionId && (
+            <CancelAppointment appointment={item} needsReason buttonClassName="ws-button" />
+          )}
+        </span>
+        {step.isError && isThisOne && (
+          <span
+            role="alert"
+            className="mt-1 block text-(length:--ws-note) whitespace-normal text-fail"
+          >
+            {step.error.message}
+          </span>
+        )}
+      </>
+    );
+  }
+
+  const actions = {
+    key: 'actions',
+    label: 'Actions',
+    isActions: true,
+    isBlank: (item) => !isOpen(item),
+    render: renderActions,
+  };
 
   return (
     <div>
       <title>Appointments | AK Motors</title>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-tight text-petrol sm:text-title">
-            Appointments
-          </h1>
-          <p className="mt-1 text-[14px] text-muted">
-            Test drives and own-car inspections of your branch.
-          </p>
-        </div>
-        {canAct && <WalkInDialog />}
-      </div>
-
-      <nav aria-label="Appointment status" className={`mt-5 ${TAB_LIST}`}>
-        {TABS.map((tab) => (
-          <NavLink
-            key={tab.label}
-            to={`/staff/appointments?status=${tab.status}`}
-            aria-current={tab.status === status ? 'page' : undefined}
-            className={tabClass(tab.status === status)}
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="mt-5">
-        {appointments.isPending && <LoadingText>Loading the appointments.</LoadingText>}
-        {appointments.isError && (
-          <LoadError message={appointments.error.message} onRetry={appointments.refetch} />
-        )}
-        {appointments.isSuccess && appointments.data.length === 0 && (
-          <EmptyState icon={CalendarClock} message="No appointments here." />
-        )}
-        {appointments.isSuccess && appointments.data.length > 0 && (
-          <ul className="space-y-3">
-            {appointments.data.map((appointment) => (
-              <AppointmentRow key={appointment.id} appointment={appointment} canAct={canAct} />
-            ))}
-          </ul>
-        )}
-      </div>
+      <PageHeader
+        title="Appointments"
+        text="Test drives, and inspections of customers’ own cars, at your branch."
+        actions={canAct && <WalkInDialog onSaved={() => setMessage('Appointment saved.')} />}
+      />
+      <StatusList
+        query={appointments}
+        views={VIEWS}
+        defaultView={REQUESTED}
+        search={SEARCH}
+        columns={canAct ? [...COLUMNS, actions] : COLUMNS}
+        sortBy={SORT_BY}
+        defaultSort={{ key: 'when', isDown: false }}
+        noun={['appointment', 'appointments']}
+        caption="Appointments of your branch"
+        emptyMessages={{ [REQUESTED]: 'No appointment is waiting to be confirmed.' }}
+      />
+      {message && <Toast message={message} onClose={() => setMessage(null)} />}
     </div>
   );
 }

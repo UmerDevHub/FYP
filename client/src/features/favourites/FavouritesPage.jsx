@@ -28,7 +28,6 @@ function UnavailableCar({ car }) {
   );
 }
 
-// UC-07: the saved cars of the customer, as rows like the search results.
 export default function FavouritesPage() {
   const favourites = useFavourites(true);
 

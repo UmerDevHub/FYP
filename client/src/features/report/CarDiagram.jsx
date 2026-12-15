@@ -1,50 +1,72 @@
 import {
   DAMAGE_CODES,
-  DIAGRAM_GLASS,
   DIAGRAM_LIGHTS,
   DIAGRAM_PANELS,
+  DIAGRAM_PARTS,
   DIAGRAM_SIZE,
-  DIAGRAM_WHEELS,
   findPanelMarks,
+  findPartStatuses,
 } from '@v360/shared/carDiagram';
 import { useState } from 'react';
+import ResultMark from '../../components/ResultMark.jsx';
 import Switch from './Switch.jsx';
 
 const MIRROR = `matrix(-1 0 0 1 ${DIAGRAM_SIZE.width} 0)`;
 const SMALL_CODES = ['A1', 'U1', 'B1'];
 const FILLS = { fair: '#ffe3c8', poor: '#ffc9c9' };
+const PLAIN_FILLS = { panel: '#ffffff', glass: '#dcecf0', light: '#f7b25a', wheel: '#ffffff' };
 
-// Windows and lights: the shape, and the same shape on the other side of the car.
-function Shapes({ shapes, fill }) {
-  return shapes.map((shape) => (
-    <g key={shape.path} fill={fill} stroke="#4a4a4a">
-      <path d={shape.path} />
-      {shape.isBoth && <path d={shape.path} transform={MIRROR} />}
+function PlainLights() {
+  return DIAGRAM_LIGHTS.filter((light) => !light.name).map((light) => (
+    <g key={light.path} fill={PLAIN_FILLS.light} stroke="#4a4a4a">
+      <path d={light.path} />
+      <path d={light.path} transform={MIRROR} />
     </g>
   ));
 }
 
-function describeMark(panelName, mark) {
-  return `${panelName}: ${mark.details ?? 'a fault'}`;
+function PartInfo({ name, status }) {
+  if (!name) {
+    return <p className="text-muted">Click a part of the car to see its condition.</p>;
+  }
+  return (
+    <div role="status" className="site-box p-4 print:hidden">
+      <h3 className="font-heading text-[16px] font-bold text-petrol">{name}</h3>
+      {status ? (
+        <>
+          <p className="mt-2">
+            <ResultMark result={status.result} />
+          </p>
+          <p className="mt-2">{status.words}</p>
+          {status.details && <p className="mt-1 text-muted">{status.details}</p>}
+        </>
+      ) : (
+        <p className="mt-2 text-muted">This part was not checked in this report.</p>
+      )}
+    </div>
+  );
 }
 
-// The note under a code must not run off the edge of the picture.
-function getNoteShift(x) {
-  if (x < 140) return '-translate-x-6';
-  if (x > 420) return '-translate-x-[85%]';
-  return '-translate-x-1/2';
-}
-
-// The car picture with a code on every panel that has a mark. Small marks are shown after a click
-// on the switch. The same marks are in a list, for screen readers and for the printed report.
 export default function CarDiagram({ results }) {
   const [showSmall, setShowSmall] = useState(false);
-  const [activeName, setActiveName] = useState(null);
+  const [pinnedName, setPinnedName] = useState(null);
+  const [hoveredName, setHoveredName] = useState(null);
   const marks = findPanelMarks(results);
+  const statuses = findPartStatuses(results);
   const marked = DIAGRAM_PANELS.filter((panel) => marks[panel.name]);
   const isSmall = (panel) => SMALL_CODES.includes(marks[panel.name].code);
   const smallCount = marked.filter(isSmall).length;
-  const active = marked.find((panel) => panel.name === activeName);
+  const shownName = hoveredName ?? pinnedName;
+
+  // A panel with a small mark looks fine until the switch is on.
+  function getFill(part) {
+    const result = statuses[part.name]?.result;
+    const isHiddenMark = part.kind === 'panel' && marks[part.name] && isSmall(part) && !showSmall;
+    return FILLS[result] && !isHiddenMark ? FILLS[result] : PLAIN_FILLS[part.kind];
+  }
+
+  const wheels = DIAGRAM_PARTS.filter((part) => part.kind === 'wheel');
+  const others = DIAGRAM_PARTS.filter((part) => part.kind !== 'wheel');
 
   return (
     <section className="break-inside-avoid">
@@ -52,7 +74,7 @@ export default function CarDiagram({ results }) {
         <div>
           <h2 className="site-heading">Exterior Condition</h2>
           <p className="mt-2.5 text-[15px] text-muted print:hidden">
-            * Point at or tap a code to see the details.
+            * Click a part of the car to see its condition.
           </p>
         </div>
         <Switch
@@ -64,90 +86,77 @@ export default function CarDiagram({ results }) {
       </div>
 
       <div className="mt-5 grid grid-cols-[440px_1fr] gap-8 max-sm:grid-cols-1 print:grid-cols-[300px_1fr]">
-        <div className="relative w-full">
-          <svg
-            viewBox={`0 0 ${DIAGRAM_SIZE.width} ${DIAGRAM_SIZE.height}`}
-            role="group"
-            aria-label="The car from above with the marks on its body"
-            data-print-colours
-            className="w-full overflow-visible"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          >
-            {DIAGRAM_WHEELS.map((wheel) => (
-              <circle
-                key={`${wheel.x}-${wheel.y}`}
-                cx={wheel.x}
-                cy={wheel.y}
-                r="36"
-                fill="#ffffff"
-                stroke="#4a4a4a"
+        <svg
+          viewBox={`0 0 ${DIAGRAM_SIZE.width} ${DIAGRAM_SIZE.height}`}
+          role="group"
+          aria-label="The car from above. Every part can be opened."
+          data-print-colours
+          className="w-full overflow-visible"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        >
+          {[...wheels, ...others].map((part) => {
+            const mark = marks[part.name];
+            const isActive = part.name === shownName;
+            const props = {
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': part.name,
+              'aria-pressed': part.name === pinnedName,
+              fill: getFill(part),
+              stroke: isActive ? 'var(--color-plate)' : '#4a4a4a',
+              strokeWidth: isActive ? 3 : undefined,
+              // On paper every mark has its colour, also the hidden small ones.
+              style: mark && { '--mark-fill': FILLS[mark.result] },
+              className: `cursor-pointer outline-none ${mark ? 'print:fill-(--mark-fill)' : ''}`,
+              onMouseEnter: () => setHoveredName(part.name),
+              onMouseLeave: () => setHoveredName(null),
+              onFocus: () => setHoveredName(part.name),
+              onBlur: () => setHoveredName(null),
+              onClick: () => setPinnedName(part.name === pinnedName ? null : part.name),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setPinnedName(part.name === pinnedName ? null : part.name);
+                }
+              },
+            };
+            if (part.kind === 'wheel') {
+              return <circle key={part.name} cx={part.x} cy={part.y} r="36" {...props} />;
+            }
+            return (
+              <path
+                key={`${part.name}-${part.path}`}
+                d={part.path}
+                transform={part.isMirrored ? MIRROR : undefined}
+                {...props}
               />
-            ))}
-            {DIAGRAM_PANELS.map((panel) => {
-              const mark = marks[panel.name];
-              const isShown = mark && (showSmall || !isSmall(panel));
-              return (
-                <path
-                  key={panel.name}
-                  d={panel.path}
-                  transform={panel.isMirrored ? MIRROR : undefined}
-                  fill={isShown ? FILLS[mark.result] : '#ffffff'}
-                  // On paper every mark has its colour, also the hidden small ones.
-                  style={mark && { '--mark-fill': FILLS[mark.result] }}
-                  className={mark ? 'print:fill-(--mark-fill)' : undefined}
-                  stroke="#4a4a4a"
-                />
-              );
-            })}
-            <Shapes shapes={DIAGRAM_GLASS} fill="#dcecf0" />
-            <Shapes shapes={DIAGRAM_LIGHTS} fill="#f7b25a" />
-            {marked.map((panel) => {
-              const mark = marks[panel.name];
-              const isHidden = isSmall(panel) && !showSmall;
-              const [x, y] = panel.label;
-              return (
-                <g
-                  key={panel.name}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${mark.code}, ${describeMark(panel.name, mark)}`}
-                  className={`cursor-pointer ${isHidden ? 'hidden print:inline' : ''}`}
-                  onMouseEnter={() => setActiveName(panel.name)}
-                  onMouseLeave={() => setActiveName(null)}
-                  onFocus={() => setActiveName(panel.name)}
-                  onBlur={() => setActiveName(null)}
-                  onClick={() => setActiveName(panel.name)}
-                >
-                  <circle cx={x} cy={y} r="26" fill="transparent" />
-                  <text
-                    x={x}
-                    y={y + 7}
-                    textAnchor="middle"
-                    stroke="none"
-                    className="fill-plate text-[20px] font-bold"
-                  >
-                    {mark.code}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-          {active && (
-            <p
-              role="status"
-              style={{
-                left: `${(active.label[0] / DIAGRAM_SIZE.width) * 100}%`,
-                top: `${((active.label[1] + 18) / DIAGRAM_SIZE.height) * 100}%`,
-              }}
-              className={`pointer-events-none absolute z-10 w-max max-w-[220px] rounded-[3px] bg-petrol px-3 py-2 text-[13px] text-white print:hidden ${getNoteShift(active.label[0])}`}
-            >
-              {describeMark(active.name, marks[active.name])}
-            </p>
-          )}
-        </div>
+            );
+          })}
+          <PlainLights />
+          {marked.map((panel) => {
+            const mark = marks[panel.name];
+            const [x, y] = panel.label;
+            return (
+              <text
+                key={panel.name}
+                x={x}
+                y={y + 7}
+                textAnchor="middle"
+                stroke="none"
+                pointerEvents="none"
+                className={`fill-plate text-[20px] font-bold ${
+                  isSmall(panel) && !showSmall ? 'hidden print:inline' : ''
+                }`}
+              >
+                {mark.code}
+              </text>
+            );
+          })}
+        </svg>
 
-        <div>
+        <div className="space-y-4">
+          <PartInfo name={shownName} status={statuses[shownName]} />
           {marked.length === 0 && <p>The inspector found no marks on the body.</p>}
           {smallCount > 0 && !showSmall && (
             <p className="text-muted print:hidden">
@@ -159,7 +168,8 @@ export default function CarDiagram({ results }) {
           <ul className="sr-only space-y-1.5 print:not-sr-only">
             {marked.map((panel) => (
               <li key={panel.name}>
-                <b>{marks[panel.name].code}</b> {describeMark(panel.name, marks[panel.name])}
+                <b>{marks[panel.name].code}</b> {panel.name}:{' '}
+                {marks[panel.name].details ?? 'a fault'}
               </li>
             ))}
           </ul>

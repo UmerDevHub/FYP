@@ -12,7 +12,6 @@ import {
 import { Link, useParams } from 'react-router';
 import { Notice, PageError, PageLoading } from '../../components/site/parts.jsx';
 import { formatDate, formatMileage } from '../../lib/format.js';
-import { useBranchPhone } from '../public/PhoneButton.jsx';
 import ReportView from '../report/ReportView.jsx';
 import { useDownloadOwnCarReport, useOwnCarReport } from './appointmentHooks.js';
 
@@ -40,12 +39,10 @@ const NEXT_STEPS = {
   ],
 };
 
-// FR-CUS-10: the approved report of the own car. Only this customer and the staff of the branch.
 export default function OwnCarReportPage() {
   const { appointmentId } = useParams();
   const query = useOwnCarReport(appointmentId);
   const download = useDownloadOwnCarReport(appointmentId);
-  const phone = useBranchPhone(query.data?.branchName);
 
   if (query.isPending) return <PageLoading />;
   if (query.isError) {
@@ -85,7 +82,6 @@ export default function OwnCarReportPage() {
         title={report.car}
         report={report}
         facts={facts}
-        phone={phone}
         nextSteps={NEXT_STEPS}
         renderButtons={(className) => (
           <>

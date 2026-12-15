@@ -17,7 +17,6 @@ function buildPageItems(current, total) {
   return items;
 }
 
-// FR-CU-03: numbered pagination with previous/next arrows. One page needs no controls.
 export default function Pager({ meta, onPage }) {
   if (meta.totalPages <= 1) return null;
 

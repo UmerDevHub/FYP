@@ -11,7 +11,8 @@ import MyProfilePage from '../features/account/MyProfilePage.jsx';
 import NotificationsPage from '../features/account/NotificationsPage.jsx';
 import FavouritesPage from '../features/favourites/FavouritesPage.jsx';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage.jsx';
-import AuthSlider from '../features/auth/AuthSlider.jsx';
+import AuthAddress from '../features/auth/AuthAddress.jsx';
+import AuthModal from '../features/auth/AuthModal.jsx';
 import ResetPasswordPage from '../features/auth/ResetPasswordPage.jsx';
 import InspectionPage from '../features/inspections/InspectionPage.jsx';
 import StaffReportPage from '../features/inspections/StaffReportPage.jsx';
@@ -46,22 +47,19 @@ const BRANCH_STAFF = [ROLE.SALES_STAFF, ROLE.BRANCH_MANAGER];
 const STAFF = [...BRANCH_STAFF, ROLE.ADMIN];
 const HISTORY_READERS = [ROLE.BRANCH_MANAGER, ROLE.ADMIN];
 
-// Server data lives in TanStack Query (client/CLAUDE.md).
 const queryClient = new QueryClient();
 
-// AuthProvider sits inside the router, because it sends people to /login.
 function Root() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Outlet />
+        <AuthModal />
       </AuthProvider>
     </QueryClientProvider>
   );
 }
 
-// A page that needs a login, and (when roles are given) one of those roles.
-// The server checks the same again on every request.
 function guard(page, roles) {
   if (!roles) {
     return <RequireLogin>{page}</RequireLogin>;
@@ -73,13 +71,12 @@ function guard(page, roles) {
   );
 }
 
-// Two pages share an address: customers see the look of the website, staff that of the workspace.
+// Customers and staff share these addresses but see different pages.
 function ByRole({ customer, staff }) {
   const { user } = useAuth();
   return user.role === ROLE.CUSTOMER ? customer : staff;
 }
 
-// Every address of the app. A layout route has no path: it only wraps the pages inside it.
 const router = createBrowserRouter([
   {
     Component: Root,
@@ -93,14 +90,8 @@ const router = createBrowserRouter([
           { path: 'cars', Component: CarsPage },
           { path: 'cars/:carId', Component: CarPage },
           { path: 'cars/:carId/inspection-report', Component: CarReportPage },
-          // One component for both addresses, so it stays on the screen and can animate.
-          {
-            Component: AuthSlider,
-            children: [
-              { path: 'login', element: null },
-              { path: 'register', element: null },
-            ],
-          },
+          { path: 'login', element: <AuthAddress view="login" /> },
+          { path: 'register', element: <AuthAddress view="register" /> },
           { path: 'forgot-password', Component: ForgotPasswordPage },
           { path: 'reset-password', Component: ResetPasswordPage },
           { path: 'sell', element: guard(<SellYourCarPage />, [ROLE.CUSTOMER]) },

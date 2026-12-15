@@ -6,7 +6,6 @@ import { formatDateTime } from '../../lib/format.js';
 import { useMarkAllRead, useMarkNotificationRead, useNotifications } from './accountHooks.js';
 import { AccountHeading } from './MyAccountShell.jsx';
 
-// Opening a notification marks it read: through its link if it has one, or by clicking it.
 function NotificationRow({ notification }) {
   const markRead = useMarkNotificationRead();
   const isNew = !notification.isRead;
@@ -65,7 +64,6 @@ function NotificationRow({ notification }) {
   return <div className={classes}>{content}</div>;
 }
 
-// FR-NT-01: the customer's own notifications, unread first (the server sorts them).
 export default function MyNotificationsPage() {
   const notifications = useNotifications();
   const markAllRead = useMarkAllRead();

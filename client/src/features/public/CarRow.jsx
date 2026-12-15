@@ -4,7 +4,6 @@ import { carWord } from '../../lib/carOptions.js';
 import { formatMileage, formatPkrShort } from '../../lib/format.js';
 import FavouriteButton from '../favourites/FavouriteButton.jsx';
 import { CarPhoto, InspectedTag } from './CarCard.jsx';
-import PhoneButton from './PhoneButton.jsx';
 
 const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
@@ -14,8 +13,7 @@ function formatAge(date) {
   return relativeTime.format(-Math.floor(days / 30), 'month');
 }
 
-// A car in the list: photo on the left, facts in the middle, price and buttons on the right.
-// actions: other buttons in place of the phone number, for the saved cars.
+// actions: other buttons in place of the phone number (saved cars)
 export default function CarRow({ car, actions }) {
   const facts = [
     car.year,
@@ -79,7 +77,12 @@ export default function CarRow({ car, actions }) {
               className="h-[27px] w-[37px] rounded-[2px] border border-line bg-white max-sm:size-11"
             />
             {actions ?? (
-              <PhoneButton car={car} className="min-h-[27px] gap-1.5 px-3 py-1 text-[12px]" />
+              <Link
+                to={`/cars/${car.id}`}
+                className="site-btn site-btn-accent min-h-[27px] gap-1.5 px-3 py-1 text-[12px]"
+              >
+                View Details
+              </Link>
             )}
           </div>
         </div>

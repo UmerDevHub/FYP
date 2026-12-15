@@ -7,9 +7,9 @@ import { Dialog } from '../../components/feedback.jsx';
 import { Button, Textarea } from '../../components/ui.jsx';
 import { useCancelAppointment } from './appointmentHooks.js';
 
-// FR-CUS-12 and FR-SS-05: a customer cancels before the time and needs no reason. Sales staff must
-// write a reason, which the customer reads.
-export default function CancelAppointment({ appointment, needsReason }) {
+// A customer cancels without a reason. Sales staff must write one, which the customer reads.
+// buttonClassName: a plain button with that look, for a staff table row.
+export default function CancelAppointment({ appointment, needsReason, buttonClassName }) {
   const [isOpen, setIsOpen] = useState(false);
   const cancelAppointment = useCancelAppointment(appointment.id);
   const {
@@ -36,14 +36,25 @@ export default function CancelAppointment({ appointment, needsReason }) {
 
   return (
     <>
-      <Button
-        variant="secondary"
-        onClick={() => setIsOpen(true)}
-        className="min-h-[36px] border-fail/35 px-3.5 text-[13px] text-fail hover:bg-fail/10"
-      >
-        <Ban aria-hidden="true" className="size-4 shrink-0" />
-        <span>Cancel</span>
-      </Button>
+      {buttonClassName ? (
+        <button
+          type="button"
+          aria-label={`Cancel the appointment of ${appointment.contactName}`}
+          onClick={() => setIsOpen(true)}
+          className={buttonClassName}
+        >
+          Cancel
+        </button>
+      ) : (
+        <Button
+          variant="secondary"
+          onClick={() => setIsOpen(true)}
+          className="min-h-[36px] border-fail/35 px-3.5 text-[13px] text-fail hover:bg-fail/10"
+        >
+          <Ban aria-hidden="true" className="size-4 shrink-0" />
+          <span>Cancel</span>
+        </Button>
+      )}
       <Dialog isOpen={isOpen} onClose={closeDialog} title="Cancel this appointment?">
         <form onSubmit={handleSubmit(sendForm)} noValidate className="flex flex-col gap-4">
           {needsReason ? (

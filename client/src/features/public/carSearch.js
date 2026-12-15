@@ -14,7 +14,6 @@ export const PRICE_RANGES = [
   { value: `${200 * LAC}-`, label: 'Above 2 crore' },
 ];
 
-// The search box of the home page and the used cars page. It opens the car list.
 export function useCarSearch() {
   const navigate = useNavigate();
   const [values, setValues] = useState({ keyword: '', city: '', price: '' });

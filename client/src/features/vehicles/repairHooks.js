@@ -1,9 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
 
+// The id in the address is text, the id of a loaded vehicle is a number. The key is always text, so
+// a new repair also refreshes the list and the cost.
+export const repairsKey = (vehicleId) => ['repairs', String(vehicleId)];
+
 export function useRepairs(vehicleId) {
   return useQuery({
-    queryKey: ['repairs', vehicleId],
+    queryKey: repairsKey(vehicleId),
     queryFn: () => api(`/vehicles/${vehicleId}/repairs`).then((answer) => answer.data),
   });
 }
@@ -12,11 +16,10 @@ export function useAddRepair(vehicleId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (form) => api(`/vehicles/${vehicleId}/repairs`, { method: 'POST', body: form }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['repairs', vehicleId] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: repairsKey(vehicleId) }),
   });
 }
 
-// The car becomes Ready for sale, so the car lists are loaded again.
 export function useCompleteRepairs(vehicleId) {
   const queryClient = useQueryClient();
   return useMutation({

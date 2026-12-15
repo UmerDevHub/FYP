@@ -22,7 +22,7 @@ export async function copyPictures(picture, newName) {
   const fileNames = [];
 
   for (const view of PICTURE_VIEWS) {
-    const fromFile = path.join(PICTURES_DIR, `${picture}-${view}.jpg`);
+    const fromFile = path.join(PICTURES_DIR, picture, `${view}.jpg`);
     const fileName = `${newName}-${view}.jpg`;
     await copyFile(fromFile, path.join(UPLOADS_DIR, fileName));
     fileNames.push(fileName);

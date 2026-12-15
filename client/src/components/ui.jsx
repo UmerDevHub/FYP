@@ -1,8 +1,5 @@
-// The UI kit: every screen is built from these parts. Styles use the tokens in index.css only.
 import { AlertCircle, LoaderCircle } from 'lucide-react';
 import { useId } from 'react';
-
-// ---------- Button ----------
 
 const BUTTON_VARIANTS = {
   primary: 'bg-petrol text-paper hover:brightness-115 shadow-2xs',
@@ -26,6 +23,7 @@ export function Button({
       type={type}
       disabled={disabled || isBusy}
       aria-busy={isBusy}
+      data-variant={variant}
       className={`inline-flex min-h-target cursor-pointer items-center justify-center gap-2 rounded-xl px-4 font-heading text-[14px] font-bold transition-[background-color,color,filter,scale] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${BUTTON_VARIANTS[variant]} ${className}`}
       {...props}
     >
@@ -39,8 +37,6 @@ export function Spinner() {
   return <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />;
 }
 
-// ---------- Field, Select, Textarea ----------
-
 function controlClasses(error, hasIcon = false) {
   const border = error
     ? 'border-fail bg-fail/5 focus:border-fail'
@@ -49,16 +45,17 @@ function controlClasses(error, hasIcon = false) {
   return `min-h-target w-full rounded-xl border ${border} ${padding} text-[14px] text-ink transition-colors disabled:cursor-not-allowed disabled:bg-paper disabled:text-muted disabled:opacity-80`;
 }
 
-// Gives a control its id and links its hint and error to it, so screen readers read them too.
 function useFieldIds(hint, error) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  // The ids of the texts that describe the control, for example "id-hint id-error".
   const describingIds = [];
   if (hint) describingIds.push(hintId);
   if (error) describingIds.push(errorId);
-  const describedBy = describingIds.length > 0 ? describingIds.join(' ') : undefined;
+  let describedBy;
+  if (describingIds.length > 0) {
+    describedBy = describingIds.join(' ');
+  }
   return { id, hintId, errorId, describedBy };
 }
 
@@ -80,8 +77,7 @@ function FieldText({ ids, hint, error }) {
   );
 }
 
-// hideLabel: for a filter in a toolbar, where the box itself says what it is. Screen readers still
-// read the label.
+// hideLabel: the label stays for screen readers only
 export function Field({
   label,
   hideLabel = false,
@@ -131,7 +127,6 @@ export function Field({
   );
 }
 
-// options: [{ value, label }]
 export function Select({
   label,
   hideLabel = false,
@@ -197,9 +192,6 @@ export function Textarea({ label, hint, error, ...textareaProps }) {
   );
 }
 
-// ---------- Badge and Card ----------
-
-// A status is always a word; the colour only supports it.
 const BADGE_TONES = {
   neutral: 'border-line bg-paper text-muted',
   info: 'border-info/25 bg-sky-50 text-info',
@@ -211,14 +203,10 @@ const BADGE_TONES = {
 export function Badge({ tone = 'neutral', children }) {
   return (
     <span
+      data-tone={tone}
       className={`ui-badge inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap ${BADGE_TONES[tone]}`}
     >
       {children}
     </span>
   );
-}
-
-// Only for objects, such as a car. Everything else uses plain rows and lines.
-export function Card({ children }) {
-  return <article className="rounded-control border border-line bg-paper">{children}</article>;
 }

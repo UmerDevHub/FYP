@@ -11,6 +11,7 @@ import {
   insertAcquisition,
   insertEvent,
   loadInspection,
+  setAcquisitionApprover,
 } from './inspections.service.js';
 
 function describeCar(inspection) {
@@ -47,6 +48,10 @@ export async function approveInspection(manager, inspectionId, form) {
       409,
       "This is the inspection of a customer's own car. Approve it as an own-car report.",
     );
+  }
+
+  if (inspection.isExistingStock) {
+    throw new ApiError(409, 'This is existing stock. Approve it as existing stock.');
   }
 
   let vehicleStatus = VEHICLE_STATUS.READY_FOR_SALE;
@@ -97,6 +102,57 @@ export async function approveInspection(manager, inspectionId, form) {
   if (!form.needsRepairs) {
     await notifySellerCarListed(inspection.vehicleId);
   }
+
+  return getInspection(manager, inspectionId);
+}
+
+// Existing stock has its acquisition from the day it was recorded. The approval only sets the
+// manager as its approver, and the selling price.
+export async function approveExistingStockInspection(manager, inspectionId, form) {
+  const inspection = await loadInspection(manager, inspectionId);
+
+  if (inspection.appointmentId || !inspection.isExistingStock) {
+    throw new ApiError(409, 'Only the inspection of existing stock is approved this way.');
+  }
+
+  let vehicleStatus = VEHICLE_STATUS.READY_FOR_SALE;
+  if (form.needsRepairs) {
+    vehicleStatus = VEHICLE_STATUS.RECONDITIONING;
+  }
+
+  await db.transaction(async (trx) => {
+    await decideInspection(trx, manager, inspectionId, INSPECTION_STATUS.APPROVED, null);
+    await setAcquisitionApprover(trx, inspection.vehicleId, manager.id);
+
+    let listedAt = null;
+    if (!form.needsRepairs) {
+      listedAt = trx.fn.now();
+    }
+
+    await changeStatus(trx, {
+      recordType: 'vehicle',
+      id: inspection.vehicleId,
+      toStatus: vehicleStatus,
+      userId: manager.id,
+      note: 'Inspection of existing stock approved',
+      changes: { sellingPrice: form.sellingPrice, listedAt: listedAt },
+    });
+
+    await savePriceChange(trx, {
+      vehicleId: inspection.vehicleId,
+      oldPrice: null,
+      newPrice: form.sellingPrice,
+      reason: 'Price set at the approval',
+      userId: manager.id,
+    });
+  });
+
+  await notify({
+    user: { id: inspection.inspectorId },
+    title: 'Inspection approved',
+    message: `The manager approved your inspection of the ${describeCar(inspection)}.`,
+    link: `/staff/inspections/${inspectionId}`,
+  });
 
   return getInspection(manager, inspectionId);
 }

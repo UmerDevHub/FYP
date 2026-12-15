@@ -1,22 +1,31 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { decisionRemarksSchema } from '@v360/shared/schemas';
-import { AlertCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Dialog } from '../../components/feedback.jsx';
+import { FormActions, FormError } from '../../components/staff/FormParts.jsx';
 import { Button, Textarea } from '../../components/ui.jsx';
 import { useDecideInspection } from './inspectionHooks.js';
 
-// FR-BM-02: returning and rejecting both need remarks, so both use this dialog.
-// decision is 'return' or 'reject'.
-export default function DecisionDialog({
-  inspectionId,
-  decision,
-  title,
-  hint,
-  buttonLabel,
-  isOpen,
-  onClose,
-}) {
+// Returning and rejecting both need remarks. Only rejecting is final, so only it has the red button.
+const DECISIONS = {
+  return: {
+    title: 'Return this inspection?',
+    hint: 'The inspector sees these remarks and can change the inspection.',
+    buttonLabel: 'Return inspection',
+    variant: 'accent',
+    doneText: 'Inspection returned. The inspector has been told.',
+  },
+  reject: {
+    title: 'Reject this car?',
+    hint: 'Write why the car is refused. This cannot be undone.',
+    buttonLabel: 'Reject car',
+    variant: 'danger',
+    doneText: 'The car is rejected.',
+  },
+};
+
+export default function DecisionDialog({ inspectionId, decision, onDone, onClose }) {
+  const { title, hint, buttonLabel, variant, doneText } = DECISIONS[decision];
   const decide = useDecideInspection(inspectionId, decision);
   const {
     register,
@@ -24,17 +33,12 @@ export default function DecisionDialog({
     formState: { errors },
   } = useForm({ resolver: zodResolver(decisionRemarksSchema) });
 
-  function closeDialog() {
-    decide.reset();
-    onClose();
-  }
-
   function sendForm(form) {
-    decide.mutate(form, { onSuccess: closeDialog });
+    decide.mutate(form, { onSuccess: () => onDone(doneText) });
   }
 
   return (
-    <Dialog isOpen={isOpen} onClose={closeDialog} title={title}>
+    <Dialog isOpen onClose={onClose} title={title}>
       <form onSubmit={handleSubmit(sendForm)} noValidate className="flex flex-col gap-4">
         <Textarea
           label="Remarks"
@@ -42,28 +46,15 @@ export default function DecisionDialog({
           error={errors.remarks?.message}
           {...register('remarks')}
         />
-        {decide.isError && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 rounded-xl border border-fail/30 bg-fail/10 px-3.5 py-2.5 text-[13px] font-semibold text-fail"
-          >
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span>{decide.error.message}</span>
-          </div>
-        )}
-        <div className="flex flex-wrap gap-3">
-          <Button
-            type="submit"
-            variant="danger"
-            isBusy={decide.isPending}
-            className="flex-1 sm:flex-none"
-          >
+        <FormError error={decide.error} />
+        <FormActions>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant={variant} isBusy={decide.isPending}>
             {buttonLabel}
           </Button>
-          <Button variant="secondary" onClick={closeDialog} className="flex-1 sm:flex-none">
-            Go back
-          </Button>
-        </div>
+        </FormActions>
       </form>
     </Dialog>
   );

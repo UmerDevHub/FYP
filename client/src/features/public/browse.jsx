@@ -19,7 +19,6 @@ const MARKS = {
 const TILE =
   'flex flex-col items-center justify-center rounded-[5px] bg-white text-center shadow-[0_0_5px_rgb(0_0_0/0.1)] hover:text-plate hover:shadow-[0_0_8px_rgb(0_0_0/0.2)]';
 
-// White tiles with a drawing of the car
 export function CarTiles({ links }) {
   return (
     <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6 max-sm:gap-3">
@@ -47,7 +46,6 @@ export function CarTiles({ links }) {
   );
 }
 
-// White tiles with words only, and the number of cars when it is known
 export function WordTiles({ links }) {
   return (
     <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6 max-sm:gap-3">
@@ -67,7 +65,6 @@ export function WordTiles({ links }) {
   );
 }
 
-// Plain links in columns
 export function LinkGrid({ links, columns = 'lg:grid-cols-4' }) {
   return (
     <ul className={`grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 max-sm:gap-y-1 ${columns}`}>
@@ -85,7 +82,6 @@ export function LinkGrid({ links, columns = 'lg:grid-cols-4' }) {
   );
 }
 
-// The maker in a round badge, and its models under it when asked for
 export function MakeGrid({ makes = [], models }) {
   return (
     <ul className="grid grid-cols-3 gap-x-4 gap-y-8 md:grid-cols-5 lg:grid-cols-6">
@@ -126,7 +122,6 @@ export function MakeGrid({ makes = [], models }) {
   );
 }
 
-// Four car cards on a laptop, two on a tablet, one and a half on a phone
 export function CarCarousel({ label, cars }) {
   return (
     <Carousel label={label} itemClassName="w-1/4 max-lg:w-1/3 max-md:w-1/2 max-sm:w-[68%]">

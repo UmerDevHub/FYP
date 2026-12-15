@@ -52,7 +52,6 @@ function Tab({ to, label, Icon, isLine, count }) {
   );
 }
 
-// The box on top of every "my account" page: the person, and the tabs to the other pages.
 export default function MyAccountShell({ children }) {
   const { user } = useAuth();
   const details = useMyDetails().data;
@@ -60,7 +59,7 @@ export default function MyAccountShell({ children }) {
   const { pathname } = useLocation();
   const tabs = useRef(null);
 
-  // On a phone the tabs scroll sideways, so the open one is moved to the middle.
+  // On a phone the open tab is scrolled to the middle.
   useEffect(() => {
     const open = tabs.current.querySelector('[aria-current="page"]');
     if (!open) return;
@@ -116,7 +115,6 @@ export default function MyAccountShell({ children }) {
   );
 }
 
-// The title of one tab, with a button on the right.
 export function AccountHeading({ title, children }) {
   return (
     <div className="mb-4 flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">

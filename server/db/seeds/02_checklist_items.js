@@ -1,6 +1,6 @@
-import { makeChecklistRows } from '../inspectionChecklist.js';
+import { makeChecklistRows } from '@v360/shared/inspectionChecklist';
 
-// The 175 checks of an inspection, in 10 sections. AK Motors may change them later.
+// The checks of an inspection (packages/shared/src/inspectionChecklist.js). AK Motors may change them later.
 export async function seed(knex) {
   // Start from an empty list, so the seed can run twice in a row.
   await knex.raw('TRUNCATE checklist_items RESTART IDENTITY CASCADE');

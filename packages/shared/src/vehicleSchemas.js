@@ -80,6 +80,13 @@ export const approveInspectionSchema = withAcquisitionTermRules(
   }),
 );
 
+// The manager approves the inspection of existing stock. The acquisition was written when the car
+// was recorded, so only the selling price and the repairs are asked.
+export const approveExistingStockInspectionSchema = z.object({
+  sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),
+  needsRepairs: z.boolean().default(false),
+});
+
 // FR-SS-01 and UC-26: the manager confirms existing stock and sets its price.
 export const confirmExistingStockSchema = z.object({
   sellingPrice: rupeesSchema('Enter the selling price in rupees, for example 2650000.'),

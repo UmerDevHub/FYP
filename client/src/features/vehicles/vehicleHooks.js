@@ -12,7 +12,6 @@ export function useStaffVehicles(status) {
   });
 }
 
-// filterText is the filter part of the page address, for example "branchId=2&make=honda".
 export function useStock(filterText) {
   return useQuery({
     queryKey: ['vehicles', 'stock', filterText],
@@ -34,7 +33,6 @@ export function useVehicleHistory(vehicleId) {
   });
 }
 
-// After any change, the car and the lists are loaded again.
 function useVehicleChange(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -53,7 +51,6 @@ export function useChangePrice(vehicleId) {
   );
 }
 
-// UC-26: the manager confirms existing stock and sets its price.
 export function useConfirmExistingStock(vehicleId) {
   return useVehicleChange((form) =>
     api(`/vehicles/${vehicleId}/confirm-existing-stock`, { method: 'POST', body: form }),

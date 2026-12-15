@@ -1,10 +1,10 @@
+import { INSPECTION_POINTS } from '@v360/shared/inspectionChecklist';
 import { Check, CircleCheck } from 'lucide-react';
 import { Link } from 'react-router';
-import crown from '../../assets/hero-crown.webp';
+import crown from '../../assets/toyota-crown.webp';
 import { Band } from '../../components/site/parts.jsx';
 
-// The car with the checked parts around it. x and y are the end of the line in the 520 by 370
-// picture; the line runs from the car at (fromX, fromY).
+// x, y: the end of the line in the 520 by 370 picture; fromX, fromY: where it starts at the car
 const LABELS = [
   { text: 'Engine', x: 60, y: 62, fromX: 92, fromY: 150 },
   { text: 'Steering', x: 160, y: 30, fromX: 200, fromY: 108 },
@@ -45,10 +45,6 @@ function InspectedCar() {
           <CircleCheck className="size-3.5 fill-plate text-white max-sm:size-3" />
         </span>
       ))}
-      <span className="absolute right-[3%] bottom-[14%] flex size-[104px] flex-col items-center justify-center rounded-full bg-plate text-white max-sm:size-[72px]">
-        <span className="text-[23px] leading-tight max-sm:text-[17px]">9/10</span>
-        <span className="text-[15px] leading-tight max-sm:text-[11px]">Condition</span>
-      </span>
     </div>
   );
 }
@@ -58,12 +54,12 @@ export default function InspectionBand() {
     <Band>
       <div className="grid items-center gap-8 md:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="text-[16px]">Never buy a used car without</p>
+          <p className="text-[16px]">Know the real condition of your car with</p>
           <h2 className="mt-1 font-heading text-[24px] leading-tight font-bold">
             AK Motors <span className="text-plate">Car Inspection</span>
           </h2>
           <p className="mt-6 font-heading text-[16px] font-bold">
-            We inspect the car on 175 checkpoints
+            We inspect your car on {INSPECTION_POINTS} checkpoints
           </p>
           <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[16px]">
             {['Engine', 'Suspension', 'Exterior', 'Interior'].map((part) => (

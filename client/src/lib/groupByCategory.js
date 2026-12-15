@@ -1,4 +1,3 @@
-// Groups checklist items (or report results) by category, keeping their order.
 export function groupByCategory(items) {
   const groups = [];
   for (const item of items) {

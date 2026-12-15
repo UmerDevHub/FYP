@@ -19,7 +19,7 @@ const PHOTO_CAPTIONS = [
   'Left side: Front Left Door, Rear Left Door',
   'Front: Front Bumper, Bonnet',
   'Rear: Rear Bumper, Boot Lid',
-  'Front wheel: Front Left Tyre Tread',
+  'Front wheel: Front Left Tyre',
 ];
 
 function addDays(date, days) {
@@ -194,9 +194,11 @@ async function insertInspectionEvents(trx, inspectionId, people, receivedAt) {
   }
 }
 
-async function addDemoCar(trx, demo, place, branches, checklist) {
+// Also used by db/addDemoCars.js, which adds the cars that are missing to a database in use.
+export async function addDemoCar(trx, demo, place, branches, checklist) {
   // The newest demo car arrived 3 days ago. The others are spread back over about 100 days.
-  const receivedAt = addDays(new Date(), -3 - place * 7);
+  // A car can name its own day (daysAgo), so cars added later can still be the newest.
+  const receivedAt = addDays(new Date(), -(demo.daysAgo ?? 3 + place * 7));
   const chassisNumber = `DEMO${String(place + 1).padStart(6, '0')}`;
   const branchId = branches[demo.branch - 1].id;
   const people = await findPeople(trx, demo.branch);
@@ -242,7 +244,7 @@ export async function seed(knex) {
 
   await knex.transaction(async (trx) => {
     const branches = await trx('branches').orderBy('id');
-    const checklist = await trx('checklist_items').orderBy('sort_order');
+    const checklist = await trx('checklist_items').where({ is_active: true }).orderBy('sort_order');
 
     let place = 0;
     for (const demo of DEMO_CARS) {

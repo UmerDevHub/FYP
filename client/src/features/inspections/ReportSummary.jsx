@@ -1,34 +1,32 @@
-import { INSPECTION_RESULTS } from '@v360/shared/constants';
-import { RESULT_LOOKS } from '../../components/ResultMark.jsx';
+import { countResults, isProblem, RESULT_ICONS, resultTone } from './resultWords.js';
 
-// "175 checks: 159 good, 13 fair, 3 poor"
-function describeResults(results) {
-  const parts = [];
-  for (const result of INSPECTION_RESULTS) {
-    const count = results.filter((item) => item.result === result).length;
-    if (count > 0) {
-      parts.push(`${count} ${RESULT_LOOKS[result].label.toLowerCase()}`);
-    }
-  }
-  return `${results.length} checks: ${parts.join(', ')}`;
+function ResultIcon({ result }) {
+  const Icon = RESULT_ICONS[result];
+  return <Icon aria-hidden="true" weight="fill" className="ws-tone size-[18px] shrink-0" />;
 }
 
-// One line of words, and one mark for every check in checklist order. The words carry the
-// meaning, so screen readers skip the marks.
 export default function ReportSummary({ results }) {
   return (
-    <div>
-      <p className="font-heading text-[20px] font-bold text-petrol sm:text-section">
-        {describeResults(results)}
-      </p>
-      <div aria-hidden="true" className="mt-3 flex gap-1 print:hidden">
-        {results.map((item) => (
-          <span
-            key={item.id}
-            className={`h-[18px] flex-1 rounded-xs ${RESULT_LOOKS[item.result].bar}`}
-          />
-        ))}
+    <dl className="grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-5">
+      <div className="bg-white px-5 py-3 max-sm:col-span-2">
+        <dt className="text-(length:--ws-note) text-muted">Checks</dt>
+        <dd className="text-[20px] font-semibold text-petrol tabular-nums">{results.length}</dd>
       </div>
-    </div>
+      {countResults(results).map(({ result, label, count }) => (
+        <div key={result} data-tone={resultTone(result)} className="bg-white px-5 py-3">
+          <dt className="flex items-center gap-1.5 text-(length:--ws-note) text-muted">
+            <ResultIcon result={result} />
+            {label}
+          </dt>
+          <dd
+            className={`text-[20px] tabular-nums ${
+              isProblem(result) && count > 0 ? 'ws-tone font-semibold' : 'font-medium text-ink'
+            }`}
+          >
+            {count}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

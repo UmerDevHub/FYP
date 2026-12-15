@@ -4,8 +4,7 @@ import { useEffect, useRef } from 'react';
 const ARROW =
   'absolute top-1/2 flex h-[70px] w-14 -translate-y-1/2 cursor-pointer items-center justify-center bg-black/40 text-white hover:bg-black/70';
 
-// The photos over the whole screen. place: the photo to show, or null when the viewer is closed.
-// The browser's own <dialog> keeps the focus inside and closes on Escape.
+// place: the photo to show, or null when closed
 export default function PhotoViewer({ photos, place, onMove, onClose, carName }) {
   const dialogRef = useRef(null);
   const isOpen = place !== null;

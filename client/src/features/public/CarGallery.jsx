@@ -5,8 +5,7 @@ import PhotoViewer from '../../components/site/PhotoViewer.jsx';
 const ARROW =
   'absolute top-1/2 flex h-[70px] w-14 -translate-y-1/2 cursor-pointer items-center justify-center bg-black/30 text-white hover:bg-black/60 max-sm:h-14 max-sm:w-11';
 
-// One large photo with an arrow on each side, and the other photos in a row under it. A click on
-// the large photo opens it over the whole screen. children lie on the photo (the tag, the heart).
+// children lie on the photo (the tag, the heart)
 export default function CarGallery({ photos, carName, children }) {
   const [place, setPlace] = useState(0);
   const [viewerPlace, setViewerPlace] = useState(null);
@@ -25,7 +24,6 @@ export default function CarGallery({ photos, carName, children }) {
 
   function show(next) {
     setPlace(next);
-    // Bring its small photo into view without moving the page.
     const thumb = strip.current?.children[next];
     if (thumb) strip.current.scrollTo({ left: thumb.offsetLeft - thumb.offsetWidth });
   }
@@ -57,7 +55,7 @@ export default function CarGallery({ photos, carName, children }) {
           <img
             src={photos[place].src}
             alt={`${carName}, photo ${place + 1} of ${photos.length}`}
-            className="aspect-[4/3] w-full object-cover"
+            className="aspect-[4/3] w-full bg-[#f4f4f4] object-contain"
           />
         </button>
         {children}
@@ -96,7 +94,11 @@ export default function CarGallery({ photos, carName, children }) {
                   number === place ? '' : '[&>img]:opacity-55 [&>img]:hover:opacity-100'
                 }`}
               >
-                <img src={photo.src} alt="" className="aspect-[4/3] w-full object-cover" />
+                <img
+                  src={photo.src}
+                  alt=""
+                  className="aspect-[4/3] w-full bg-[#f4f4f4] object-contain"
+                />
               </button>
             </li>
           ))}

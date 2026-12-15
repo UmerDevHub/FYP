@@ -1,8 +1,6 @@
-// UI kit, part two: things that tell the person what happened (split out of ui.jsx, see docs/progress.md).
 import { CheckCircle2, X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 
-// The browser's own <dialog> traps focus, closes on Escape and gives focus back when it closes.
 export function Dialog({ isOpen, onClose, title, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -38,27 +36,8 @@ export function Dialog({ isOpen, onClose, title, children }) {
   );
 }
 
-// One sentence about what is missing and the next step, for example a button.
-export function EmptyState({ message, action, icon: Icon }) {
-  return (
-    <div className="ui-empty mt-5 flex flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-white px-6 py-14 text-center shadow-2xs">
-      {Icon && (
-        <span
-          aria-hidden="true"
-          className="inline-flex size-12 items-center justify-center rounded-2xl bg-plate-tint text-plate"
-        >
-          <Icon className="size-6" />
-        </span>
-      )}
-      <p className="max-w-sm text-[14px] font-medium text-muted">{message}</p>
-      {action}
-    </div>
-  );
-}
-
 const TOAST_SECONDS = 5;
 
-// One short message after an action ("Sell request sent."). It closes by itself or with the button.
 export function Toast({ message, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, TOAST_SECONDS * 1000);

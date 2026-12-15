@@ -60,9 +60,13 @@ export const loginSchema = z.object({
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
-// The token comes from the link in the e-mail. The new password follows the same rules as at register.
+// The code comes from the e-mail. The new password follows the same rules as at register.
 export const resetPasswordSchema = z.object({
-  token: z.string().min(1, 'This link is not complete. Open the link from the e-mail again.'),
+  email: emailSchema,
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6 digit code from the e-mail.'),
   password: passwordSchema,
 });
 

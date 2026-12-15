@@ -50,15 +50,13 @@ export async function saveDraft(staff, inspectionId, form) {
   }
 
   await db.transaction(async (trx) => {
-    await trx('inspections')
-      .where({ id: inspectionId })
-      .update({
-        mileageKm: mileageKm,
-        documentsVerified: form.documentsVerified,
-        documentNotes: documentNotes,
-        damageNotes: damageNotes,
-        updatedAt: trx.fn.now(),
-      });
+    await trx('inspections').where({ id: inspectionId }).update({
+      mileageKm: mileageKm,
+      documentsVerified: form.documentsVerified,
+      documentNotes: documentNotes,
+      damageNotes: damageNotes,
+      updatedAt: trx.fn.now(),
+    });
 
     // Replace all saved answers with the latest list
     await trx('inspectionResults').where({ inspectionId: inspectionId }).delete();

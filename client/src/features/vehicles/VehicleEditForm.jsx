@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { vehicleEditSchema } from '@v360/shared/schemas';
-import { AlertCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { FormActions, FormError } from '../../components/staff/FormParts.jsx';
 import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
 import { BODY_OPTIONS, FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
 import { useEditVehicle } from './vehicleHooks.js';
+import { textOf } from '../../lib/format.js';
 
-// FR-SS-03: sales staff change the details and the description. There is no price box here.
 export default function VehicleEditForm({ vehicle, onSaved }) {
   const editVehicle = useEditVehicle(vehicle.id);
   const {
@@ -23,20 +23,25 @@ export default function VehicleEditForm({ vehicle, onSaved }) {
       fuelType: vehicle.fuelType,
       transmission: vehicle.transmission,
       colour: vehicle.colour,
-      variant: vehicle.variant ?? '',
-      bodyType: vehicle.bodyType ?? '',
-      engineCc: vehicle.engineCc ?? '',
-      description: vehicle.description ?? '',
+      variant: textOf(vehicle.variant),
+      bodyType: textOf(vehicle.bodyType),
+      engineCc: textOf(vehicle.engineCc),
+      description: textOf(vehicle.description),
     },
   });
 
+  let buttonText = 'Save changes';
+  if (editVehicle.isPending) {
+    buttonText = 'Saving…';
+  }
+
   function sendForm(form) {
-    editVehicle.mutate(form, { onSuccess: () => onSaved('Car details saved.') });
+    editVehicle.mutate(form, { onSuccess: () => onSaved('Vehicle details saved.') });
   }
 
   return (
-    <form onSubmit={handleSubmit(sendForm)} noValidate className="mt-4 flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={handleSubmit(sendForm)} noValidate className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Field label="Make" error={errors.make?.message} {...register('make')} />
         <Field label="Model" error={errors.model?.message} {...register('model')} />
         <Field
@@ -84,27 +89,16 @@ export default function VehicleEditForm({ vehicle, onSaved }) {
       </div>
       <Textarea
         label="Description"
-        hint="Buyers read this on the car page."
+        hint="Buyers read this on the website."
         error={errors.description?.message}
         {...register('description')}
       />
-      {editVehicle.isError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-fail/30 bg-fail/10 px-3.5 py-2.5 text-[13px] font-semibold text-fail"
-        >
-          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{editVehicle.error.message}</span>
-        </div>
-      )}
-      <Button
-        type="submit"
-        variant="accent"
-        isBusy={editVehicle.isPending}
-        className="w-full sm:w-auto sm:self-start"
-      >
-        {editVehicle.isPending ? 'Saving…' : 'Save car details'}
-      </Button>
+      <FormError error={editVehicle.error} />
+      <FormActions>
+        <Button type="submit" variant="accent" isBusy={editVehicle.isPending}>
+          {buttonText}
+        </Button>
+      </FormActions>
     </form>
   );
 }

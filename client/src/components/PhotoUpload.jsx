@@ -1,9 +1,8 @@
 import { LIMITS } from '@v360/shared/constants';
-import { AlertCircle, Camera, Upload } from 'lucide-react';
 import { useState } from 'react';
+import { FormError } from './staff/FormParts.jsx';
 import { Button, Field } from './ui.jsx';
 
-// Sends one photo and shows the progress. uploadPhoto is the mutation that sends it to its address.
 export default function PhotoUpload({
   uploadPhoto,
   hasCaption = false,
@@ -22,7 +21,6 @@ export default function PhotoUpload({
         onSuccess: () => {
           setFile(null);
           setCaption('');
-          // A new key empties the file box.
           setFileInputKey(fileInputKey + 1);
         },
       },
@@ -30,12 +28,9 @@ export default function PhotoUpload({
   }
 
   return (
-    <div className="mt-4 flex flex-col gap-3 rounded-xl border-2 border-dashed border-line bg-paper/45 p-4">
+    <div className="mt-4 flex flex-col gap-3 rounded-control border border-dashed border-muted p-4">
       <label className="flex cursor-pointer flex-col gap-2 text-[13px] font-semibold text-petrol">
-        <span className="flex items-center gap-2">
-          <Camera aria-hidden="true" className="size-4 shrink-0 text-petrol" />
-          <span>Photo (JPG or PNG, at most {LIMITS.MAX_PHOTO_SIZE_MB} MB)</span>
-        </span>
+        <span>Photo (JPG or PNG, at most {LIMITS.MAX_PHOTO_SIZE_MB} MB)</span>
         <input
           key={fileInputKey}
           type="file"
@@ -48,7 +43,6 @@ export default function PhotoUpload({
         <Field
           label="Caption (optional)"
           hint="For example: Dent on the rear bumper."
-          placeholder="Add caption…"
           value={caption}
           onChange={(event) => setCaption(event.target.value)}
         />
@@ -67,15 +61,7 @@ export default function PhotoUpload({
           </div>
         </div>
       )}
-      {uploadPhoto.isError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-fail/30 bg-fail/10 px-3 py-2 text-[13px] font-semibold text-fail"
-        >
-          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{uploadPhoto.error.message}</span>
-        </div>
-      )}
+      <FormError error={uploadPhoto.error} />
       <Button
         variant="secondary"
         disabled={!file}
@@ -83,8 +69,7 @@ export default function PhotoUpload({
         onClick={sendPhoto}
         className="w-full sm:w-auto sm:self-start"
       >
-        <Upload aria-hidden="true" className="size-4 shrink-0" />
-        <span>{uploadPhoto.isPending ? 'Uploading…' : buttonLabel}</span>
+        {uploadPhoto.isPending ? 'Uploading…' : buttonLabel}
       </Button>
     </div>
   );

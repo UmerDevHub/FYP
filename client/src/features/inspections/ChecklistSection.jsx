@@ -1,44 +1,47 @@
-import { INSPECTION_RESULT, INSPECTION_RESULTS } from '@v360/shared/constants';
-import { Check, ClipboardCheck } from 'lucide-react';
-import ResultMark, { RESULT_LOOKS } from '../../components/ResultMark.jsx';
+import { INSPECTION_RESULTS } from '@v360/shared/constants';
+import { CheckCircleIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
+import Section from '../../components/staff/Section.jsx';
+import { TableEmpty } from '../../components/staff/DataTable.jsx';
+import { FilterSelect } from '../../components/staff/Toolbar.jsx';
+import ViewTabs from '../../components/staff/ViewTabs.jsx';
 import { Field } from '../../components/ui.jsx';
 import { groupByCategory } from '../../lib/groupByCategory.js';
-
-const SELECTED_LOOKS = {
-  [INSPECTION_RESULT.GOOD]: 'border-pass bg-pass text-white shadow-2xs',
-  [INSPECTION_RESULT.FAIR]: 'border-amber bg-amber text-ink shadow-2xs',
-  [INSPECTION_RESULT.POOR]: 'border-fail bg-fail text-white shadow-2xs',
-  [INSPECTION_RESULT.NOT_APPLICABLE]: 'border-petrol bg-petrol text-paper shadow-2xs',
-};
+import ResultWord from './ResultWord.jsx';
+import { isProblem, resultLabel, resultTone } from './resultWords.js';
+import { textOf } from '../../lib/format.js';
 
 function categoryId(category) {
   return `checklist-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
-// One-tap buttons, at least 44 px high, so the form works on a tablet (docs/design.md).
+function checkId(item) {
+  return `check-${item.id}`;
+}
+
 function ResultButtons({ item, answer, onAnswer }) {
   return (
     <div
-      className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+      className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap"
       role="group"
       aria-label={item.name}
     >
       {INSPECTION_RESULTS.map((result) => {
         const isChosen = answer.result === result;
-        const { label, Icon } = RESULT_LOOKS[result];
-        const look = isChosen
-          ? SELECTED_LOOKS[result]
-          : 'border-line bg-white text-ink hover:border-petrol/40 hover:bg-paper';
         return (
           <button
             key={result}
             type="button"
+            data-tone={resultTone(result)}
             aria-pressed={isChosen}
             onClick={() => onAnswer(item.id, { ...answer, result })}
-            className={`inline-flex min-h-target cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 text-[13.5px] font-semibold transition-colors ${look}`}
+            className={`min-h-target cursor-pointer rounded-control border px-3 text-(length:--ws-note) font-medium ${
+              isChosen
+                ? 'ws-chosen'
+                : 'border-transparent bg-(--ws-fill) text-ink hover:bg-(--ws-fill-strong)'
+            }`}
           >
-            <Icon aria-hidden="true" className="size-4 shrink-0" />
-            <span>{label}</span>
+            {resultLabel(result)}
           </button>
         );
       })}
@@ -46,52 +49,19 @@ function ResultButtons({ item, answer, onAnswer }) {
   );
 }
 
-function ChecklistItem({ item, index, answer, onAnswer, isEditable }) {
-  const needsRemark =
-    answer.result === INSPECTION_RESULT.FAIR || answer.result === INSPECTION_RESULT.POOR;
-
-  if (!isEditable) {
-    let rowTone = '';
-    if (answer.result === INSPECTION_RESULT.FAIR) rowTone = 'bg-amber-tint/45';
-    if (answer.result === INSPECTION_RESULT.POOR) rowTone = 'bg-fail/5';
-
-    return (
-      <li
-        className={`flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 ${rowTone}`}
-      >
-        <div className="flex min-w-0 items-baseline gap-2.5">
-          <span className="w-5 shrink-0 text-[12.5px] font-semibold text-muted tabular-nums">
-            {index + 1}.
-          </span>
-          <span className="font-medium text-ink">{item.name}</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5 pl-7 sm:justify-end sm:pl-0">
-          {answer.result ? (
-            <ResultMark result={answer.result} />
-          ) : (
-            <span className="text-[13px] text-muted">No answer</span>
-          )}
-          {answer.remarks && <span className="text-[13px] text-muted">{answer.remarks}</span>}
-        </div>
-      </li>
-    );
-  }
-
+function CheckToAnswer({ item, answer, onAnswer }) {
   return (
-    <li className="grid gap-3 px-4 py-3.5 sm:px-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
-      <div className="flex items-baseline gap-2">
-        <span className="w-5 shrink-0 text-[13px] font-medium text-muted tabular-nums">
-          {index + 1}.
-        </span>
-        <span className="text-[14.5px] font-medium text-petrol">{item.name}</span>
-      </div>
+    <li
+      id={checkId(item)}
+      className="grid scroll-mt-32 gap-x-6 gap-y-2 px-5 py-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+    >
+      <span className="text-petrol">{item.name}</span>
       <ResultButtons item={item} answer={answer} onAnswer={onAnswer} />
-      {needsRemark && (
+      {isProblem(answer.result) && (
         <Field
           wrapperClassName="lg:col-span-2"
           label={`What did you see? (${item.name})`}
-          placeholder="Describe what you noticed…"
-          value={answer.remarks ?? ''}
+          value={textOf(answer.remarks)}
           onChange={(event) => onAnswer(item.id, { ...answer, remarks: event.target.value })}
         />
       )}
@@ -99,85 +69,169 @@ function ChecklistItem({ item, index, answer, onAnswer, isEditable }) {
   );
 }
 
+function CheckToRead({ item, answer }) {
+  return (
+    <li className="flex items-baseline justify-between gap-6 px-5 py-2.5">
+      <div className="min-w-0">
+        <p>{item.name}</p>
+        {answer.remarks && (
+          <p className="text-(length:--ws-note) break-words text-muted">{answer.remarks}</p>
+        )}
+      </div>
+      {answer.result ? (
+        <ResultWord result={answer.result} />
+      ) : (
+        <span className="shrink-0 text-muted">No answer</span>
+      )}
+    </li>
+  );
+}
+
 // answers: { [checklistItemId]: { result, remarks } }
 export default function ChecklistSection({ checklist, answers, onAnswer, isEditable }) {
-  const groups = groupByCategory(checklist);
+  const [view, setView] = useState('all');
 
-  function jumpToCategory(category) {
-    document
-      .getElementById(categoryId(category))
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // The result of a check, or nothing when it has no answer yet
+  function resultOf(item) {
+    const answer = answers[item.id];
+    if (answer) {
+      return answer.result;
+    }
+    return undefined;
+  }
+
+  const problems = [];
+  let firstOpenCheck;
+  for (const item of checklist) {
+    if (isProblem(resultOf(item))) {
+      problems.push(item);
+    }
+    if (!resultOf(item) && !firstOpenCheck) {
+      firstOpenCheck = item;
+    }
+  }
+
+  // A reader can look at the problems only
+  let shown = checklist;
+  if (!isEditable && view === 'problems') {
+    shown = problems;
+  }
+  const groups = groupByCategory(shown);
+
+  function countAnswered(items) {
+    let count = 0;
+    for (const item of items) {
+      if (resultOf(item)) {
+        count += 1;
+      }
+    }
+    return count;
+  }
+
+  function jumpTo(id) {
+    const check = document.getElementById(id);
+    if (check) {
+      check.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  function goToOpenCheck() {
+    jumpTo(checkId(firstOpenCheck));
+    document.querySelector(`#${checkId(firstOpenCheck)} button`).focus({ preventScroll: true });
   }
 
   return (
-    <section className="mt-6">
-      <h2 className="sr-only">Checklist</h2>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[16px]">Checklist</h2>
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
+          {isEditable && firstOpenCheck && (
+            <button
+              type="button"
+              onClick={goToOpenCheck}
+              className="ws-button min-h-target! max-sm:flex-1"
+            >
+              Next open check
+            </button>
+          )}
+          {groups.length > 1 && (
+            <FilterSelect
+              label="Go to a part of the checklist"
+              value=""
+              onChange={jumpTo}
+              options={[
+                { value: '', label: 'Go to part…' },
+                ...groups.map(({ category, items }) => ({
+                  value: categoryId(category),
+                  label: `${category} (${countAnswered(items)} of ${items.length})`,
+                })),
+              ]}
+            />
+          )}
+        </div>
+      </div>
 
-      {groups.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-2">
-          {groups.map((group) => {
-            const doneCount = group.items.filter((item) =>
-              Boolean(answers[item.id]?.result),
-            ).length;
-            const isComplete = doneCount === group.items.length;
-            return (
-              <button
-                key={group.category}
-                type="button"
-                onClick={() => jumpToCategory(group.category)}
-                className={`flex shrink-0 cursor-pointer flex-col items-start rounded-xl border px-3.5 py-2 text-left transition-colors ${
-                  isComplete
-                    ? 'border-pass/35 bg-pass/10 text-pass'
-                    : 'border-line bg-white text-ink hover:border-petrol/40 hover:bg-paper'
-                }`}
-              >
-                <span className="text-[13px] font-bold text-petrol">{group.category}</span>
-                <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold text-muted">
-                  <span>
-                    {doneCount} / {group.items.length}
-                  </span>
-                  {isComplete && <Check aria-hidden="true" className="size-3.5 text-pass" />}
-                </span>
-              </button>
-            );
-          })}
+      {!isEditable && (
+        <div className="-mt-2 [&>div]:px-0">
+          <ViewTabs
+            label="Checks to show"
+            current={view}
+            onChoose={setView}
+            views={[
+              { id: 'all', label: 'All checks', count: checklist.length },
+              { id: 'problems', label: 'Fair and poor', count: problems.length },
+            ]}
+          />
         </div>
       )}
 
-      <div className="mt-4 flex flex-col gap-5">
-        {groups.map((group) => {
-          const doneCount = group.items.filter((item) => Boolean(answers[item.id]?.result)).length;
-          return (
-            <div
-              key={group.category}
-              id={categoryId(group.category)}
-              className="scroll-mt-20 overflow-hidden rounded-2xl border border-line bg-white shadow-2xs"
-            >
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-paper/45 px-4 py-3 sm:px-5">
-                <h3 className="flex items-center gap-2 font-heading text-[16px] font-bold text-petrol">
-                  <ClipboardCheck aria-hidden="true" className="size-4 shrink-0 text-petrol" />
-                  <span>{group.category}</span>
-                </h3>
-                <span className="text-[12.5px] font-semibold text-muted">
-                  {doneCount} / {group.items.length}
+      {groups.length === 0 && (
+        <div className="ws-card">
+          <TableEmpty message="No check is fair or poor." />
+        </div>
+      )}
+      {/* To answer, the checks are one long list. To read, two columns save scrolling. */}
+      <div className={isEditable ? 'flex flex-col gap-5' : 'gap-5 xl:columns-2'}>
+        {groups.map(({ category, items }) => (
+          <Section
+            key={category}
+            id={categoryId(category)}
+            title={category}
+            isFlush
+            className={isEditable ? '' : 'mb-5 break-inside-avoid'}
+            actions={
+              isEditable && (
+                <span className="flex items-center gap-1.5 text-(length:--ws-note) text-muted tabular-nums">
+                  {countAnswered(items) === items.length && (
+                    <CheckCircleIcon
+                      aria-hidden="true"
+                      data-tone="pass"
+                      className="ws-tone size-4 shrink-0"
+                    />
+                  )}
+                  {countAnswered(items)} of {items.length} done
                 </span>
-              </div>
-              <ul className="divide-y divide-line">
-                {group.items.map((item, index) => (
-                  <ChecklistItem
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    answer={answers[item.id] ?? {}}
-                    onAnswer={onAnswer}
-                    isEditable={isEditable}
-                  />
-                ))}
-              </ul>
-            </div>
-          );
-        })}
+              )
+            }
+          >
+            <ul className="ws-rows">
+              {items.map((item) => {
+                let answer = {};
+                if (answers[item.id]) {
+                  answer = answers[item.id];
+                }
+
+                if (isEditable) {
+                  return (
+                    <CheckToAnswer key={item.id} item={item} answer={answer} onAnswer={onAnswer} />
+                  );
+                }
+                return <CheckToRead key={item.id} item={item} answer={answer} />;
+              })}
+            </ul>
+          </Section>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }

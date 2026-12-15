@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
 
-// status is optional: without it the list holds every status of the branch.
 export function useBranchSellRequests(status) {
   let path = '/sell-requests';
   if (status) {
@@ -38,7 +37,7 @@ export function useRejectSellRequest() {
   return useSellRequestAction((id) => `/sell-requests/${id}/reject`);
 }
 
-// Existing stock (FR-SS-01) has its own address on the server.
+// Existing stock has its own address on the server.
 export function useRecordArrival(isExistingStock = false) {
   const queryClient = useQueryClient();
   const path = isExistingStock ? '/vehicles/existing-stock' : '/vehicles/arrivals';

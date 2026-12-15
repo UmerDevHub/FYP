@@ -1,10 +1,9 @@
 import { ShieldAlert } from 'lucide-react';
-import { Navigate, useLocation } from 'react-router';
+import { useEffect } from 'react';
 import LoadingText from '../components/LoadingText.jsx';
 import { useAuth } from './AuthProvider.jsx';
 
-// These guards only decide what the screen shows. The server checks the role again on every
-// request (FR-AU-06): hiding a page is never the only protection (NFR-SC-02).
+// These guards only decide what the screen shows. The server checks the role on every request.
 
 function CheckingLogin() {
   return (
@@ -14,17 +13,44 @@ function CheckingLogin() {
   );
 }
 
-// Not logged in: go to the login page, and come back here after logging in.
+function LoginNeeded() {
+  const { openAuth } = useAuth();
+
+  useEffect(() => openAuth('login'), [openAuth]);
+
+  return (
+    <div className="guard-page">
+      <title>Sign in | AK Motors</title>
+      <div className="mx-auto max-w-[440px] rounded-[12px] border border-line bg-white px-10 py-12 max-sm:px-5">
+        <h1 className="auth-modal-title">Sign in to open this page</h1>
+        <p className="auth-modal-text">It opens right after you sign in.</p>
+        <button
+          type="button"
+          onClick={() => openAuth('login')}
+          className="site-btn site-btn-accent auth-modal-submit mt-7 font-heading font-bold"
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          onClick={() => openAuth('register')}
+          className="site-btn site-btn-outline auth-modal-submit mt-3 font-heading font-bold"
+        >
+          Create account
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function RequireLogin({ children }) {
   const { user, isChecking } = useAuth();
-  const location = useLocation();
 
   if (isChecking) return <CheckingLogin />;
-  if (!user) return <Navigate to="/login" replace state={{ returnTo: location.pathname }} />;
+  if (!user) return <LoginNeeded />;
   return children;
 }
 
-// Logged in with another role: a plain page that says so.
 export function RequireRole({ roles, children }) {
   const { user } = useAuth();
 

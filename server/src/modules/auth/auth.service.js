@@ -7,7 +7,7 @@ import { createRandomToken, hashToken, signAccessToken } from '../../lib/tokens.
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
-const PUBLIC_USER_COLUMNS = ['id', 'name', 'email', 'phone', 'role', 'branchId'];
+export const PUBLIC_USER_COLUMNS = ['id', 'name', 'email', 'phone', 'role', 'branchId'];
 // The profile page also shows since when the person has an account.
 const MY_DETAILS_COLUMNS = [...PUBLIC_USER_COLUMNS, 'createdAt'];
 const WRONG_LOGIN_MESSAGE = 'The e-mail or password is not right.';
@@ -15,7 +15,7 @@ const WRONG_LOGIN_MESSAGE = 'The e-mail or password is not right.';
 // Used when an email is not found so login timing stays consistent
 const FAKE_PASSWORD_HASH = await hashPassword('no-account-has-this-password');
 
-async function startSession(trx, user, now, familyId = randomUUID()) {
+export async function startSession(trx, user, now, familyId = randomUUID()) {
   const refreshToken = createRandomToken();
   const tokenHash = hashToken(refreshToken);
   const expiresAt = new Date(now + LIMITS.REFRESH_TOKEN_DAYS * DAY);

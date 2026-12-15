@@ -1,8 +1,9 @@
+import { INSPECTION_POINTS } from '@v360/shared/inspectionChecklist';
 import { CAR_SORT } from '@v360/shared/constants';
 import { Check, LayoutGrid, List } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import crown from '../../assets/hero-crown.webp';
+import crown from '../../assets/toyota-crown.webp';
 import LoadError from '../../components/LoadError.jsx';
 import LoadingText from '../../components/LoadingText.jsx';
 import { Breadcrumb, EmptyBox } from '../../components/site/parts.jsx';
@@ -22,10 +23,8 @@ const SORT_LABELS = {
   [CAR_SORT.YEAR_NEW]: 'Model Year: Latest First',
 };
 
-// The promotion stands after this many cars.
 const PROMO_PLACE = 4;
 
-// "Used Toyota Corolla Cars For Sale In Islamabad"
 function makeTitle(filters) {
   const words = [
     'Used',
@@ -46,7 +45,7 @@ function InspectionPromo() {
       <h2 className="font-heading text-[22px]">
         AK Motors <span className="text-plate">Car Inspection</span>
       </h2>
-      <p className="mt-1 text-[16px]">We inspect your car on 175 checkpoints</p>
+      <p className="mt-1 text-[16px]">We inspect your car on {INSPECTION_POINTS} checkpoints</p>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
         {['Engine', 'Suspension', 'Exterior', 'Interior'].map((part) => (
           <li key={part} className="inline-flex items-center gap-1">
@@ -64,13 +63,6 @@ function InspectionPromo() {
         loading="lazy"
         className="absolute right-4 bottom-3 w-[260px] max-md:hidden"
       />
-      <span
-        aria-hidden="true"
-        className="absolute top-3 right-4 flex size-[82px] flex-col items-center justify-center rounded-full border-2 border-white bg-plate text-white max-md:hidden"
-      >
-        <span className="text-[20px] leading-tight">9/10</span>
-        <span className="text-[11px] uppercase">Condition</span>
-      </span>
     </div>
   );
 }
@@ -91,8 +83,6 @@ function ViewButton({ isChosen, Icon, label, onClick }) {
   );
 }
 
-// FR-CU-01 to FR-CU-03: the cars for sale, with filters, sorting and pages. The filters live in
-// the page address, so a search can be shared and the back button works.
 export default function CarsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);

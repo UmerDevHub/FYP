@@ -14,7 +14,6 @@ function MessageBox({ title, text, children }) {
   );
 }
 
-// Shown inside the public layout, so the menu is there.
 export function NotFoundPage() {
   return (
     <>
@@ -31,7 +30,6 @@ export function NotFoundPage() {
   );
 }
 
-// Shown when a page breaks while loading. The details stay in the browser console.
 export function ErrorPage() {
   return (
     <main className="site min-h-screen">

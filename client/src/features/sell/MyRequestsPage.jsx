@@ -8,7 +8,6 @@ import NextStep from './NextStep.jsx';
 import { useMySellRequests } from './sellHooks.js';
 import SellRequestPill from './SellRequestPill.jsx';
 
-// One request, laid out like a car in the search results.
 function RequestRow({ request }) {
   const facts = [request.year, formatMileage(request.mileageKm), request.branchName];
   return (
@@ -57,7 +56,6 @@ function RequestRow({ request }) {
   );
 }
 
-// FR-CU-12: the customer's own requests, also after they are finished.
 export default function MyRequestsPage() {
   const location = useLocation();
   const requests = useMySellRequests();

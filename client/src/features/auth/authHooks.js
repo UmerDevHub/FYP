@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { ROLE } from '@v360/shared/constants';
 import { api } from '../../lib/api.js';
 
 export function useLogIn() {
@@ -12,13 +11,7 @@ export function useRegister() {
   });
 }
 
-// After login, each role starts on its own page.
-export function getStartPage(role) {
-  return role === ROLE.CUSTOMER ? '/sell' : '/staff';
-}
-
-// The server checks the same schema. If it still refuses a field (for example a used e-mail),
-// show its message under that field. Returns true when a field got a message.
+// Shows the server's message under the field. Returns true if a field got one.
 export function showServerFieldErrors(error, setError) {
   const fieldMessages = Object.entries(error.details ?? {});
   for (const [field, messages] of fieldMessages) {

@@ -35,7 +35,12 @@ export function createApp() {
   // blob: lets a page show a file the user has just picked or downloaded
   app.use(
     helmet({
-      contentSecurityPolicy: { directives: { 'img-src': ["'self'", 'data:', 'blob:'] } },
+      contentSecurityPolicy: {
+        directives: {
+          'img-src': ["'self'", 'data:', 'blob:'],
+          'worker-src': ["'self'", 'blob:'],
+        },
+      },
     }),
   );
   app.use(cors({ origin: [env.webOrigin], credentials: true }));

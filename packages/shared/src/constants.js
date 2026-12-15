@@ -115,7 +115,10 @@ export const LIMITS = {
   BCRYPT_COST: 12,
   // A-18 says "a short time"; 15 minutes is the Proposal.
   LOCK_MINUTES: 15,
-  RESET_LINK_MINUTES: 60,
+  // The code that is sent by e-mail to reset a password
+  RESET_CODE_MINUTES: 10,
+  RESET_CODE_TRIES: 5,
+  RESET_CODE_RESEND_SECONDS: 60,
   PASSWORD_MIN_LENGTH: 8,
   // bcrypt reads only the first 72 bytes of a password.
   PASSWORD_MAX_LENGTH: 72,

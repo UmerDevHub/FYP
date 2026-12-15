@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router';
 import LoadingText from '../../components/LoadingText.jsx';
-import { EmptyBox, FormBox, FormRow, Notice } from '../../components/site/parts.jsx';
+import { FormBox, FormRow } from '../../components/site/formParts.jsx';
+import { EmptyBox, Notice } from '../../components/site/parts.jsx';
 import { useChangePassword, useMyDetails, useUpdateMyDetails } from './accountHooks.js';
 
-// The button of a form stands under the fields, not under their labels.
 function SaveRow({ mutation, savedText, children }) {
   return (
     <div className="space-y-4 md:ml-[240px] md:w-[354px]">
@@ -25,7 +25,6 @@ function SaveRow({ mutation, savedText, children }) {
   );
 }
 
-// FR-AU-05: only the name and phone can change. The e-mail is shown, not edited.
 function DetailsForm({ details }) {
   const updateDetails = useUpdateMyDetails();
   const {
@@ -141,7 +140,7 @@ function PasswordForm() {
   );
 }
 
-// The profile of a customer. The menu link "Change Password" opens it at the second form.
+// The menu link "Change Password" opens it at the second form.
 export default function MyProfilePage() {
   const myDetails = useMyDetails();
   const { hash } = useLocation();

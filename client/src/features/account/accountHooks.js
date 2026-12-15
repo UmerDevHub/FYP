@@ -12,7 +12,6 @@ export function useUpdateMyDetails() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (form) => api('/auth/me', { method: 'PATCH', body: form }),
-    // The server answers with the saved details: show them without asking again.
     onSuccess: (answer) => queryClient.setQueryData(['me'], answer.data),
   });
 }
@@ -30,7 +29,6 @@ export function useNotifications() {
   });
 }
 
-// The number beside the menu link. Asked again every minute while the page is open.
 const ONE_MINUTE = 60 * 1000;
 
 export function useUnreadCount(isLoggedIn) {

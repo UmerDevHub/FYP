@@ -1,7 +1,6 @@
 import { TriangleAlert } from 'lucide-react';
 import { Button } from './ui.jsx';
 
-// Something could not be loaded: what went wrong, and a button to try again.
 export default function LoadError({ message, onRetry }) {
   return (
     <div

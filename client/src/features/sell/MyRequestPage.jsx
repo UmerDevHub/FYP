@@ -7,7 +7,6 @@ import NextStep from './NextStep.jsx';
 import { useMySellRequest } from './sellHooks.js';
 import SellRequestPill, { SELL_REQUEST_STATUS_META } from './SellRequestPill.jsx';
 
-// What happened with the request so far, the oldest step first.
 function Timeline({ request }) {
   return (
     <ol className="mt-5">
@@ -47,7 +46,6 @@ function Timeline({ request }) {
   );
 }
 
-// UC-13: one sell request with its details and what happened with it.
 export default function MyRequestPage() {
   const { requestId } = useParams();
   const query = useMySellRequest(requestId);

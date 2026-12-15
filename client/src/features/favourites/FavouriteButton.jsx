@@ -1,15 +1,11 @@
 import { ROLE } from '@v360/shared/constants';
 import { Heart } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../../app/AuthProvider.jsx';
 import { useFavourites, useSetFavourite } from './favouriteHooks.js';
 
-// FR-CU-07: save a car or take it out of the saved cars. A visitor is asked to log in first
-// (UC-07 1a). Staff have no saved cars, so they see no button.
+// A visitor is asked to log in first. Staff have no saved cars, so no button.
 export default function FavouriteButton({ car, className = 'size-9 rounded-[2px] bg-white' }) {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { user, openAuth } = useAuth();
   const isCustomer = user?.role === ROLE.CUSTOMER;
   const favourites = useFavourites(isCustomer);
   const setFavourite = useSetFavourite(car.id);
@@ -29,7 +25,7 @@ export default function FavouriteButton({ car, className = 'size-9 rounded-[2px]
       setFavourite.mutate(!isSaved);
       return;
     }
-    navigate('/login', { state: { returnTo: location.pathname + location.search } });
+    openAuth('login');
   }
 
   return (

@@ -3,7 +3,6 @@ import { api } from '../../lib/api.js';
 
 const FAVOURITES_KEY = ['favourites'];
 
-// Only a customer has saved cars.
 export function useFavourites(isCustomer) {
   return useQuery({
     queryKey: FAVOURITES_KEY,
@@ -12,7 +11,6 @@ export function useFavourites(isCustomer) {
   });
 }
 
-// The server answers with the whole new list, so nothing is asked twice.
 export function useSetFavourite(carId) {
   const queryClient = useQueryClient();
   return useMutation({

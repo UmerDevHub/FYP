@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { passwordSchema } from '@v360/shared/schemas';
-import { AlertCircle, CheckCircle2, Lock } from 'lucide-react';
+import { resetPasswordSchema } from '@v360/shared/schemas';
+import { AlertCircle, CheckCircle2, KeyRound, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
@@ -10,16 +10,15 @@ import { Spinner } from '../../components/ui.jsx';
 import { useResetPassword } from './authHooks.js';
 import AuthShell, { AuthField } from './AuthShell.jsx';
 
-// The new password follows the shared rule. Typing it twice is a screen-only check: the server
-// gets one password.
-const resetFormSchema = z
-  .object({ password: passwordSchema, confirmPassword: z.string() })
+// Typing the password twice is checked on screen only.
+const resetFormSchema = resetPasswordSchema
+  .extend({ confirmPassword: z.string() })
   .refine((form) => form.password === form.confirmPassword, {
     path: ['confirmPassword'],
     message: 'The two passwords are not the same.',
   });
 
-function AskForNewLink({ message }) {
+function AskForNewCode({ message }) {
   return (
     <div className="mt-4 flex flex-col gap-3">
       <div
@@ -33,16 +32,20 @@ function AskForNewLink({ message }) {
         to="/forgot-password"
         className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
       >
-        Ask for a new link
+        Ask for a new code
       </Link>
     </div>
   );
 }
 
-// FR-AU-04: opened from the link in the e-mail (/reset-password?token=...).
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+
+  // The e-mail comes along from the page where the code was asked for.
+  let startEmail = '';
+  if (searchParams.get('email')) {
+    startEmail = searchParams.get('email');
+  }
   const { endSession } = useAuth();
   const resetPassword = useResetPassword();
   const [successMessage, setSuccessMessage] = useState(null);
@@ -50,13 +53,16 @@ export default function ResetPasswordPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(resetFormSchema) });
+  } = useForm({
+    resolver: zodResolver(resetFormSchema),
+    defaultValues: { email: startEmail, code: '', password: '', confirmPassword: '' },
+  });
 
   function sendForm(form) {
     resetPassword.mutate(
-      { token, password: form.password },
+      { email: form.email, code: form.code, password: form.password },
       {
-        // The reset ended every login of this account on the server (FR-AU-04): end it here too.
+        // The reset ended every login on the server: end it here too.
         onSuccess: (answer) => {
           endSession();
           setSuccessMessage(answer.data.message);
@@ -67,7 +73,7 @@ export default function ResetPasswordPage() {
 
   if (successMessage) {
     return (
-      <AuthShell backTo="/login" backLabel="Back to log in">
+      <AuthShell backTo="/login" backLabel="Back to sign in">
         <title>Password changed | AK Motors</title>
         <div className="py-4 text-center">
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-pass/12 text-pass">
@@ -81,7 +87,7 @@ export default function ResetPasswordPage() {
             to="/login"
             className="mt-6 site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
           >
-            Log in
+            Sign in
           </Link>
         </div>
       </AuthShell>
@@ -89,46 +95,64 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthShell backTo="/login" backLabel="Back to log in">
+    <AuthShell backTo="/login" backLabel="Back to sign in">
       <title>Set a new password | AK Motors</title>
 
       <h1 className="site-title">Set a new password</h1>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
+        Enter the 6 digit code from the e-mail, and your new password.
+      </p>
 
-      {!token ? (
-        <AskForNewLink message="This link is not complete. Open the link from the e-mail again." />
-      ) : (
-        <form onSubmit={handleSubmit(sendForm)} noValidate className="mt-5 flex flex-col gap-4">
-          <AuthField
-            label="New password"
-            Icon={Lock}
-            showPasswordToggle
-            autoComplete="new-password"
-            placeholder="New password"
-            hint="At least 8 characters, with a letter and a number."
-            error={errors.password?.message}
-            {...register('password')}
-          />
-          <AuthField
-            label="Confirm new password"
-            Icon={Lock}
-            showPasswordToggle
-            autoComplete="new-password"
-            placeholder="Confirm new password"
-            error={errors.confirmPassword?.message}
-            {...register('confirmPassword')}
-          />
-          {resetPassword.isError && <AskForNewLink message={resetPassword.error.message} />}
-          <button
-            type="submit"
-            disabled={resetPassword.isPending}
-            aria-busy={resetPassword.isPending}
-            className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
-          >
-            {resetPassword.isPending && <Spinner />}
-            {resetPassword.isPending ? 'Saving password…' : 'Save new password'}
-          </button>
-        </form>
-      )}
+      <form onSubmit={handleSubmit(sendForm)} noValidate className="mt-5 flex flex-col gap-4">
+        <AuthField
+          label="E-mail"
+          Icon={Mail}
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <AuthField
+          label="6 digit code"
+          Icon={KeyRound}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={6}
+          placeholder="123456"
+          error={errors.code?.message}
+          {...register('code')}
+        />
+        <AuthField
+          label="New password"
+          Icon={Lock}
+          showPasswordToggle
+          autoComplete="new-password"
+          placeholder="New password"
+          hint="At least 8 characters, with a letter and a number."
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <AuthField
+          label="Confirm new password"
+          Icon={Lock}
+          showPasswordToggle
+          autoComplete="new-password"
+          placeholder="Confirm new password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
+        {resetPassword.isError && <AskForNewCode message={resetPassword.error.message} />}
+        <button
+          type="submit"
+          disabled={resetPassword.isPending}
+          aria-busy={resetPassword.isPending}
+          className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
+        >
+          {resetPassword.isPending && <Spinner />}
+          {resetPassword.isPending ? 'Saving password…' : 'Save new password'}
+        </button>
+      </form>
     </AuthShell>
   );
 }

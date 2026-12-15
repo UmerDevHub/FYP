@@ -1,13 +1,20 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
 
-// filterText is the filter part of the page address, for example "role=admin&page=2".
 export function useUsers(filterText) {
   return useQuery({
     queryKey: ['users', filterText],
     queryFn: () => api(`/users?${filterText}`),
     placeholderData: keepPreviousData,
   });
+}
+
+// How many accounts a role has ('' is every role). Undefined until it is known.
+export function useUserCount(role) {
+  return useQuery({
+    queryKey: ['users', 'count', role],
+    queryFn: () => api(`/users?role=${role}&limit=1`).then((answer) => answer.meta.total),
+  }).data;
 }
 
 export function useActivity(filterText) {
@@ -39,7 +46,6 @@ export function useChecklist() {
   });
 }
 
-// Every admin change is the same: send it, then load that list again.
 function useAdminChange(listName, mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({

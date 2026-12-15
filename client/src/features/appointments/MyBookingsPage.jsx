@@ -20,7 +20,7 @@ function BookingRow({ appointment }) {
   const isOpen =
     appointment.status === APPOINTMENT_STATUS.REQUESTED ||
     appointment.status === APPOINTMENT_STATUS.CONFIRMED;
-  // FR-CUS-12: a customer cancels before the time. A started inspection keeps its booking.
+  // A started inspection keeps its booking.
   const canCancel =
     isOpen && !appointment.inspectionId && new Date(appointment.slotStart) > new Date();
   const isReportReady = appointment.inspectionStatus === INSPECTION_STATUS.APPROVED;
@@ -73,7 +73,6 @@ function BookingRow({ appointment }) {
   );
 }
 
-// FR-CUS-12: the test drives and the inspection bookings of the customer, also the finished ones.
 export default function MyBookingsPage() {
   const bookings = useMyAppointments();
 

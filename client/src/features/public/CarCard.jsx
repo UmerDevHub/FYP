@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import { resolveCarCoverSrc } from '../../lib/carPhoto.js';
 import { formatPkr } from '../../lib/format.js';
 
-// The small flag on the photo of a car that has an approved inspection report
 export function InspectedTag({ className = '' }) {
   return (
     <span
@@ -29,12 +28,11 @@ export function CarPhoto({ car, className }) {
       src={src}
       alt={`${car.make} ${car.model} ${car.year}`}
       loading="lazy"
-      className={`object-cover ${className}`}
+      className={`bg-[#f4f4f4] object-contain ${className}`}
     />
   );
 }
 
-// A car in a carousel or in the grid: photo, name, price and city.
 export default function CarCard({ car }) {
   return (
     <Link

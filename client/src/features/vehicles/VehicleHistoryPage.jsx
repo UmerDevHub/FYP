@@ -1,52 +1,35 @@
-import { ArrowLeft } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router';
+import { ROLE } from '@v360/shared/constants';
+import { useParams } from 'react-router';
+import { useAuth } from '../../app/AuthProvider.jsx';
+import PageHeader, { Facts } from '../../components/staff/PageHeader.jsx';
 import { VehicleStatusBadge } from '../../components/statusBadges.jsx';
-import { PlateBadge } from '../../components/vehicle.jsx';
+import { vehicleName } from './stock.js';
 import { useVehicleHistory } from './vehicleHooks.js';
 import VehicleHistory from './VehicleHistory.jsx';
 
-// UC-19: a manager or an admin reads the history of a car of any branch.
 export default function VehicleHistoryPage() {
   const { vehicleId } = useParams();
-  const navigate = useNavigate();
-  const history = useVehicleHistory(vehicleId);
-  const vehicle = history.data?.vehicle;
+  const { user } = useAuth();
+  const vehicle = useVehicleHistory(vehicleId).data?.vehicle;
+  const title = vehicle ? vehicleName(vehicle) : 'Vehicle history';
 
   return (
     <div>
-      <title>
-        {vehicle
-          ? `History: ${vehicle.year} ${vehicle.make} ${vehicle.model} | AK Motors`
-          : 'Car history | AK Motors'}
-      </title>
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="inline-flex min-h-target cursor-pointer items-center gap-1.5 text-[13.5px] font-semibold text-petrol hover:underline"
+      <title>{`${vehicle ? `History: ${title}` : title} | AK Motors`}</title>
+      <PageHeader
+        title={title}
+        back={{
+          to: '/staff/stock',
+          label: user.role === ROLE.ADMIN ? 'Inventory' : 'Inventory of all branches',
+        }}
       >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        <span>Back</span>
-      </button>
-      {history.isPending && (
-        <div className="mt-1 mb-5 space-y-2">
-          <div className="h-8 w-64 animate-pulse rounded-lg bg-line/60" />
-          <div className="h-6 w-48 animate-pulse rounded-lg bg-line/40" />
-        </div>
-      )}
-      {vehicle && (
-        <div className="mt-1 mb-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-[26px] font-extrabold tracking-tight text-petrol sm:text-title">
-              {vehicle.year} {vehicle.make} {vehicle.model}
-            </h1>
-            <PlateBadge registrationNumber={vehicle.registrationNo} />
+        {vehicle && (
+          <Facts>
+            <span>{vehicle.registrationNo}</span>
             <VehicleStatusBadge status={vehicle.status} />
-          </div>
-          <p className="mt-1.5 text-[14px] text-muted">
-            Everything that happened to this car, newest last.
-          </p>
-        </div>
-      )}
+          </Facts>
+        )}
+      </PageHeader>
       <VehicleHistory vehicleId={vehicleId} />
     </div>
   );

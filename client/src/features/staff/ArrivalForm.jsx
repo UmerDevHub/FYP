@@ -1,22 +1,48 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { arrivalSchema, existingStockSchema } from '@v360/shared/schemas';
-import { AlertCircle, ArrowLeft, CarFront, FileText, Fuel } from 'lucide-react';
+import {
+  CarProfileIcon,
+  ClipboardTextIcon,
+  FileTextIcon,
+  GasPumpIcon,
+} from '@phosphor-icons/react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
+import { FormActions, FormError } from '../../components/staff/FormParts.jsx';
 import { Button, Field, Select, Textarea } from '../../components/ui.jsx';
-import { PlateBadge } from '../../components/vehicle.jsx';
+import { INSPECTION_POINTS } from '@v360/shared/inspectionChecklist';
 import { BODY_OPTIONS, FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '../../lib/carOptions.js';
 import { showServerFieldErrors } from '../auth/authHooks.js';
+import { useStartInspection } from '../inspections/inspectionHooks.js';
 import AcquisitionSection from './AcquisitionSection.jsx';
 import FormSection from './FormSection.jsx';
 import { useRecordArrival } from './staffHooks.js';
 
-// The form itself. startValues come from the sell request, or are empty for a walk-in.
-// isExistingStock (FR-SS-01) adds the arrival date and the acquisition, and sends the car to the
-// manager to confirm instead of to an inspection.
+// startValues come from the sell request, or are empty for a walk-in. isExistingStock: the car was
+// in the showroom before the system. With "no report" the manager confirms it.
 export default function ArrivalForm({ sellRequestId, startValues, isExistingStock = false }) {
   const navigate = useNavigate();
   const recordArrival = useRecordArrival(isExistingStock);
+  const startInspection = useStartInspection();
+
+  // Existing stock: with a report, the inspector fills the checklist right after the car is saved.
+  const [inspectionChoice, setInspectionChoice] = useState('no');
+
+  let formSchema = arrivalSchema;
+  let submitLabel = 'Record arrival';
+  if (isExistingStock) {
+    formSchema = existingStockSchema;
+    submitLabel = 'Record existing stock';
+  }
+
+  let back = '/staff/vehicles';
+  let fromRequestBadge;
+  if (sellRequestId) {
+    back = '/staff/sell-requests';
+    fromRequestBadge = 'From the request';
+  }
+
   const {
     register,
     handleSubmit,
@@ -24,13 +50,23 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
     watch,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver(isExistingStock ? existingStockSchema : arrivalSchema),
+    resolver: zodResolver(formSchema),
     defaultValues: startValues,
   });
-  const registrationNo = watch('registrationNo');
   const acquisitionType = watch('acquisitionType');
-  const submitLabel = isExistingStock ? 'Record existing stock' : 'Record arrival';
-  const fromRequestBadge = sellRequestId ? 'From the request' : undefined;
+
+  // A field error is shown under its field; only the other errors go here.
+  let formError = null;
+  if (recordArrival.isError && !recordArrival.error.details) {
+    formError = recordArrival.error;
+  }
+  let buttonText = submitLabel;
+  if (isExistingStock && inspectionChoice === 'yes') {
+    buttonText = 'Record and start the inspection';
+  }
+  if (recordArrival.isPending || startInspection.isPending) {
+    buttonText = 'Recording…';
+  }
 
   function sendForm(form) {
     recordArrival.mutate(
@@ -38,12 +74,22 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
       {
         onSuccess: (answer) => {
           const car = answer.data;
+          if (isExistingStock && inspectionChoice === 'yes') {
+            startInspection.mutate(
+              { vehicleId: car.id },
+              {
+                onSuccess: (started) => navigate(`/staff/inspections/${started.data.id}`),
+                onError: () => navigate(`/staff/vehicles/${car.id}`),
+              },
+            );
+            return;
+          }
           if (isExistingStock) {
             navigate(`/staff/vehicles/${car.id}`);
             return;
           }
-          const message = `Arrival recorded. The ${car.year} ${car.make} ${car.model} is now Received.`;
-          navigate('/staff/sell-requests?status=accepted', { state: { message } });
+          const message = `Arrival recorded. The ${car.year} ${car.make} ${car.model} is now received.`;
+          navigate(back, { state: { message } });
         },
         onError: (error) => showServerFieldErrors(error, setError),
       },
@@ -51,9 +97,9 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
   }
 
   return (
-    <form onSubmit={handleSubmit(sendForm)} noValidate className="mt-6 flex flex-col gap-5">
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
-        <FormSection icon={CarFront} title="The car">
+    <form onSubmit={handleSubmit(sendForm)} noValidate className="flex flex-col gap-4">
+      <div className="ws-card">
+        <FormSection title="The vehicle" Icon={CarProfileIcon}>
           <Field
             label="Make"
             badge={fromRequestBadge}
@@ -98,7 +144,7 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
           />
         </FormSection>
 
-        <FormSection icon={Fuel} title="Engine and fuel">
+        <FormSection title="Engine and fuel" Icon={GasPumpIcon}>
           <Select
             label="Fuel"
             options={FUEL_OPTIONS}
@@ -126,10 +172,9 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
           />
         </FormSection>
 
-        <FormSection icon={FileText} title="Papers">
+        <FormSection title="Papers" Icon={FileTextIcon}>
           <Field
             label="Chassis number"
-            placeholder="Enter chassis number"
             error={errors.chassisNo?.message}
             {...register('chassisNo')}
           />
@@ -140,15 +185,8 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
             error={errors.registrationNo?.message}
             {...register('registrationNo')}
           />
-          {registrationNo && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-paper/60 px-3.5 py-2.5">
-              <span className="text-[12.5px] font-semibold text-muted">On the plate:</span>
-              <PlateBadge registrationNumber={registrationNo.toUpperCase()} />
-            </div>
-          )}
           <Textarea
             label="Notes (optional)"
-            placeholder="Add any notes…"
             error={errors.description?.message}
             {...register('description')}
           />
@@ -161,35 +199,35 @@ export default function ArrivalForm({ sellRequestId, startValues, isExistingStoc
             acquisitionType={acquisitionType}
           />
         )}
+
+        {isExistingStock && (
+          <FormSection title="Inspection report" Icon={ClipboardTextIcon}>
+            <Select
+              label="Does this car get an inspection report?"
+              value={inspectionChoice}
+              onChange={(event) => setInspectionChoice(event.target.value)}
+              options={[
+                { value: 'no', label: 'No report. The manager confirms the car' },
+                {
+                  value: 'yes',
+                  label: `Yes. Fill the ${INSPECTION_POINTS}-point checklist and photos now`,
+                },
+              ]}
+              hint="With a report, the manager approves it and the report shows on the website."
+            />
+          </FormSection>
+        )}
       </div>
 
-      {recordArrival.isError && !recordArrival.error.details && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-fail/30 bg-fail/10 px-4 py-3 text-[13.5px] font-semibold text-fail"
-        >
-          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{recordArrival.error.message}</span>
-        </div>
-      )}
-
-      <div className="flex flex-col-reverse items-center justify-between gap-3 pt-1 sm:flex-row">
-        <Link
-          to={isExistingStock ? '/staff/vehicles' : '/staff/sell-requests'}
-          className="inline-flex min-h-target items-center gap-1.5 text-[14px] font-semibold text-petrol hover:underline"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          <span>{isExistingStock ? 'Back to cars' : 'Back to sell requests'}</span>
+      <FormError error={formError} />
+      <FormActions>
+        <Link to={back} className="ws-button min-h-target!">
+          Cancel
         </Link>
-        <Button
-          type="submit"
-          variant="accent"
-          isBusy={recordArrival.isPending}
-          className="w-full sm:w-auto sm:min-w-[200px]"
-        >
-          {recordArrival.isPending ? 'Recording…' : submitLabel}
+        <Button type="submit" variant="accent" isBusy={recordArrival.isPending}>
+          {buttonText}
         </Button>
-      </div>
+      </FormActions>
     </form>
   );
 }

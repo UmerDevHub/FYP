@@ -77,7 +77,6 @@ export function AuthField({
   );
 }
 
-// A single card for the password pages.
 export default function AuthShell({ backTo = '/cars', backLabel = 'Back to cars', children }) {
   return (
     <div className="px-4 py-12 max-sm:py-6">

@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api.js';
 import { writeFilters } from './carFilters.js';
 
-// The old page stays on the screen until the new one arrives, so the list does not jump.
 export function useCars(filters) {
   const query = writeFilters(filters).toString();
   return useQuery({
@@ -12,7 +11,6 @@ export function useCars(filters) {
   });
 }
 
-// How many cars there are per make, city and so on.
 export function useCarFacets() {
   return useQuery({
     queryKey: ['cars', 'facets'],

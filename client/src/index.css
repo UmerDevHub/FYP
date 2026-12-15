@@ -106,58 +106,6 @@
   outline: 3px solid rgb(188 75 0 / 0.2);
 }
 
-/* A soft orange light that drifts slowly on the dark panel. */
-.auth-glow {
-  position: absolute;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgb(255 106 0 / 0.55), transparent 68%);
-  animation: auth-drift 9s ease-in-out infinite alternate;
-}
-
-@keyframes auth-drift {
-  to {
-    transform: translate(30px, 40px) scale(1.15);
-  }
-}
-
-/* On a phone the new form rises into place. */
-@media (max-width: 767px) {
-  .auth-enter {
-    animation: auth-rise 0.9s ease-out;
-  }
-}
-
-@keyframes auth-rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-}
-
-/* The welcome screen opens as a growing circle, then the tick pops in. */
-.auth-success {
-  animation: auth-reveal 0.9s ease-in-out both;
-}
-
-.auth-pop {
-  animation: auth-pop 0.7s 0.65s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-
-@keyframes auth-reveal {
-  from {
-    clip-path: circle(0% at 50% 50%);
-  }
-  to {
-    clip-path: circle(120% at 50% 50%);
-  }
-}
-
-@keyframes auth-pop {
-  from {
-    transform: scale(0);
-  }
-}
-
 @layer base {
   html {
     scrollbar-gutter: stable;
@@ -169,6 +117,8 @@
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+    /* Inter can draw its big letters in another shape. Only the staff pages use that. */
+    font-optical-sizing: none;
   }
 
   h1,
@@ -187,10 +137,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    /* The login card keeps moving (asked for by Umer); the rest stays still. */
-    *:not(.auth-card, .auth-card *),
-    *:not(.auth-card, .auth-card *)::before,
-    *:not(.auth-card, .auth-card *)::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }

@@ -1,153 +1,202 @@
 import { ROLE, SELL_REQUEST_STATUS } from '@v360/shared/constants';
-import { Calendar, CarFront, CheckCircle2, FileText, Tag, User } from 'lucide-react';
-import { Link, NavLink, useLocation, useSearchParams } from 'react-router';
-import LoadError from '../../components/LoadError.jsx';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { useAuth } from '../../app/AuthProvider.jsx';
-import { EmptyState } from '../../components/feedback.jsx';
+import { Toast } from '../../components/feedback.jsx';
+import { MainCell } from '../../components/staff/DataTable.jsx';
+import PageHeader from '../../components/staff/PageHeader.jsx';
+import StatusList, { ALL_VIEW } from '../../components/staff/StatusList.jsx';
 import { SellRequestStatusBadge } from '../../components/statusBadges.jsx';
-import { formatDate, formatMileage, formatPrice } from '../../lib/format.js';
-import SellRequestActions from './SellRequestActions.jsx';
-import { useBranchSellRequests } from './staffHooks.js';
-import { TAB_LIST, tabClass } from '../../components/tabs.js';
+import { formatMileage, formatPrice } from '../../lib/format.js';
+import { shortDate } from '../../lib/shortFormat.js';
+import { vehicleName } from '../vehicles/stock.js';
+import RejectSellRequest from './RejectSellRequest.jsx';
+import { useAcceptSellRequest, useBranchSellRequests } from './staffHooks.js';
 
-// The tabs keep the chosen status in the address (?status=accepted), so a reload keeps it.
-const TABS = [
-  { status: SELL_REQUEST_STATUS.PENDING, label: 'Pending' },
-  { status: SELL_REQUEST_STATUS.ACCEPTED, label: 'Accepted' },
-  { status: '', label: 'All' },
+const { PENDING, ACCEPTED, COMPLETED, REJECTED } = SELL_REQUEST_STATUS;
+
+const VIEWS = [
+  { id: PENDING, label: 'Pending', statuses: [PENDING] },
+  { id: ACCEPTED, label: 'Accepted', statuses: [ACCEPTED] },
+  { id: COMPLETED, label: 'Car arrived', statuses: [COMPLETED] },
+  { id: REJECTED, label: 'Not accepted', statuses: [REJECTED] },
+  ALL_VIEW,
 ];
 
-const SKELETON_ROWS = [1, 2, 3, 4];
+const SEARCH = {
+  label: 'Search sell requests',
+  placeholder: 'Car, customer or phone',
+  read: (item) => `${vehicleName(item)} ${item.customerName} ${item.customerPhone}`,
+};
 
-function SellRequestsSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading the sell requests"
-      className="mt-5 overflow-hidden rounded-2xl border border-line bg-white p-4 shadow-2xs"
-    >
-      <span className="sr-only">Loading the sell requests.</span>
-      <div className="flex flex-col gap-3">
-        {SKELETON_ROWS.map((item) => (
-          <div key={item} className="flex items-center gap-4 py-2">
-            <div className="size-9 shrink-0 animate-pulse rounded-full bg-paper" />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-1/3 animate-pulse rounded-lg bg-paper" />
-              <div className="h-3.5 w-2/3 animate-pulse rounded-lg bg-paper" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+const SORT_BY = {
+  car: (item) => `${item.make} ${item.model} ${item.year}`,
+  customer: (item) => item.customerName,
+  price: (item) => Number(item.expectedPrice),
+  sent: (item) => item.createdAt,
+  status: (item) => item.status,
+};
 
-function SellRequestRow({ sellRequest, role }) {
-  return (
-    <li className="flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="font-heading text-[16px] font-bold text-petrol">
-            {sellRequest.year} {sellRequest.make} {sellRequest.model}
-          </span>
-          <SellRequestStatusBadge status={sellRequest.status} />
-        </div>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-ink">
-          <span className="inline-flex items-center gap-1.5">
-            <User aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            <span>{sellRequest.customerName}</span>
-          </span>
-          <span>{sellRequest.customerPhone}</span>
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <Tag aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            <span>Asks {formatPrice(sellRequest.expectedPrice)}</span>
-          </span>
-          <span className="text-muted">{formatMileage(sellRequest.mileageKm)}</span>
-        </p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
-            <span>Sent on {formatDate(sellRequest.createdAt)}.</span>
-          </span>
-        </p>
-        {sellRequest.description && (
-          <p className="mt-1.5 flex items-start gap-1.5 text-[13px] text-muted">
-            <FileText aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-            <span>{sellRequest.description}</span>
-          </p>
-        )}
-      </div>
-      <div className="shrink-0">
-        <SellRequestActions sellRequest={sellRequest} role={role} />
-      </div>
-    </li>
-  );
-}
+const COLUMNS = [
+  {
+    key: 'car',
+    label: 'Car',
+    isMain: true,
+    canSort: true,
+    render: (item) => (
+      <MainCell detail={formatMileage(item.mileageKm)}>
+        <span className="font-medium">{vehicleName(item)}</span>
+      </MainCell>
+    ),
+  },
+  {
+    key: 'customer',
+    label: 'Customer',
+    canSort: true,
+    render: (item) => <MainCell detail={item.customerPhone}>{item.customerName}</MainCell>,
+  },
+  {
+    key: 'price',
+    label: 'Asking price',
+    isNumber: true,
+    canSort: true,
+    render: (item) => formatPrice(item.expectedPrice),
+  },
+  {
+    key: 'note',
+    label: 'Description',
+    isBlank: (item) => !item.description,
+    render: (item) => (
+      <span className="block max-w-xs text-(length:--ws-note) text-muted">
+        {item.description || '–'}
+      </span>
+    ),
+  },
+  { key: 'sent', label: 'Sent', canSort: true, render: (item) => shortDate(item.createdAt) },
+  {
+    key: 'status',
+    label: 'Status',
+    canSort: true,
+    render: (item) => <SellRequestStatusBadge status={item.status} />,
+  },
+];
 
-// FR-SS-08 and FR-BM-01: the sell requests of the user's own branch.
 export default function SellRequestsPage() {
   const { user } = useAuth();
+  const sellRequests = useBranchSellRequests();
+  const acceptRequest = useAcceptSellRequest();
+  const [rejected, setRejected] = useState(null);
+  // The arrival form sends a message here after the car is recorded.
   const location = useLocation();
-  const [searchParams] = useSearchParams();
-  const status = searchParams.get('status') ?? SELL_REQUEST_STATUS.PENDING;
-  const sellRequests = useBranchSellRequests(status);
+  const [message, setMessage] = useState(location.state?.message);
+  const isManager = user.role === ROLE.BRANCH_MANAGER;
+
+  function accept(item) {
+    acceptRequest.mutate(
+      { id: item.id },
+      { onSuccess: () => setMessage(`Accepted: ${vehicleName(item)}. The customer is told.`) },
+    );
+  }
+
+  function renderActions(item) {
+    if (isManager && item.status === PENDING) {
+      const isThisOne = acceptRequest.variables?.id === item.id;
+      return (
+        <>
+          <span className="inline-flex gap-2">
+            <button
+              type="button"
+              aria-label={`Accept ${vehicleName(item)}`}
+              disabled={acceptRequest.isPending}
+              onClick={() => accept(item)}
+              className="ws-button"
+            >
+              {acceptRequest.isPending && isThisOne ? 'Accepting…' : 'Accept'}
+            </button>
+            <button
+              type="button"
+              aria-label={`Reject ${vehicleName(item)}`}
+              disabled={acceptRequest.isPending}
+              onClick={() => setRejected(item)}
+              className="ws-button"
+            >
+              Reject
+            </button>
+          </span>
+          {acceptRequest.isError && isThisOne && (
+            <span
+              role="alert"
+              className="mt-1 block text-(length:--ws-note) whitespace-normal text-fail"
+            >
+              {acceptRequest.error.message}
+            </span>
+          )}
+        </>
+      );
+    }
+    if (!isManager && item.status === ACCEPTED) {
+      return (
+        <Link
+          to={`/staff/arrivals/new?sellRequestId=${item.id}`}
+          aria-label={`Record the arrival of ${vehicleName(item)}`}
+          className="ws-button"
+        >
+          Record arrival
+        </Link>
+      );
+    }
+    return null;
+  }
+
+  const waitsFor = isManager ? PENDING : ACCEPTED;
+  const columns = [
+    ...COLUMNS,
+    {
+      key: 'actions',
+      label: 'Actions',
+      isActions: true,
+      isBlank: (item) => item.status !== waitsFor,
+      render: renderActions,
+    },
+  ];
 
   return (
     <div>
       <title>Sell requests | AK Motors</title>
-      <h1 className="font-heading text-[28px] font-extrabold tracking-tight text-petrol sm:text-title">
-        Sell requests
-      </h1>
-      {location.state?.message && (
-        <div
-          role="status"
-          className="mt-4 flex items-center gap-2.5 rounded-xl border border-pass/30 bg-emerald-50 px-4 py-3 text-[14px] font-semibold text-ink shadow-2xs"
-        >
-          <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-pass" />
-          <span>{location.state.message}</span>
-        </div>
-      )}
-      <nav aria-label="Filter by status" className={`mt-4 ${TAB_LIST}`}>
-        {TABS.map((tab) => (
-          <NavLink
-            key={tab.label}
-            to={`/staff/sell-requests?status=${tab.status}`}
-            aria-current={tab.status === status ? 'page' : undefined}
-            className={tabClass(tab.status === status)}
-          >
-            {tab.label}
-          </NavLink>
-        ))}
-      </nav>
-      {sellRequests.isPending && <SellRequestsSkeleton />}
-      {sellRequests.isError && (
-        <LoadError message="We could not load the sell requests." onRetry={sellRequests.refetch} />
-      )}
-      {sellRequests.isSuccess && sellRequests.data.length === 0 && (
-        <EmptyState
-          icon={CarFront}
-          message="No sell requests here."
-          action={
-            user.role === ROLE.SALES_STAFF && (
-              <Link
-                to="/staff/arrivals/new"
-                className="inline-flex min-h-target items-center text-[14px] font-semibold text-petrol underline hover:brightness-110"
-              >
-                Record a walk-in arrival
-              </Link>
-            )
-          }
+      <PageHeader
+        title="Sell requests"
+        text={
+          isManager
+            ? 'Cars that customers offer to your branch. You accept or reject the pending ones.'
+            : 'Cars that customers offer to your branch. Record the arrival of an accepted one.'
+        }
+      />
+      <StatusList
+        query={sellRequests}
+        views={VIEWS}
+        defaultView={waitsFor}
+        search={SEARCH}
+        columns={columns}
+        sortBy={SORT_BY}
+        defaultSort={{ key: 'sent', isDown: true }}
+        noun={['sell request', 'sell requests']}
+        caption="Sell requests of your branch"
+        emptyMessages={{
+          [PENDING]: 'No sell request is waiting for a decision.',
+          [ACCEPTED]: 'No accepted car is on its way.',
+        }}
+      />
+      {rejected && (
+        <RejectSellRequest
+          sellRequest={rejected}
+          onClose={() => setRejected(null)}
+          onDone={() => {
+            setRejected(null);
+            setMessage('Sell request rejected. The customer is told.');
+          }}
         />
       )}
-      {sellRequests.isSuccess && sellRequests.data.length > 0 && (
-        <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-white shadow-2xs">
-          <ul className="divide-y divide-line">
-            {sellRequests.data.map((sellRequest) => (
-              <SellRequestRow key={sellRequest.id} sellRequest={sellRequest} role={user.role} />
-            ))}
-          </ul>
-        </div>
-      )}
+      {message && <Toast message={message} onClose={() => setMessage(null)} />}
     </div>
   );
 }

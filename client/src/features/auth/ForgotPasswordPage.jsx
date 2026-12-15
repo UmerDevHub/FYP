@@ -8,8 +8,7 @@ import { Spinner } from '../../components/ui.jsx';
 import { useForgotPassword } from './authHooks.js';
 import AuthShell, { AuthField } from './AuthShell.jsx';
 
-// FR-AU-04: one field and one button. After sending, the page shows the server's sentence, which
-// is the same for every e-mail, so it never tells anyone whether an account exists.
+// The same answer for every e-mail, so it never says whether an account exists.
 export default function ForgotPasswordPage() {
   const forgotPassword = useForgotPassword();
   const {
@@ -20,7 +19,7 @@ export default function ForgotPasswordPage() {
 
   if (forgotPassword.isSuccess) {
     return (
-      <AuthShell backTo="/login" backLabel="Back to log in">
+      <AuthShell backTo="/login" backLabel="Back to sign in">
         <title>Check your e-mail | AK Motors</title>
         <div className="py-4 text-center">
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-pass/12 text-pass">
@@ -31,13 +30,13 @@ export default function ForgotPasswordPage() {
             {forgotPassword.data.data.message}
           </p>
           <p className="mt-1.5 text-[13px] text-muted">
-            The link works once, for {LIMITS.RESET_LINK_MINUTES} minutes.
+            The code works for {LIMITS.RESET_CODE_MINUTES} minutes.
           </p>
           <Link
-            to="/login"
+            to={`/reset-password?email=${encodeURIComponent(forgotPassword.variables.email)}`}
             className="mt-6 site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
           >
-            Back to log in
+            Enter the code
           </Link>
         </div>
       </AuthShell>
@@ -45,12 +44,12 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell backTo="/login" backLabel="Back to log in">
+    <AuthShell backTo="/login" backLabel="Back to sign in">
       <title>Forgot password | AK Motors</title>
 
       <h1 className="site-title">Forgot your password?</h1>
       <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
-        Enter your e-mail and we will send you a link to set a new one.
+        Enter your e-mail and we will send you a 6 digit code to set a new one.
       </p>
 
       <form
@@ -85,7 +84,7 @@ export default function ForgotPasswordPage() {
           className="site-btn site-btn-accent min-h-[46px] w-full font-heading font-bold"
         >
           {forgotPassword.isPending && <Spinner />}
-          {forgotPassword.isPending ? 'Sending link…' : 'Send link'}
+          {forgotPassword.isPending ? 'Sending code…' : 'Send code'}
         </button>
       </form>
     </AuthShell>

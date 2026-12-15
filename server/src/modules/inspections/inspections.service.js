@@ -26,6 +26,7 @@ const INSPECTION_COLUMNS = [
   'inspections.reviewRemarks',
   'inspections.createdAt',
   'users.name as inspectorName',
+  'vehicles.isExistingStock',
   db.raw('coalesce(vehicles.branch_id, appointments.branch_id) as branch_id'),
   db.raw('coalesce(vehicles.make, appointments.car_make) as make'),
   db.raw('coalesce(vehicles.model, appointments.car_model) as model'),
@@ -240,10 +241,6 @@ async function startStockInspection(staff, vehicleId) {
 
   if (vehicle.status !== VEHICLE_STATUS.RECEIVED) {
     throw new ApiError(409, 'Only a received car can be inspected.');
-  }
-
-  if (vehicle.isExistingStock) {
-    throw new ApiError(409, 'Existing stock is not inspected. The manager confirms it.');
   }
 
   return db.transaction(async (trx) => {

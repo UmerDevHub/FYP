@@ -1,4 +1,4 @@
-import { MapPin, Phone } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { Link } from 'react-router';
 import {
   BODY_TYPE_LINKS,
@@ -18,8 +18,8 @@ const EXPLORE_LINKS = [
 ];
 
 const GUEST_LINKS = [
-  { to: '/login', label: 'Sign In' },
-  { to: '/register', label: 'Sign Up' },
+  { view: 'login', label: 'Sign In' },
+  { view: 'register', label: 'Sign Up' },
   { to: '/forgot-password', label: 'Forgot Password' },
 ];
 
@@ -38,7 +38,11 @@ function addEnding(links, start, end) {
   return links.map((link) => ({ ...link, label: `${start}${link.label}${end}` }));
 }
 
+const LINK_LOOK =
+  'block py-[3px] text-[12.5px] leading-[16px] text-[#a9a9a9] hover:text-white max-sm:py-2 max-sm:text-[14px]';
+
 function LinkColumn({ title, links }) {
+  const { openAuth } = useAuth();
   if (links.length === 0) return null;
   return (
     <nav aria-label={title}>
@@ -46,12 +50,19 @@ function LinkColumn({ title, links }) {
       <ul className="mt-3">
         {links.slice(0, 9).map((link) => (
           <li key={link.label}>
-            <Link
-              to={link.to}
-              className="block py-[3px] text-[12.5px] leading-[16px] text-[#a9a9a9] hover:text-white max-sm:py-2 max-sm:text-[14px]"
-            >
-              {link.label}
-            </Link>
+            {link.view ? (
+              <button
+                type="button"
+                onClick={() => openAuth(link.view)}
+                className={`cursor-pointer ${LINK_LOOK}`}
+              >
+                {link.label}
+              </button>
+            ) : (
+              <Link to={link.to} className={LINK_LOOK}>
+                {link.label}
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -70,15 +81,6 @@ function BranchColumn({ branches }) {
               <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#f08a4b]" />
               {branch.name}, {branch.city}
             </p>
-            {branch.phone && (
-              <a
-                href={`tel:${branch.phone}`}
-                className="mt-0.5 inline-flex items-center gap-1.5 py-1 hover:text-white"
-              >
-                <Phone aria-hidden="true" className="size-3.5" />
-                {branch.phone}
-              </a>
-            )}
           </li>
         ))}
       </ul>

@@ -7,10 +7,7 @@ import { logActivity } from '../../lib/activityLog.js';
 import { assertBranchAccess } from '../../lib/assertBranchAccess.js';
 import { addVehicleHistory, changeStatus } from '../../lib/changeStatus.js';
 import { notify } from '../../lib/notify.js';
-import {
-  insertAcquisition,
-  setAcquisitionApprover,
-} from '../inspections/inspections.service.js';
+import { insertAcquisition, setAcquisitionApprover } from '../inspections/inspections.service.js';
 import { findSellRequestById } from '../sell-requests/sellRequests.service.js';
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
@@ -154,10 +151,31 @@ export async function recordArrival(staff, form, now = Date.now()) {
   });
 }
 
-export function listBranchVehicles(user, status) {
+// When the car got the status it has now: the newest history row with that status.
+function selectStatusSince() {
+  return db('vehicleStatusHistory')
+    .max('createdAt')
+    .whereRaw('vehicle_id = vehicles.id AND to_status = vehicles.status')
+    .as('statusSince');
+}
+
+// Adds the days in stock, the days in the status and the ageing group. Calculated every time.
+function addAgeing(vehicle, now) {
+  const { statusSince, ...car } = vehicle;
+  const daysInStock = countDaysInStock(car.receivedAt, now);
+  return {
+    ...car,
+    daysInStock: daysInStock,
+    daysInStatus: countDaysInStock(statusSince ?? car.receivedAt, now),
+    ageingGroup: getAgeingGroup(daysInStock),
+  };
+}
+
+export async function listBranchVehicles(user, status, now = Date.now()) {
   const query = db('vehicles')
     .select([
       'id',
+      'branchId',
       'make',
       'model',
       'year',
@@ -168,6 +186,7 @@ export function listBranchVehicles(user, status) {
       'isExistingStock',
       'sellingPrice',
       'receivedAt',
+      selectStatusSince(),
     ])
     .where({ branchId: user.branchId, isDeleted: false });
 
@@ -175,7 +194,8 @@ export function listBranchVehicles(user, status) {
     query.where({ status: status });
   }
 
-  return query.orderBy('receivedAt', 'desc');
+  const vehicles = await query.orderBy('receivedAt', 'desc');
+  return vehicles.map((vehicle) => addAgeing(vehicle, now));
 }
 
 export async function editVehicle(staff, vehicleId, changes) {
@@ -265,8 +285,10 @@ export async function listStock(filters, now = Date.now()) {
       'vehicles.year',
       'vehicles.status',
       'vehicles.receivedAt',
+      'vehicles.branchId',
       'branches.name as branchName',
       'branches.city as branchCity',
+      selectStatusSince(),
     ]);
 
   if (filters.branchId) {
@@ -282,18 +304,7 @@ export async function listStock(filters, now = Date.now()) {
   }
 
   const vehicles = await query.orderBy('vehicles.receivedAt', 'asc');
-  const stockList = [];
-
-  for (const vehicle of vehicles) {
-    const daysInStock = countDaysInStock(vehicle.receivedAt, now);
-    stockList.push({
-      ...vehicle,
-      daysInStock: daysInStock,
-      ageingGroup: getAgeingGroup(daysInStock),
-    });
-  }
-
-  return stockList;
+  return vehicles.map((vehicle) => addAgeing(vehicle, now));
 }
 
 export async function recordExistingStock(staff, form) {

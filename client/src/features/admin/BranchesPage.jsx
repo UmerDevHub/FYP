@@ -1,177 +1,192 @@
-import { branchSchema } from '@v360/shared/schemas';
-import { Building2, MapPin, Pencil, Phone, Plus } from 'lucide-react';
-import { useState } from 'react';
-import LoadError from '../../components/LoadError.jsx';
-import { Dialog, Toast } from '../../components/feedback.jsx';
+import { AGEING_GROUP } from '@v360/shared/ageing';
+import { ROLE, VEHICLE_STATUS } from '@v360/shared/constants';
+import { PlusIcon } from '@phosphor-icons/react';
+import { useCallback, useState } from 'react';
+import { Toast } from '../../components/feedback.jsx';
+import DataTable, {
+  TableEmpty,
+  TableError,
+  TableSkeleton,
+} from '../../components/staff/DataTable.jsx';
+import PageHeader from '../../components/staff/PageHeader.jsx';
+import SearchField from '../../components/staff/SearchField.jsx';
+import Toolbar, { FilterSelect } from '../../components/staff/Toolbar.jsx';
+import { matches, sortRows } from '../../components/staff/listTools.js';
+import { useListParams } from '../../components/staff/useListParams.js';
 import { Button } from '../../components/ui.jsx';
-import ActiveBadge from './ActiveBadge.jsx';
-import ActiveButton from './ActiveButton.jsx';
-import { useAllBranches } from './adminHooks.js';
-import RowForm from './RowForm.jsx';
+import { countVehicles, IN_STOCK_VIEW } from '../vehicles/stock.js';
+import { useStock } from '../vehicles/vehicleHooks.js';
+import ActiveDialog from './ActiveDialog.jsx';
+import { useAllBranches, useUsers } from './adminHooks.js';
+import { BranchDialog, makeColumns, SORT_BY } from './BranchesParts.jsx';
 
-const FIELDS = [
-  { name: 'name', label: 'Name', icon: MapPin, placeholder: 'Enter branch name' },
-  { name: 'city', label: 'City', icon: Building2, placeholder: 'Enter city' },
-  { name: 'address', label: 'Address', icon: MapPin, placeholder: 'Enter address' },
-  { name: 'phone', label: 'Phone', icon: Phone, type: 'tel', placeholder: 'Enter phone number' },
-];
-
-const SKELETON_CARDS = [1, 2, 3, 4];
-
-function BranchesSkeleton() {
-  return (
-    <div role="status" aria-label="Loading the branches" className="mt-6 grid gap-4 md:grid-cols-2">
-      <span className="sr-only">Loading the branches.</span>
-      {SKELETON_CARDS.map((item) => (
-        <div key={item} className="rounded-2xl border border-line bg-white p-5 shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="size-11 shrink-0 animate-pulse rounded-full bg-paper" />
-            <div className="flex-1 space-y-2">
-              <div className="h-4 w-1/2 animate-pulse rounded-lg bg-paper" />
-              <div className="h-3.5 w-1/3 animate-pulse rounded-lg bg-paper" />
-            </div>
-          </div>
-          <div className="mt-4 space-y-2">
-            <div className="h-3.5 w-3/4 animate-pulse rounded-lg bg-paper" />
-            <div className="h-3.5 w-1/2 animate-pulse rounded-lg bg-paper" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function BranchCard({ branch, onEdit }) {
-  return (
-    <article className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-2xs">
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3.5">
-            <span
-              aria-hidden="true"
-              className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full ${
-                branch.isActive ? 'bg-petrol text-paper' : 'bg-muted/70 text-white'
-              }`}
-            >
-              <MapPin className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="truncate font-heading text-[18px] leading-snug font-bold text-petrol">
-                {branch.name}
-              </h2>
-              <p className="truncate text-[13.5px] font-medium text-muted">{branch.city}</p>
-            </div>
-          </div>
-          <div className="shrink-0">
-            <ActiveBadge isActive={branch.isActive} />
-          </div>
-        </div>
-
-        <dl className="mt-4 flex flex-col gap-2 text-[13.5px] text-ink">
-          <div className="flex items-start gap-2.5">
-            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
-            <div className="min-w-0">
-              <dt className="sr-only">Address</dt>
-              <dd className="break-words">{branch.address}</dd>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <Phone aria-hidden="true" className="size-4 shrink-0 text-muted" />
-            <div>
-              <dt className="sr-only">Phone</dt>
-              <dd className={branch.phone ? 'text-ink' : 'text-muted'}>
-                {branch.phone ?? 'Not set'}
-              </dd>
-            </div>
-          </div>
-        </dl>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-line/70 pt-4">
-        <Button
-          variant="secondary"
-          onClick={() => onEdit(branch)}
-          className="min-h-[36px] w-full px-3 text-[13px] font-semibold"
-        >
-          <Pencil aria-hidden="true" className="size-3.5 shrink-0" />
-          <span>Edit</span>
-        </Button>
-        <ActiveButton
-          listName="branches"
-          path="/branches"
-          row={branch}
-          name={branch.name}
-          warning="Customers cannot choose this branch any more. A branch with active cars stays active."
-          reactivateNote="This branch will be reactivated."
-        />
-      </div>
-    </article>
-  );
-}
-
-function BranchList({ branches, onEdit }) {
-  return (
-    <div className="mt-6 grid gap-4 md:grid-cols-2">
-      {branches.map((branch) => (
-        <BranchCard key={branch.id} branch={branch} onEdit={onEdit} />
-      ))}
-    </div>
-  );
-}
-
-// FR-AD-03 and UC-34: the admin keeps the branches.
 export default function BranchesPage() {
   const branches = useAllBranches();
-  // An empty object is a new branch, null means the dialog is closed.
-  const [editedBranch, setEditedBranch] = useState(null);
+  const stock = useStock('');
+  const managers = useUsers(`role=${ROLE.BRANCH_MANAGER}&active=yes&limit=50`);
+  const { get, change, sort, sortBy } = useListParams({ key: 'name', isDown: false });
+  const search = useCallback((q) => change({ q }), [change]);
+  // A new branch is an empty object; null means the dialog is closed.
+  const [edited, setEdited] = useState(null);
+  const [switched, setSwitched] = useState(null);
   const [message, setMessage] = useState(null);
 
-  let title = 'Add a branch';
-  if (editedBranch?.id) {
-    title = `Edit ${editedBranch.name}`;
+  function finish(text) {
+    setEdited(null);
+    setSwitched(null);
+    setMessage(text);
   }
 
-  function handleSaved() {
-    setEditedBranch(null);
-    setMessage('Branch saved.');
+  // A number stays unknown until the stock has arrived.
+  function count(branch, filter) {
+    if (!stock.data) return undefined;
+
+    const branchVehicles = [];
+    for (const vehicle of stock.data) {
+      if (vehicle.branchId === branch.id) {
+        branchVehicles.push(vehicle);
+      }
+    }
+    return countVehicles(branchVehicles, filter);
+  }
+
+  let branchRows = [];
+  if (branches.data) {
+    branchRows = branches.data;
+  }
+  let managerRows = [];
+  if (managers.data) {
+    managerRows = managers.data.data;
+  }
+
+  // Every branch with its managers and its vehicle numbers
+  const all = [];
+  for (const branch of branchRows) {
+    const branchManagers = [];
+    for (const user of managerRows) {
+      if (user.branchId === branch.id) {
+        branchManagers.push(user);
+      }
+    }
+
+    all.push({
+      ...branch,
+      managers: branchManagers,
+      inStock: count(branch, { status: IN_STOCK_VIEW }),
+      ready: count(branch, { status: VEHICLE_STATUS.READY_FOR_SALE }),
+      old: count(branch, { age: AGEING_GROUP.VERY_OLD }),
+    });
+  }
+
+  const text = get('q');
+  const active = get('active');
+
+  const found = [];
+  let activeCount = 0;
+  for (const branch of all) {
+    if (branch.isActive) {
+      activeCount += 1;
+    }
+
+    let isTextMatch = true;
+    if (text) {
+      isTextMatch = matches(`${branch.name} ${branch.city}`, text);
+    }
+    let isActiveMatch = true;
+    if (active) {
+      isActiveMatch = branch.isActive === (active === 'yes');
+    }
+    if (isTextMatch && isActiveMatch) {
+      found.push(branch);
+    }
+  }
+
+  function clear() {
+    change({ q: '', active: '' });
+  }
+
+  let headerText = 'Customers see only the active branches.';
+  if (branches.data) {
+    headerText = `${all.length} branches, ${activeCount} active. Customers see only the active ones.`;
+  }
+
+  let onClear;
+  if (text || active) {
+    onClear = clear;
   }
 
   return (
     <div>
       <title>Branches | AK Motors</title>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-heading text-[28px] font-extrabold tracking-tight text-petrol sm:text-title">
-          Branches
-        </h1>
-        <Button variant="accent" onClick={() => setEditedBranch({})}>
-          <Plus aria-hidden="true" className="size-4 shrink-0" />
-          <span>Add branch</span>
-        </Button>
-      </div>
-      {branches.isPending && <BranchesSkeleton />}
-      {branches.isError && (
-        <LoadError message={branches.error.message} onRetry={branches.refetch} />
-      )}
-      {branches.isSuccess && <BranchList branches={branches.data} onEdit={setEditedBranch} />}
-      {editedBranch && (
-        <Dialog isOpen onClose={() => setEditedBranch(null)} title={title}>
-          <RowForm
-            schema={branchSchema}
-            fields={FIELDS}
-            startValues={{
-              name: editedBranch.name ?? '',
-              city: editedBranch.city ?? '',
-              address: editedBranch.address ?? '',
-              phone: editedBranch.phone ?? '',
-            }}
-            listName="branches"
-            path="/branches"
-            rowId={editedBranch.id}
-            saveLabel="Save branch"
-            onSaved={handleSaved}
-            onCancel={() => setEditedBranch(null)}
+      <PageHeader
+        title="Branches"
+        text={headerText}
+        actions={
+          <Button variant="accent" onClick={() => setEdited({})}>
+            <PlusIcon weight="bold" aria-hidden="true" className="size-4" />
+            Add branch
+          </Button>
+        }
+      />
+      <div className="ws-card">
+        <Toolbar onClear={onClear}>
+          <SearchField
+            label="Search branches"
+            placeholder="Name or city"
+            value={text}
+            onSearch={search}
           />
-        </Dialog>
+          <FilterSelect
+            label="Status"
+            value={active}
+            onChange={(value) => change({ active: value })}
+            options={[
+              { value: '', label: 'Any status' },
+              { value: 'yes', label: 'Active' },
+              { value: 'no', label: 'Inactive' },
+            ]}
+          />
+        </Toolbar>
+        {branches.isPending && <TableSkeleton label="Loading the branches." />}
+        {branches.isError && (
+          <TableError message={branches.error.message} onRetry={branches.refetch} />
+        )}
+        {branches.isSuccess && found.length === 0 && (
+          <TableEmpty
+            message="No branches match these filters."
+            action={
+              <button type="button" onClick={clear} className="ws-button">
+                Clear filters
+              </button>
+            }
+          />
+        )}
+        {found.length > 0 && (
+          <DataTable
+            caption="Branches"
+            columns={makeColumns(setEdited, setSwitched)}
+            rows={sortRows(found, sort, SORT_BY)}
+            sort={sort}
+            onSort={sortBy}
+          />
+        )}
+      </div>
+      {stock.isError && (
+        <p role="alert" className="mt-3 text-(length:--ws-note) text-fail">
+          The vehicle numbers could not be loaded: {stock.error.message}
+        </p>
+      )}
+      {edited && <BranchDialog branch={edited} onClose={() => setEdited(null)} onSaved={finish} />}
+      {switched && (
+        <ActiveDialog
+          listName="branches"
+          path="/branches"
+          row={switched}
+          warning="Customers cannot choose this branch any more. A branch that still has vehicles stays active."
+          reactivateNote="Customers can choose this branch again."
+          onClose={() => setSwitched(null)}
+          onDone={finish}
+        />
       )}
       {message && <Toast message={message} onClose={() => setMessage(null)} />}
     </div>

@@ -1,25 +1,13 @@
 import { CAR_SORT } from '@v360/shared/constants';
-import {
-  Banknote,
-  BadgeCheck,
-  ChevronRight,
-  ClipboardCheck,
-  KeyRound,
-  MapPin,
-  Phone,
-  Search,
-} from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
-import branchShowroom2 from '../../assets/branch-showroom-2.jpg';
-import branchShowroom3 from '../../assets/branch-showroom-3.jpg';
-import civic from '../../assets/hero-civic.webp';
-import crown from '../../assets/hero-crown.webp';
-import { Band, LineTabs, SectionHead, TickList } from '../../components/site/parts.jsx';
+import { Band, LineTabs, SectionHead } from '../../components/site/parts.jsx';
 import { useBranches } from '../sell/sellHooks.js';
 import { CarCarousel, CarTiles, MakeGrid, WordTiles } from './browse.jsx';
 import { BODY_TYPE_LINKS, BUDGET_LINKS, CATEGORY_LINKS, makeFacetLinks } from './browseLinks.js';
 import { PRICE_RANGES, useCarSearch } from './carSearch.js';
+import { Branches, Offerings, SellBox } from './HomeSections.jsx';
 import InspectionBand from './InspectionBand.jsx';
 import { useCarFacets, useCars } from './publicHooks.js';
 
@@ -36,7 +24,7 @@ function Hero({ cities }) {
           Find Used Cars in Pakistan
         </h1>
         <p className="text-[18px] max-sm:mt-1 max-sm:text-[16px]">
-          Every car is inspected, so you know what you are buying
+          Cars from the branches of AK Motors
         </p>
 
         <form
@@ -95,186 +83,68 @@ function Hero({ cities }) {
   );
 }
 
-function SellOption({ title, ticks, to, button, buttonClass }) {
-  return (
-    <div className="max-md:text-left">
-      <h3 className="font-heading text-[19px]">{title}</h3>
-      <TickList items={ticks} className="mt-3" />
-      <Link to={to} className={`site-btn mt-6 min-h-[46px] px-7 text-[18px] ${buttonClass}`}>
-        {button}
-      </Link>
-    </div>
-  );
-}
-
-// The box with two ways to start, and OR between them. The heading sits on the top line.
-function SellBox() {
-  return (
-    <Band className="py-[60px] max-sm:pt-14">
-      <div className="relative border border-line px-7 pt-12 pb-8 max-sm:px-4">
-        <h2 className="absolute -top-4 left-1/2 w-max max-w-[calc(100%-24px)] -translate-x-1/2 bg-white px-5 text-center font-heading text-[24px] leading-8 text-ink max-sm:-top-7 max-sm:px-2 max-sm:text-[20px] max-sm:leading-7">
-          Sell Your Car to AK Motors and Get the Best Price
-        </h2>
-        <div className="grid gap-x-10 gap-y-7 max-sm:pt-4 md:grid-cols-[1fr_40px_0.95fr]">
-          <SellOption
-            title="Sell Your Car to Us!"
-            ticks={[
-              'Send the details in 3 easy steps',
-              'The branch you choose replies to you',
-              'Follow your request in your account',
-            ]}
-            to="/sell"
-            button="Sell Your Car"
-            buttonClass="site-btn-accent"
-          />
-          <div className="relative flex items-center justify-center max-md:hidden">
-            <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px bg-line" />
-            <span className="relative bg-white py-2 font-heading text-[22px] font-bold text-[#8a8a8a]">
-              OR
-            </span>
-          </div>
-          <SellOption
-            title="Get It Inspected First"
-            ticks={[
-              'Know the real condition before you sell',
-              'A 175-point report for your own car',
-              'Read, print or download the report',
-            ]}
-            to="/book-inspection"
-            button="Book an Inspection"
-            buttonClass="site-btn-dark"
-          />
-        </div>
-      </div>
-    </Band>
-  );
-}
-
-const OFFERINGS = [
-  { name: 'Sell Your Car', to: '/sell', src: civic, Icon: Banknote },
-  { name: 'Car Inspection', to: '/book-inspection', src: crown, Icon: ClipboardCheck },
-  { name: 'Inspected Used Cars', to: '/cars', src: crown, Icon: BadgeCheck },
-  { name: 'Test Drive at a Branch', to: '/cars', src: civic, Icon: KeyRound },
-];
-
-function Offerings() {
-  return (
-    <Band>
-      <SectionHead title="AK Motors Offerings" />
-      <ul className="grid gap-5 md:grid-cols-2 max-sm:gap-3">
-        {OFFERINGS.map(({ Icon, ...offering }) => (
-          <li key={offering.name}>
-            <Link
-              to={offering.to}
-              className="group flex min-h-[105px] items-center gap-5 border border-line px-5 py-3 hover:border-[#b5b5b5]"
-            >
-              <span className="relative w-[120px] shrink-0 pt-3">
-                <img src={offering.src} alt="" loading="lazy" />
-                <span className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-full bg-plate text-white">
-                  <Icon aria-hidden="true" className="size-4.5" />
-                </span>
-              </span>
-              <span className="self-start pt-2.5 font-heading text-[15px] font-bold">
-                <span className="block text-plate">AK Motors</span>
-                <span className="block text-[16px] text-ink uppercase group-hover:text-petrol">
-                  {offering.name}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Band>
-  );
-}
-
-const BRANCH_PHOTOS = [branchShowroom2, branchShowroom3];
-
-function Branches() {
-  const branches = useBranches().data ?? [];
-  if (branches.length === 0) return null;
-
-  return (
-    <Band isGrey id="branches">
-      <SectionHead title="Visit Our Branches" />
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {branches.map((branch, place) => (
-          <li key={branch.id} className="site-box overflow-hidden">
-            <img
-              src={BRANCH_PHOTOS[place % BRANCH_PHOTOS.length]}
-              alt=""
-              loading="lazy"
-              className="aspect-[16/9] w-full object-cover"
-            />
-            <div className="p-3.5">
-              <h3 className="font-heading text-[16px]">
-                {branch.name}, {branch.city}
-              </h3>
-              {branch.address && (
-                <p className="mt-1 flex items-start gap-1.5 text-muted">
-                  <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  {branch.address}
-                </p>
-              )}
-              {branch.phone && (
-                <a
-                  href={`tel:${branch.phone}`}
-                  className="site-link mt-1 inline-flex items-center gap-1.5 max-sm:min-h-11"
-                >
-                  <Phone aria-hidden="true" className="size-4" />
-                  {branch.phone}
-                </a>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Band>
-  );
-}
-
-// "/#branches" in the header scrolls to the branches, also when another page was open.
+// "/#branches" in the header scrolls to the branches.
 function useScrollToHash(isReady) {
   const { hash } = useLocation();
+
   useEffect(() => {
-    if (hash && isReady) document.getElementById(hash.slice(1))?.scrollIntoView();
+    if (hash && isReady) {
+      const section = document.getElementById(hash.slice(1));
+      if (section) {
+        section.scrollIntoView();
+      }
+    }
   }, [hash, isReady]);
 }
 
 export default function HomePage() {
-  const facets = useCarFacets().data;
+  const facetsQuery = useCarFacets();
   const carsQuery = useCars(ALL_CARS);
   const branchesQuery = useBranches();
-  const cars = carsQuery.data?.data ?? [];
-  const bestCars = cars
-    .filter((car) => car.rating !== null)
-    .sort((first, second) => second.rating - first.rating);
-  useScrollToHash(carsQuery.isFetched && branchesQuery.isFetched && Boolean(facets));
 
+  let facets = { city: [], make: [], model: [] };
+  if (facetsQuery.data) {
+    facets = facetsQuery.data;
+  }
+
+  let cars = [];
+  if (carsQuery.data) {
+    cars = carsQuery.data.data;
+  }
+
+  // Inspected cars, the best rating first
+  const bestCars = [];
+  for (const car of cars) {
+    if (car.rating !== null) {
+      bestCars.push(car);
+    }
+  }
+  bestCars.sort((first, second) => second.rating - first.rating);
+
+  const isReady = carsQuery.isFetched && branchesQuery.isFetched && Boolean(facetsQuery.data);
+  useScrollToHash(isReady);
+
+  const modelLinks = makeFacetLinks(facets.model, 'model').slice(0, 12);
   const tabs = [
     { id: 'category', label: 'Category', content: <CarTiles links={CATEGORY_LINKS} /> },
     {
       id: 'city',
       label: 'City',
-      content: <WordTiles links={makeFacetLinks(facets?.city, 'city')} />,
+      content: <WordTiles links={makeFacetLinks(facets.city, 'city')} />,
     },
     {
       id: 'make',
       label: 'Make',
-      content: <WordTiles links={makeFacetLinks(facets?.make, 'make')} />,
+      content: <WordTiles links={makeFacetLinks(facets.make, 'make')} />,
     },
-    {
-      id: 'model',
-      label: 'Model',
-      content: <WordTiles links={makeFacetLinks(facets?.model, 'model').slice(0, 12)} />,
-    },
+    { id: 'model', label: 'Model', content: <WordTiles links={modelLinks} /> },
     { id: 'budget', label: 'Budget', content: <WordTiles links={BUDGET_LINKS} /> },
     { id: 'body', label: 'Body Type', content: <CarTiles links={BODY_TYPE_LINKS} /> },
   ];
 
   return (
     <>
-      <Hero cities={facets?.city ?? []} />
+      <Hero cities={facets.city} />
       <SellBox />
       <Band isGrey>
         <h2 className="site-heading mb-3">Browse Used Cars</h2>
@@ -301,7 +171,7 @@ export default function HomePage() {
           <CarCarousel label="Latest used cars" cars={cars} />
         </Band>
       )}
-      {facets?.make.length > 0 && (
+      {facets.make.length > 0 && (
         <Band isGrey>
           <SectionHead title="Used Cars by Make" />
           <MakeGrid makes={facets.make} />

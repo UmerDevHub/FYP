@@ -1,9 +1,4 @@
-const requiredVars = [
-  'PORT',
-  'WEB_ORIGIN',
-  'DATABASE_URL',
-  'JWT_ACCESS_SECRET',
-];
+const requiredVars = ['PORT', 'WEB_ORIGIN', 'DATABASE_URL', 'JWT_ACCESS_SECRET'];
 
 // The test database is only needed on a developer's laptop
 if (process.env.NODE_ENV !== 'production') {
@@ -28,7 +23,9 @@ if (missingVars.length > 0) {
 let smtp = null;
 if (process.env.SMTP_HOST) {
   if (!process.env.MAIL_FROM) {
-    console.error('Missing environment value: MAIL_FROM. Add it to server/.env when SMTP_HOST is set.');
+    console.error(
+      'Missing environment value: MAIL_FROM. Add it to server/.env when SMTP_HOST is set.',
+    );
     process.exit(1);
   }
 

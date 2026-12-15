@@ -1,4 +1,5 @@
 import { INSPECTION_RESULT } from './constants.js';
+import { describeResult } from './inspectionScore.js';
 
 // The car picture of the inspection report: the body seen from above with both sides folded out.
 // The website draws it as SVG and the PDF uses the same shapes. The front of the car is at the top.
@@ -59,25 +60,85 @@ function makePanels() {
 
 export const DIAGRAM_PANELS = makePanels();
 
-// Windows, lights and wheels: only drawn, never marked. Both: the mirrored copy is drawn too.
+// Windows, lights and wheels. Both: the mirrored copy is drawn too, with Right in its name. A shape
+// without a name is only drawn, because no check belongs to it.
 export const DIAGRAM_GLASS = [
-  { path: 'M174 202 Q280 178 386 202 L368 272 Q280 262 192 272 Z', isBoth: false },
-  { path: 'M194 460 Q280 470 366 460 L380 520 Q280 534 180 520 Z', isBoth: false },
-  { path: 'M112 224 H143 Q152 270 154 322 H112 Z', isBoth: true },
-  { path: 'M112 346 H154 Q154 396 149 432 H124 Q112 432 112 420 Z', isBoth: true },
+  {
+    name: 'Front Windshield',
+    path: 'M174 202 Q280 178 386 202 L368 272 Q280 262 192 272 Z',
+    label: [280, 232],
+    isBoth: false,
+  },
+  {
+    name: 'Rear Windshield',
+    path: 'M194 460 Q280 470 366 460 L380 520 Q280 534 180 520 Z',
+    label: [280, 495],
+    isBoth: false,
+  },
+  {
+    name: 'Left Side Glass',
+    path: 'M112 224 H143 Q152 270 154 322 H112 Z',
+    label: [133, 273],
+    isBoth: true,
+  },
+  {
+    name: 'Left Side Glass',
+    path: 'M112 346 H154 Q154 396 149 432 H124 Q112 432 112 420 Z',
+    label: [133, 390],
+    isBoth: true,
+  },
 ];
 export const DIAGRAM_LIGHTS = [
   { path: 'M172 42 H216 L222 56 H164 Z', isBoth: true },
-  { path: 'M106 59 Q118 62 126 72 L134 98 Q116 92 106 59 Z', isBoth: true },
+  {
+    name: 'Left Headlight',
+    path: 'M106 59 Q118 62 126 72 L134 98 Q116 92 106 59 Z',
+    label: [121, 80],
+    isBoth: true,
+  },
   { path: 'M164 618 H222 L216 632 H167 Z', isBoth: true },
-  { path: 'M128 602 Q140 580 146 558 Q126 570 112 612 Z', isBoth: true },
+  {
+    name: 'Left Taillight',
+    path: 'M128 602 Q140 580 146 558 Q126 570 112 612 Z',
+    label: [130, 590],
+    isBoth: true,
+  },
 ];
 export const DIAGRAM_WHEELS = [
-  { x: 62, y: 136 },
-  { x: 62, y: 526 },
-  { x: 498, y: 136 },
-  { x: 498, y: 526 },
+  { name: 'Front Left Tyre', x: 62, y: 136 },
+  { name: 'Rear Left Tyre', x: 62, y: 526 },
+  { name: 'Front Right Tyre', x: 498, y: 136 },
+  { name: 'Rear Right Tyre', x: 498, y: 526 },
 ];
+
+// Every part of the car picture that has a check, to click on: [{ name, kind, label, ... }].
+// A panel, glass or light has a path (isMirrored: drawn on the right side); a wheel has x and y.
+function makeParts() {
+  const parts = DIAGRAM_PANELS.map((panel) => ({ ...panel, kind: 'panel' }));
+  const shapes = [
+    ...DIAGRAM_GLASS.map((shape) => ({ ...shape, kind: 'glass' })),
+    ...DIAGRAM_LIGHTS.map((shape) => ({ ...shape, kind: 'light' })),
+  ];
+
+  for (const shape of shapes) {
+    if (!shape.name) continue;
+    parts.push({ ...shape, isMirrored: false });
+    if (shape.isBoth) {
+      parts.push({
+        ...shape,
+        name: shape.name.replace('Left', 'Right'),
+        label: [DIAGRAM_SIZE.width - shape.label[0], shape.label[1]],
+        isMirrored: true,
+      });
+    }
+  }
+  for (const wheel of DIAGRAM_WHEELS) {
+    parts.push({ ...wheel, kind: 'wheel', label: [wheel.x, wheel.y], isMirrored: false });
+  }
+  return parts;
+}
+
+export const DIAGRAM_PARTS = makeParts();
 
 // The codes an inspector may write at the start of a body panel's remark.
 export const DAMAGE_CODES = {
@@ -113,6 +174,27 @@ export function findPanelMarks(results) {
     };
   }
   return marks;
+}
+
+// What the inspector found on every part with a check: { name: { result, words, code, details } }.
+// words: what the check says for the answer, such as "Dent or repaint".
+export function findPartStatuses(results) {
+  const partNames = new Set(DIAGRAM_PARTS.map((part) => part.name));
+  const statuses = {};
+
+  for (const item of results) {
+    if (!partNames.has(item.name)) continue;
+
+    const remarks = item.remarks ?? '';
+    const code = remarks.match(CODE_PATTERN)?.[1] ?? null;
+    statuses[item.name] = {
+      result: item.result,
+      words: describeResult(item),
+      code: code,
+      details: remarks.replace(CODE_PATTERN, '') || (code ? DAMAGE_CODES[code] : null),
+    };
+  }
+  return statuses;
 }
 
 // Reports written before the body panels were on the checklist have no car picture.
