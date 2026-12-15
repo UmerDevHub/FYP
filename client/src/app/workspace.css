@@ -1,0 +1,927 @@
+/*
+  The look of the staff screens (admin, branch manager and sales staff). Everything is inside
+  .workspace, so the public website keeps its own look.
+
+  One rule for colour: the page itself is white and grey, and a colour always means something.
+  Green: fine or done. Blue: work goes on. Amber: look at this. Red: a problem, or a button that
+  takes something away. Orange: the main button, the place in the menu, what waits for this person.
+  A colour sits on small things only (a badge, an icon, a bar), never on a whole box.
+
+  The shapes follow the dashboards of Apple, Google and Microsoft: a light grey page, white cards
+  without a border, round corners, one quiet shadow, and a clear step between big and small text.
+  The values and where they come from are in docs/staff-redesign.md.
+*/
+.workspace {
+  /* Neutrals. "petrol" is the darkest ink, for headings and links. */
+  --color-petrol: #1d1d1f;
+  --color-petrol-light: #424245;
+  --color-ink: #2c2c2e;
+  --color-muted: #626267;
+  --color-paper: #f7f7f9;
+  --color-line: #e5e5ea;
+  --color-petrol-tint: #efeff2;
+
+  /* The accent. White words on it read at 4.5:1 or more. */
+  --color-plate: #c2470a;
+  --color-plate-tint: #fff1e8;
+
+  /* The colours with a meaning, dark enough for words. See "Colour with a meaning" below. */
+  --color-pass: #1b7446;
+  --color-warn: #8a5300;
+  --color-info: #1d5fa8;
+  --color-amber: #e5a50a;
+  --color-amber-tint: #fdf4dc;
+  --color-fail: #b42318;
+
+  /* Surfaces: the page (the menu lies on it), a card, what floats over a card, and a see-through
+     grey for what can be pressed. The grey works on the page and on a card. */
+  --ws-page: #f5f5f7;
+  --ws-card: #ffffff;
+  --ws-float: #ffffff;
+  --ws-fill: rgb(118 118 128 / 0.12);
+  --ws-fill-strong: rgb(118 118 128 / 0.18);
+
+  /* The chosen part of a switch between views. */
+  --ws-raised: #ffffff;
+
+  /* The edge of a field in a form: 3:1 on white, so the box is easy to find. */
+  --ws-field: #909096;
+
+  /* Corners: 10 px for controls, 16 px for cards. Buttons are fully round. */
+  --radius-control: 10px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 16px;
+
+  /* The sizes of text: normal, small (headings of columns, notes), the title of a card, the title
+     of the page, the big number of a card. The screens use these names, never a number. */
+  --ws-text: 14px;
+  --ws-note: 13px;
+  --ws-title: 17px;
+  --ws-heading: 24px;
+  --ws-figure: 26px;
+
+  /* The height of a control with a mouse. Touch screens get 44 px below. */
+  --spacing-target: calc(var(--spacing) * 9);
+
+  /* One shadow for a card, one for what floats over the page. */
+  --ws-card-shadow: 0 0 1px rgb(0 0 0 / 0.14), 0 1px 3px rgb(0 0 0 / 0.04);
+  --ws-shadow: 0 0 1px rgb(0 0 0 / 0.24), 0 12px 32px rgb(0 0 0 / 0.14);
+
+  min-height: 100dvh;
+  background: var(--ws-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--ws-text);
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+  /* Inter draws its big letters tighter and finer, as Apple's San Francisco does. */
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 640px) {
+  .workspace {
+    --ws-heading: 28px;
+    --ws-figure: 38px;
+  }
+}
+
+/* With a mouse everything stands a little closer: a fifth off every distance, height and icon.
+   They all follow from --spacing, so this is the only place to make the staff screens roomier or
+   denser. The text shrinks by half a pixel only, so it stays easy to read. */
+@media (min-width: 768px) and (pointer: fine) {
+  .workspace {
+    --ws-text: 13.5px;
+    --ws-note: 12.5px;
+    --ws-title: 15px;
+    --ws-heading: 22px;
+    --ws-figure: 28px;
+    --spacing: 3.25px;
+    --spacing-1: 3.25px;
+    --spacing-2: 6.5px;
+    --spacing-3: 9.75px;
+    --spacing-4: 13px;
+    --spacing-6: 19.5px;
+    --spacing-8: 26px;
+    --spacing-12: 39px;
+    --spacing-16: 52px;
+    --radius-control: 8px;
+    --radius-2xl: 12px;
+  }
+}
+
+.workspace[data-theme='dark'] {
+  --color-petrol: #f5f5f7;
+  --color-petrol-light: #d1d1d6;
+  --color-ink: #e5e5ea;
+  --color-muted: #a1a1a8;
+  --color-paper: #242427;
+  --color-line: #343438;
+  --color-petrol-tint: #2c2c30;
+  --color-plate-tint: #3a2417;
+  --color-pass: #6fcf97;
+  --color-warn: #f2c14e;
+  --color-info: #85b8f5;
+  --color-amber: #f2c14e;
+  --color-amber-tint: #35301f;
+  --color-fail: #ff8a80;
+  --ws-page: #0f0f11;
+  --ws-card: #1c1c1f;
+  --ws-float: #2a2a2e;
+  --ws-fill: rgb(118 118 128 / 0.24);
+  --ws-fill-strong: rgb(118 118 128 / 0.36);
+  --ws-raised: #5a5a60;
+  --ws-field: #77777e;
+  --ws-card-shadow: 0 0 0 1px rgb(255 255 255 / 0.05);
+  --ws-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 12px 32px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+/* The strip beside the scroll bar has the colour of the page. */
+html:has(.workspace),
+html:has(.workspace) body {
+  background: #f5f5f7;
+}
+
+html:has(.workspace[data-theme='dark']),
+html:has(.workspace[data-theme='dark']) body {
+  background: #0f0f11;
+}
+
+.workspace[data-theme='dark'] .bg-white {
+  background-color: var(--ws-card);
+}
+
+/* These turn light in the dark theme, so the words on them turn dark. */
+.workspace[data-theme='dark'] :is(.bg-petrol, .bg-fail) {
+  color: #18181b;
+}
+
+/* ---------- Text ---------- */
+
+.workspace :is(h1, h2, h3),
+.workspace .font-heading {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.workspace main h1 {
+  font-size: var(--ws-heading);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+
+.workspace :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  font-size: var(--ws-text);
+}
+
+/* Form labels read as labels, not headings. */
+.workspace label.font-semibold,
+.workspace label .font-semibold {
+  font-weight: 500;
+}
+
+.workspace ::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* ---------- Flat boxes and buttons ---------- */
+
+/* Buttons and fields lie flat. A card has one quiet shadow in the place of a border. */
+.workspace .shadow-2xs {
+  box-shadow: none;
+}
+
+.workspace .bg-emerald-50 {
+  background-color: color-mix(in srgb, var(--color-pass) 8%, var(--ws-card));
+}
+
+.workspace .bg-plate {
+  color: #fff;
+}
+
+.workspace button.font-heading {
+  border-radius: 999px;
+  font-size: var(--ws-text);
+  font-weight: 500;
+}
+
+.workspace button[data-variant='secondary'] {
+  border-color: transparent;
+  background: var(--ws-fill);
+}
+
+.workspace button[data-variant='secondary']:not(:disabled):hover {
+  background: var(--ws-fill-strong);
+}
+
+.workspace :is(input:not([type='checkbox'], [type='radio']), select, textarea).border-line {
+  border-color: var(--ws-field);
+}
+
+/* The browser's own arrow sits against the edge, so the list gets a drawn one. */
+.workspace select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238e8e93' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+}
+
+.workspace :focus-visible {
+  outline: 2px solid var(--color-petrol);
+  outline-offset: 2px;
+}
+
+.workspace :is(input:not([type='checkbox'], [type='radio']), select, textarea):focus-visible {
+  outline-offset: 0;
+}
+
+.workspace :is(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--color-petrol);
+}
+
+@layer components {
+  .ws-card {
+    overflow: clip;
+    border-radius: var(--radius-2xl);
+    background: var(--ws-card);
+    box-shadow: var(--ws-card-shadow);
+  }
+
+  /* A card that is one link. */
+  a.ws-card {
+    transition: box-shadow 0.2s;
+  }
+
+  a.ws-card:hover {
+    box-shadow:
+      0 0 1px rgb(0 0 0 / 0.2),
+      0 6px 20px rgb(0 0 0 / 0.08);
+  }
+
+  /* The small grey button: a card, a row of a table, the top bar. */
+  .ws-button {
+    display: inline-flex;
+    min-height: calc(var(--spacing) * 8);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 999px;
+    background: var(--ws-fill);
+    padding: 0 14px;
+    font-size: var(--ws-note);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-petrol);
+    transition: background-color 0.15s;
+  }
+
+  .ws-button:hover {
+    background: var(--ws-fill-strong);
+  }
+
+  .ws-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* A round button with only an icon in it. */
+  .ws-icon-button {
+    display: inline-flex;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--color-muted);
+    transition: background-color 0.15s;
+  }
+
+  .ws-icon-button:hover {
+    background: var(--ws-fill);
+    color: var(--color-petrol);
+  }
+
+  .ws-icon-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+
+  /* A search box: a grey field without a border, until it is in use. */
+  .ws-search {
+    display: flex;
+    min-height: var(--spacing-target);
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--radius-control);
+    background: var(--ws-fill);
+    padding-inline: 10px;
+    transition: background-color 0.15s;
+  }
+
+  .ws-search:focus-within {
+    background: var(--ws-card);
+    box-shadow: 0 0 0 2px var(--color-petrol);
+  }
+
+  /* A switch between views: a grey track, and the chosen view lies on it as a white key. */
+  .ws-segments {
+    display: inline-flex;
+    gap: 2px;
+    border-radius: var(--radius-control);
+    background: var(--ws-fill);
+    padding: 2px;
+  }
+
+  .ws-segments > button {
+    display: inline-flex;
+    min-height: calc(var(--spacing) * 7.5);
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    gap: 6px;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: var(--ws-note);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-muted);
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .ws-segments > button:hover {
+    color: var(--color-petrol);
+  }
+
+  .ws-segments > button[aria-pressed='true'] {
+    background: var(--ws-raised);
+    box-shadow:
+      0 0 1px rgb(0 0 0 / 0.16),
+      0 1px 4px rgb(0 0 0 / 0.12);
+    color: var(--color-petrol);
+  }
+
+  /* One page in the side menu. */
+  .ws-nav-link {
+    display: flex;
+    width: 100%;
+    min-height: calc(var(--spacing) * 9);
+    cursor: pointer;
+    align-items: center;
+    gap: 11px;
+    border-radius: var(--radius-control);
+    padding: 0 10px;
+    font-size: var(--ws-text);
+    color: var(--color-ink);
+    transition: background-color 0.15s;
+  }
+
+  .ws-nav-link:hover {
+    background: var(--ws-fill);
+  }
+
+  .ws-nav-link[aria-current='page'] {
+    background: var(--ws-fill-strong);
+    font-weight: 600;
+    color: var(--color-petrol);
+  }
+
+  /* A link in a table or a list: the ink of a name, underlined when pointed at. */
+  .ws-link {
+    display: inline-block;
+    margin-block: -3px;
+    border-radius: 4px;
+    padding-block: 3px;
+    font-weight: 500;
+    color: var(--color-petrol);
+    text-underline-offset: 3px;
+  }
+
+  .ws-link:hover {
+    text-decoration-line: underline;
+  }
+
+  /* One choice in a menu. */
+  .ws-menu-item {
+    display: flex;
+    width: 100%;
+    min-height: calc(var(--spacing) * 8.5);
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: 8px;
+    padding: 0 10px;
+    text-align: left;
+    font-size: var(--ws-text);
+    color: var(--color-ink);
+  }
+
+  .ws-menu-item:is(:hover, :focus-visible) {
+    background: var(--ws-fill);
+  }
+}
+
+.workspace .ws-menu-item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The count in the chosen view is as dark as its name. */
+.workspace .ws-segments > button[aria-pressed='true'] > span {
+  color: inherit;
+}
+
+/* ---------- Drop-down lists ---------- */
+
+/* A list keeps the browser's own <select>, with its keyboard and its forms, and opens as the same
+   white menu as the account menu. A browser that cannot do this yet (and an iPhone, with its wheel)
+   shows its own list. */
+@supports (appearance: base-select) {
+  .workspace select,
+  .workspace select::picker(select) {
+    appearance: base-select;
+  }
+
+  .workspace select {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* The arrow is already drawn in the field. */
+  .workspace select::picker-icon {
+    display: none;
+  }
+
+  .workspace select::picker(select) {
+    margin-block: 6px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ws-float);
+    padding: 6px;
+    max-height: min(340px, 60dvh);
+    overflow-y: auto;
+    box-shadow: var(--ws-shadow);
+    color: var(--color-ink);
+    scrollbar-width: thin;
+  }
+
+  .workspace select:open::picker(select) {
+    animation: ws-menu-open 0.14s ease-out;
+  }
+
+  .workspace select option {
+    display: flex;
+    min-height: calc(var(--spacing) * 9);
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: var(--ws-text);
+    font-weight: 400;
+    color: var(--color-ink);
+  }
+
+  .workspace select option:is(:hover, :focus-visible) {
+    outline: none;
+    background: var(--ws-fill);
+  }
+
+  .workspace select option:checked {
+    font-weight: 500;
+    color: var(--color-petrol);
+  }
+
+  .workspace select option:disabled {
+    cursor: not-allowed;
+    color: var(--color-muted);
+  }
+
+  /* The tick stands on the right, as in the other menus. */
+  .workspace select option::checkmark {
+    order: 1;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background: currentcolor;
+    content: '';
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.5 3.5L13 4.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  @media (pointer: coarse) {
+    .workspace select option {
+      min-height: 44px;
+      font-size: 16px;
+    }
+  }
+}
+
+@keyframes ws-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Colour with a meaning ---------- */
+
+/* data-tone on an element gives it three colours: --tone for words and icons, --mark for a dot,
+   a bar or the square behind a white icon, and --tint for the light ground behind them. */
+.workspace [data-tone] {
+  --tone: var(--color-muted);
+  --mark: #8e8e93;
+  --tint: var(--color-petrol-tint);
+}
+
+.workspace [data-tone='pass'] {
+  --tone: var(--color-pass);
+  --mark: #2f9e62;
+  --tint: color-mix(in srgb, var(--mark) 12%, var(--ws-card));
+}
+
+.workspace [data-tone='info'] {
+  --tone: var(--color-info);
+  --mark: #2f7fe0;
+  --tint: color-mix(in srgb, var(--mark) 11%, var(--ws-card));
+}
+
+.workspace [data-tone='warn'] {
+  --tone: var(--color-warn);
+  --mark: #d08700;
+  --tint: color-mix(in srgb, #e5a50a 16%, var(--ws-card));
+}
+
+.workspace [data-tone='fail'] {
+  --tone: var(--color-fail);
+  --mark: #e0483b;
+  --tint: color-mix(in srgb, var(--mark) 10%, var(--ws-card));
+}
+
+.workspace [data-tone='brand'] {
+  --tone: var(--color-plate);
+  --mark: #e0651f;
+  --tint: var(--color-plate-tint);
+}
+
+.workspace[data-theme='dark'] [data-tone='brand'] {
+  --tone: #ff9d5c;
+}
+
+.workspace .ws-tone {
+  color: var(--tone);
+}
+
+.workspace .ws-mark {
+  background: var(--mark);
+}
+
+/* The chosen answer of a check. */
+.workspace .ws-chosen {
+  border-color: var(--tone);
+  background: var(--tint);
+  font-weight: 600;
+  color: var(--tone);
+}
+
+/* A white icon on a coloured square, as in the settings of a phone or a Mac. */
+.workspace .ws-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26%;
+  background: var(--mark);
+  color: #fff;
+}
+
+/* A status: a word with a dot, on its own light ground. */
+.workspace .ui-badge {
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tint);
+  padding: 2px 9px 2px 8px;
+  font-size: min(var(--ws-note), 12.5px);
+  font-weight: 500;
+  color: var(--tone);
+}
+
+.workspace .ui-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--mark);
+}
+
+/* ---------- Tables ---------- */
+
+.ws-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--ws-text);
+}
+
+.ws-table th {
+  height: calc(var(--spacing) * 9);
+  border-bottom: 1px solid var(--color-line);
+  padding: 0 calc(var(--spacing) * 3);
+  font-size: var(--ws-note);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+
+.ws-table td {
+  height: calc(var(--spacing) * 14);
+  border-bottom: 1px solid var(--color-line);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The lines between the rows begin and end with the text, not at the edge of the card. */
+.ws-table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.ws-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.ws-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* The shadows carry the colour on to both edges of the card. */
+.ws-table tbody tr:hover {
+  background: var(--color-paper);
+  box-shadow:
+    calc(var(--spacing) * -5) 0 0 var(--color-paper),
+    calc(var(--spacing) * 5) 0 0 var(--color-paper);
+}
+
+.ws-table tfoot td {
+  height: calc(var(--spacing) * 12);
+  border-top: 1px solid var(--color-line);
+  border-bottom: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-petrol);
+}
+
+.ws-table .is-number {
+  text-align: right;
+}
+
+.ws-table .is-actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* On a tablet the columns stand closer, so the name of the record keeps its room. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .ws-table :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .ws-table th {
+    height: auto;
+    padding-block: 8px;
+    white-space: normal;
+    vertical-align: bottom;
+  }
+
+  .ws-table td.is-main {
+    min-width: 130px;
+  }
+}
+
+/* On a phone each row is a small record: the name on top, then "label  value" lines. */
+@media (max-width: 767px) {
+  .ws-table.is-stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ws-table.is-stacked,
+  .ws-table.is-stacked :is(tbody, tfoot, tr, td) {
+    display: block;
+    height: auto;
+  }
+
+  .ws-table.is-stacked tr {
+    border-bottom: 1px solid var(--color-line);
+    padding: 12px 0;
+  }
+
+  .ws-table.is-stacked :is(tbody:last-child, tfoot) tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ws-table.is-stacked td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    width: auto;
+    border: 0;
+    padding: 3px 0;
+    text-align: right;
+  }
+
+  .ws-table.is-stacked td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: var(--ws-note);
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  /* Room for a finger around a link. */
+  .ws-table.is-stacked td a.ws-link {
+    display: inline-block;
+    min-width: 24px;
+    padding-block: 3px;
+  }
+
+  .ws-table.is-stacked td.is-main {
+    display: block;
+    padding-bottom: 6px;
+    text-align: left;
+  }
+
+  .ws-table.is-stacked td:is(.is-main, .is-actions)::before {
+    content: none;
+  }
+
+  .ws-table.is-stacked td.is-actions {
+    justify-content: flex-start;
+    padding-top: 8px;
+  }
+
+  .ws-table.is-stacked td:is(:empty, .is-blank) {
+    display: none;
+  }
+}
+
+/* A list in a card. The lines between its rows begin and end with the text, as in a table. */
+.workspace .ws-rows {
+  padding-bottom: 6px;
+}
+
+.workspace .ws-rows > * + * {
+  background-image: linear-gradient(var(--color-line), var(--color-line));
+  background-position: calc(var(--spacing) * 5) 0;
+  background-repeat: no-repeat;
+  background-size: calc(100% - var(--spacing) * 10) 1px;
+}
+
+/* ---------- Dialogs and the phone menu ---------- */
+
+.workspace dialog:not(.ws-drawer) {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--ws-shadow);
+  font-size: var(--ws-text);
+}
+
+/* The title needs no line under it. */
+.workspace dialog:not(.ws-drawer) > div:first-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.workspace dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: none;
+}
+
+.workspace dialog h2 {
+  font-size: calc(var(--ws-title) + 1px);
+}
+
+.ws-drawer {
+  width: 280px;
+  max-width: 85vw;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  background: var(--ws-page);
+  color: var(--color-ink);
+}
+
+/* ---------- The top bar ---------- */
+
+/* The page shows through it, soft, as it scrolls under. The line appears once the page moves. */
+.ws-topbar {
+  border-bottom: 1px solid transparent;
+  background: color-mix(in srgb, var(--ws-page) 80%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+@supports (animation-timeline: scroll()) {
+  .ws-topbar {
+    animation: ws-topbar-line linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 32px;
+  }
+}
+
+@keyframes ws-topbar-line {
+  to {
+    border-bottom-color: var(--color-line);
+  }
+}
+
+/* ---------- Touch and dark lists ---------- */
+
+.workspace :is(a, button, input, select, textarea, label, summary) {
+  touch-action: manipulation;
+}
+
+/* A finger needs 44 px, and a phone zooms in on a field whose text is smaller than 16 px. */
+@media (pointer: coarse) {
+  .workspace {
+    --spacing-target: 44px;
+  }
+
+  .workspace :is(.ws-button, .ws-nav-link, .ws-menu-item, .ws-segments > button) {
+    min-height: 44px;
+  }
+
+  .workspace .ws-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .workspace :is(select, .ws-table th button) {
+    min-height: 44px;
+  }
+
+  .workspace .ws-table th button {
+    min-width: 44px;
+  }
+
+  .workspace :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* Only for a browser that shows its own list: a see-through ground does not reach it. */
+@supports not (appearance: base-select) {
+  .workspace[data-theme='dark'] option {
+    background-color: var(--ws-card);
+    color: var(--color-ink);
+  }
+}
+
+/* ---------- Paper ---------- */
+
+/* The report prints black on white, also from the dark theme. */
+@media print {
+  .workspace,
+  .workspace[data-theme='dark'] {
+    --ws-page: #ffffff;
+    --ws-card: #ffffff;
+    --color-line: #d4d4d8;
+    --color-petrol: #000000;
+    --color-ink: #000000;
+    --color-muted: #3f3f46;
+    --ws-card-shadow: none;
+  }
+
+  .workspace .ws-card {
+    border: 1px solid var(--color-line);
+  }
+
+  /* A printer leaves grounds away, so the lines become borders and the icons black. */
+  .workspace .ws-rows > * + * {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .workspace .ws-tile {
+    color: #000;
+  }
+}

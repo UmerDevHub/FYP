@@ -1,0 +1,244 @@
+/*
+  The look of the customer website. Everything here works only inside .site, the wrapper of the
+  public and customer pages (layouts.jsx). The staff workspace keeps its own look.
+
+  Inside .site the shared tokens get other values, so shared parts (buttons, fields, dialogs)
+  change with the pages around them.
+*/
+.site {
+  --font-heading: 'Lato', Arial, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+
+  --color-ink: #434343;
+  --color-muted: #6b6b6b;
+  --color-paper: #f2f3f3;
+  --color-line: #dedede;
+  --color-petrol-tint: #f4f4f4;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --radius-control: 3px;
+
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@layer components {
+  /* The column of every page: 1000px of content, like the mockup. */
+  .site-container {
+    width: 100%;
+    max-width: 1032px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  /* The header is wider than the pages. */
+  .site-wide {
+    width: 100%;
+    max-width: 1392px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  /* The top of the home page: black, going over into the orange of the logo. */
+  .site-hero {
+    background: linear-gradient(to bottom, #050505 0%, #140a04 28%, #8f3900 100%);
+  }
+
+  .site-box {
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    background: white;
+  }
+
+  /* Page titles and car names are black, section headings dark grey. */
+  .site-title {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-petrol);
+  }
+
+  .site-heading {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  .site-link {
+    color: var(--color-plate);
+  }
+
+  .site-link:hover {
+    text-decoration: underline;
+  }
+
+  .site-btn {
+    display: inline-flex;
+    min-height: 40px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 6px 18px;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+
+  .site-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .site-btn-accent {
+    background: var(--color-plate);
+    color: white;
+  }
+
+  .site-btn-accent:hover {
+    background: #a14000;
+  }
+
+  .site-btn-dark {
+    background: var(--color-petrol);
+    color: white;
+  }
+
+  .site-btn-dark:hover {
+    background: #3a3a3a;
+  }
+
+  .site-btn-outline {
+    border-color: var(--color-plate);
+    background: white;
+    color: var(--color-plate);
+  }
+
+  .site-btn-outline:hover {
+    background: var(--color-plate-tint);
+  }
+
+  .site-input {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    background: white;
+    padding: 8px 18px;
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+
+  .site-input::placeholder {
+    color: #757575;
+  }
+
+  .site-input:hover {
+    border-color: #b5b5b5;
+  }
+
+  .site-input[aria-invalid='true'] {
+    border-color: var(--color-fail);
+  }
+
+  /* The small solid triangle of a select, in place of the browser's own arrow. */
+  select.site-input {
+    appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23555'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  /* A list row that scrolls sideways, used by the carousels. */
+  .site-scroller {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .site-scroller::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 16px stops a phone from zooming in when a field is tapped. Taps need 44px. */
+@media (max-width: 767px) {
+  .site .site-input {
+    font-size: 16px;
+  }
+
+  .site .site-btn {
+    min-height: 44px;
+  }
+}
+
+/* The dark bar at the bottom of the car page must not cover the end of the footer. */
+.site:has([data-buy-bar]) footer {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+
+/* A short message in place of a page, such as the one of a guard. */
+.site .guard-page {
+  width: 100%;
+  max-width: 1032px;
+  margin-inline: auto;
+  padding: 48px 16px;
+}
+
+/* The password pages: the same fields as the other forms. */
+.site .auth-card input {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+.site .auth-card label {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-ink);
+}
+
+@media (max-width: 767px) {
+  .site .auth-card input {
+    font-size: 16px;
+  }
+}
+
+/* The summary print: only the parts up to the car picture. */
+@media print {
+  .site {
+    background: white;
+  }
+
+  .print-summary [data-full-report] {
+    display: none;
+  }
+
+  /* Titles on the dark bars stay white. */
+  .site [data-print-white],
+  .site [data-print-white] * {
+    color: white;
+  }
+
+  /* Colours of the results are part of the report. */
+  .site [data-print-colours] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

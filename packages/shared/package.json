@@ -5,15 +5,13 @@
   "type": "module",
   "exports": {
     "./ageing": "./src/ageing.js",
+    "./carDiagram": "./src/carDiagram.js",
     "./constants": "./src/constants.js",
+    "./inspectionChecklist": "./src/inspectionChecklist.js",
+    "./inspectionScore": "./src/inspectionScore.js",
     "./schemas": "./src/schemas.js"
   },
-  "scripts": {
-    "test": "vitest run"
-  },
-  "devDependencies": {
-    "vitest": "^5.1.2"
-  },
+  "scripts": {},
   "dependencies": {
     "zod": "^4.6.7"
   }

@@ -43,9 +43,16 @@ export const editUserSchema = z
   })
   .refine(hasRightBranch, BRANCH_RULE);
 
+// What the admin can sort the list of users by.
+export const USER_SORTS = ['name', 'role', 'branch', 'status'];
+
 export const userListSchema = z.object({
   search: optionalFilter(z.string().trim().max(100, 'Use at most 100 characters.')),
   role: optionalFilter(roleSchema),
+  branchId: optionalFilter(branchIdSchema),
+  active: optionalFilter(z.enum(['yes', 'no'], { error: 'Choose active or inactive.' })),
+  sort: optionalFilter(z.enum(USER_SORTS, { error: 'Choose a column to sort by.' })),
+  dir: optionalFilter(z.enum(['asc', 'desc'], { error: 'Choose a direction.' })),
   ...pagingSchema.shape,
 });
 
